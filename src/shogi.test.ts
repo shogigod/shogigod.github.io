@@ -97,7 +97,7 @@ describe("shogi kifu input", () => {
     if (!r.ok) return;
     expect(r.value.inputKind).toBe("usi-kifu");
     expect(r.value.movesApplied).toBe(3);
-    expect(r.value.kifu).toBe("P76 P34 P26");
+    expect(r.value.kifu).toBe("P-76 P-34 P-26");
     expect(r.value.sideToMove).toBe("gote");
     expect(r.value.moveNumber).toBe(4);
   });
@@ -106,7 +106,7 @@ describe("shogi kifu input", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.value.inputKind).toBe("japanese-kifu");
-    expect(r.value.kifu).toBe("P76 P34 P26");
+    expect(r.value.kifu).toBe("P-76 P-34 P-26");
     const usi = parseShogi("7g7f 3c3d 2g2f");
     expect(usi.ok && r.value.canonical).toBe(usi.ok ? usi.value.canonical : "");
   });
@@ -116,7 +116,7 @@ describe("shogi kifu input", () => {
     const r = parseShogi("▲７六歩 △３四歩 ▲２二角成 △同銀");
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.value.kifu).toBe("P76 P34 Bx22+ Sx22");
+    expect(r.value.kifu).toBe("P-76 P-34 Bx22+ Sx22");
     expect(r.value.hands).toContain("B");
   });
   it("rejects illegal and ambiguous kifu", () => {
@@ -223,7 +223,7 @@ describe("top page shogi examples", () => {
 
 describe("shogi canonical kifu forms", () => {
   const canonicalJp = "☗7六歩☖3四歩☗2二角成☖同銀";
-  const canonicalKif = "P76 P34 Bx22+ Sx22";
+  const canonicalKif = "P-76 P-34 Bx22+ Sx22";
   it("canonical forms from any input form", () => {
     for (const input of [
       canonicalJp,
@@ -257,7 +257,7 @@ describe("shogi canonical kifu forms", () => {
     expect(slash.ok).toBe(true);
     expect(concat.ok).toBe(true);
     if (!slash.ok || !concat.ok) return;
-    expect(slash.value.kifu).toBe("P76 P34 Bx22+ Sx22 B*45");
+    expect(slash.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
     expect(concat.value.canonical).toBe(slash.value.canonical);
     expect(slash.value.kifuJapanese).toContain("☗4五角");
     expect(slash.value.kifuJapanese).not.toContain("角打");
@@ -273,14 +273,14 @@ describe("checking and capturing moves", () => {
 });
 
 describe("canonical permalink forms", () => {
-  it("three ASCII kifu forms canonicalise to piece plus destination digits", () => {
-    for (const input of ["P76 P34", "P7f P3d", "7g7f 3c3d"]) {
+  it("ASCII kifu forms canonicalise to hyphenated piece-destination digits", () => {
+    for (const input of ["P-76 P-34", "P76 P34", "P-7f P-3d", "P7f P3d", "7g7f 3c3d"]) {
       const r = parseShogi(input);
       expect(r.ok, input).toBe(true);
       if (!r.ok) continue;
-      expect(r.value.kifu).toBe("P76 P34");
+      expect(r.value.kifu).toBe("P-76 P-34");
     }
-    const compact = parseShogi("P76 P34");
+    const compact = parseShogi("P-76 P-34");
     expect(compact.ok && compact.value.inputKind).toBe("kif");
     const square = parseShogi("P7f P3d");
     expect(square.ok && square.value.inputKind).toBe("kif");
@@ -288,7 +288,7 @@ describe("canonical permalink forms", () => {
     expect(usi.ok && usi.value.inputKind).toBe("usi-kifu");
   });
 
-  it("Japanese kifu in any marker/digit combination canonicalises to P76 form", () => {
+  it("Japanese kifu in any marker/digit combination canonicalises to P-76 form", () => {
     for (const input of [
       "☗7六歩☖3四歩☗2二角成☖同銀",
       "▲７六歩△３四歩▲２二角成△同銀",
@@ -300,48 +300,52 @@ describe("canonical permalink forms", () => {
       expect(r.ok, input).toBe(true);
       if (!r.ok) continue;
       expect(r.value.inputKind).toBe("japanese-kifu");
-      expect(r.value.kifu).toBe("P76 P34 Bx22+ Sx22");
+      expect(r.value.kifu).toBe("P-76 P-34 Bx22+ Sx22");
       expect(r.value.kifuJapanese).toBe("☗7六歩☖3四歩☗2二角成☖同銀");
     }
   });
 
   it("canonical kifu marks drops, promoted pieces, non-promotion, ambiguity", () => {
     // Drop after the bishop exchange.
-    const drop = parseShogi("P76 P34 Bx22+ Sx22 B*45");
-    expect(drop.ok && drop.value.kifu).toBe("P76 P34 Bx22+ Sx22 B*45");
+    const drop = parseShogi("P-76 P-34 Bx22+ Sx22 B*45");
+    expect(drop.ok && drop.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
     const dropSquare = parseShogi("P7f P3d Bx2b+ Sx2b B*4e");
-    expect(dropSquare.ok && dropSquare.value.kifu).toBe("P76 P34 Bx22+ Sx22 B*45");
+    expect(dropSquare.ok && dropSquare.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
     // Declining promotion carries no mark.
     const decline = parseShogi("7g7f 3c3d 8h2b 3a2b");
-    expect(decline.ok && decline.value.kifu).toBe("P76 P34 Bx22 Sx22");
-    const declineCompact = parseShogi("P76 P34 Bx22 Sx22");
+    expect(decline.ok && decline.value.kifu).toBe("P-76 P-34 Bx22 Sx22");
+    const declineCompact = parseShogi("P-76 P-34 Bx22 Sx22");
     expect(declineCompact.ok && declineCompact.value.canonical).toBe(
       decline.ok ? decline.value.canonical : "",
     );
     // Both golds can reach 5八 at the start: natural left/right marks.
     const gold = parseShogi("6i5h");
-    expect(gold.ok && gold.value.kifu).toBe("G5869");
+    expect(gold.ok && gold.value.kifu).toBe("G-5869");
     expect(gold.ok && gold.value.kifuJapanese).toBe("☗5八金左");
     const goldRight = parseShogi("4i5h");
     expect(goldRight.ok && goldRight.value.kifuJapanese).toBe("☗5八金右");
-    const goldCompact = parseShogi("G5869");
+    const goldCompact = parseShogi("G-5869");
     expect(goldCompact.ok && goldCompact.value.canonical).toBe(
       gold.ok ? gold.value.canonical : "",
     );
     expect(parseShogi("G58").ok).toBe(false);
+    const goldHyphenless = parseShogi("G5869");
+    expect(goldHyphenless.ok && goldHyphenless.value.kifu).toBe("G-5869");
     // Non-standard spellings are illegal: capture without x, x on a
     // non-capture, "=" for non-promotion, parenthesised origin.
-    expect(parseShogi("P76 P34 B22+").ok).toBe(false);
+    expect(parseShogi("P-76 P-34 B22+").ok).toBe(false);
+    expect(parseShogi("P-76 P-34 B-22+").ok).toBe(false);
+    expect(parseShogi("P-76 P-34 Bx-22+").ok).toBe(false);
     expect(parseShogi("Px76").ok).toBe(false);
-    expect(parseShogi("P76 P34 Bx22=").ok).toBe(false);
+    expect(parseShogi("P-76 P-34 Bx22=").ok).toBe(false);
     expect(parseShogi("G58(69)").ok).toBe(false);
   });
 
   it("Japanese kifu accepts only natural disambiguation and 不成", () => {
     const left = parseShogi("☗5八金左");
     const right = parseShogi("▲５八金右");
-    expect(left.ok && left.value.kifu).toBe("G5869");
-    expect(right.ok && right.value.kifu).toBe("G5849");
+    expect(left.ok && left.value.kifu).toBe("G-5869");
+    expect(right.ok && right.value.kifu).toBe("G-5849");
     // Parentheses are never supported, halfwidth or fullwidth.
     expect(parseShogi("☗5八金(69)").ok).toBe(false);
     expect(parseShogi("▲５八金（６９）").ok).toBe(false);
@@ -352,13 +356,13 @@ describe("canonical permalink forms", () => {
     expect(parseShogi("☗7六歩直不成").ok).toBe(false);
     // Declining an available promotion requires 不成; bare is illegal.
     const decline = parseShogi("☗7六歩☖3四歩☗2二角不成");
-    expect(decline.ok && decline.value.kifu).toBe("P76 P34 Bx22");
+    expect(decline.ok && decline.value.kifu).toBe("P-76 P-34 Bx22");
     expect(decline.ok && decline.value.kifuJapanese).toBe("☗7六歩☖3四歩☗2二角不成");
     expect(parseShogi("☗7六歩☖3四歩☗2二角").ok).toBe(false);
     expect(parseShogi("☗7六歩不成").ok).toBe(false);
     // 打 only where a board piece could also move to the same square.
     const drop = parseShogi("☗7六歩☖3四歩☗2二角成☖同銀☗4五角");
-    expect(drop.ok && drop.value.kifu).toBe("P76 P34 Bx22+ Sx22 B*45");
+    expect(drop.ok && drop.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
     expect(parseShogi("☗7六歩☖3四歩☗2二角成☖同銀☗4五角打").ok).toBe(false);
     const ambiguousDrop = parseShogi("4k4/9/9/9/9/9/9/9/3GK4 b G");
     expect(ambiguousDrop.ok).toBe(true);
@@ -417,8 +421,8 @@ describe("canonical permalink forms", () => {
   });
 
   it("query values encode spaces as +, never %20", () => {
-    expect(encodeQueryValue("P76 P34 Bx22+ Sx22")).toBe("P76+P34+Bx22%2B+Sx22");
+    expect(encodeQueryValue("P-76 P-34 Bx22+ Sx22")).toBe("P-76+P-34+Bx22%2B+Sx22");
     expect(encodeQueryValue("lnsgkgsnl/1r5b1 b -")).toBe("lnsgkgsnl%2F1r5b1+b+-");
-    expect(encodeQueryValue("P76 P34")).not.toContain("%20");
+    expect(encodeQueryValue("P-76 P-34")).not.toContain("%20");
   });
 });

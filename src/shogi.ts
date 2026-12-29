@@ -46,12 +46,12 @@ export interface ShogiData {
   /** Moves applied from the initial position (0 for SFEN input). */
   readonly movesApplied: number;
   /**
-   * Canonical kifu when given as kifu, else null: piece letter plus
-   * destination file/rank digits, space-separated ("P76 P34"). A "*"
+   * Canonical kifu when given as kifu, else null: piece letter, hyphen,
+   * destination file/rank digits, space-separated ("P-76 P-34"). A "*"
    * marks a drop ("B*55"), an "x" a capture ("Bx22+", "Bx22" without
    * promotion — non-promotion carries no mark), a leading "+" a
-   * promoted piece ("+P76"), a trailing "+" promotion, and a full
-   * origin written out after the destination ("G5869") appears only
+   * promoted piece ("+P-76"), a trailing "+" promotion, and a full
+   * origin written out after the destination ("G-5869") appears only
    * where the move would otherwise be ambiguous. No move token
    * contains a space, so spaces separate moves.
    */
@@ -149,8 +149,9 @@ const SHOGI_INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSG
 
 /**
  * One window for shogi positions: an SFEN, or a kifu from the initial
- * position. Kifu is accepted in three ASCII forms — piece plus
- * destination digits ("P76 P34", canonical), piece plus destination
+ * position. Kifu is accepted in three ASCII forms — hyphenated piece
+ * and destination digits ("P-76 P-34", canonical; hyphenless input
+ * redirects), piece plus destination
  * square ("P7f P3d"), and USI ("7g7f 3c3d") — and in Japanese
  * notation ("▲７六歩 △３四歩", "同歩", "２二角成", "５八金左").
  * Only the resulting position is reported.
@@ -847,7 +848,7 @@ const KANJI_PROMOTED: Readonly<Record<string, string>> = {
  * Fullwidth digits/letters fold to halfwidth, so Japanese kifu accepts
  * ▲/△ or ☗/☖ markers with fullwidth or halfwidth digits in any
  * combination. Parentheses are never folded or accepted in Japanese
- * kifu. It canonicalises to the compact form ("P76 P34") like every
+ * kifu. It canonicalises to the compact form ("P-76 P-34") like every
  * other kifu spelling.
  */
 function normalizeKifuText(input: string): string {
@@ -1033,17 +1034,19 @@ function japaneseSuffix(move: ShogiMove, legal: readonly ShogiMove[], sente: boo
 }
 
 /**
- * Compact kifu move, in either accepted spelling: piece plus
- * destination file/rank digits ("P76", canonical) or piece plus
- * destination square ("P7f"). "*" marks a drop, "x" a capture
- * (required on captures, forbidden otherwise), a leading "+" a
- * promoted piece, a trailing "+" promotion (non-promotion carries
- * no mark), and a full origin written out after the destination
- * ("G5869") disambiguates. No "=" and no parentheses.
+ * Compact kifu move, in either accepted spelling: piece, hyphen,
+ * destination file/rank digits ("P-76", canonical) or piece plus
+ * destination square ("P7f"). The hyphen may be omitted on input
+ * ("P76") and redirects to the canonical form. "*" marks a drop,
+ * "x" a capture (required on captures, forbidden otherwise, and
+ * replacing the hyphen), a leading "+" a promoted piece, a
+ * trailing "+" promotion (non-promotion carries no mark), and a
+ * full origin written out after the destination ("G-5869")
+ * disambiguates. No "=" and no parentheses.
  */
 function parseCompactMove(token: string): JapaneseMoveSpec | null {
   const match = token.match(
-    /^(\+)?([PLNSGBRK])([x*])?([1-9])([1-9a-i])([1-9][1-9a-i])?(\+)?$/,
+    /^(\+)?([PLNSGBRK])([x*-])?([1-9])([1-9a-i])([1-9][1-9a-i])?(\+)?$/,
   );
   if (match === null) return null;
   const [, promotedMark, pieceType, kindMark, fileText, rankText, originText, suffix] =
@@ -1099,13 +1102,13 @@ function canonicalKifuToken(
     ambiguousOrigin(move, legal) && move.from !== null
       ? `${shogiFileOf(move.from)}${shogiRankOf(move.from)}`
       : "";
-  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : capture ? "x" : ""}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${origin}${move.promote ? "+" : ""}`;
+  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : capture ? "x" : "-"}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${origin}${move.promote ? "+" : ""}`;
 }
 
 function parseShogiKifu(input: string): Result<ShogiData> {
   const tokens = kifuTokens(input);
   if (tokens.length === 0)
-    return err("Expected an SFEN, kifu (P76 P34 / P7f P3d / 7g7f 3c3d), or Japanese kifu (☗7六歩☖3四歩).");
+    return err("Expected an SFEN, kifu (P-76 P-34 / P7f P3d / 7g7f 3c3d), or Japanese kifu (☗7六歩☖3四歩).");
   const isJapanese = tokens.some((token) => /[^ -~]/.test(token));
   const isCompact = tokens.some((token) => parseCompactMove(token) !== null);
   let { board, hands } = shogiInitialState();

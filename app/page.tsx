@@ -14,8 +14,8 @@ const EXAMPLES: readonly { label: string; href: string }[] = [
     href: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
   },
   {
-    label: "Kifu from the initial position: P76 P34 Bx22+ Sx22",
-    href: `/?kif=${encodeQueryValue("P76 P34 Bx22+ Sx22")}`,
+    label: "Kifu from the initial position: P-76 P-34 Bx22+ Sx22",
+    href: `/?kif=${encodeQueryValue("P-76 P-34 Bx22+ Sx22")}`,
   },
 ];
 
@@ -44,7 +44,7 @@ function ShogiPage() {
   const result = input === null ? null : parseShogi(input);
 
   // Canonical permalink redirect: SFEN without the trailing ply; kifu
-  // in the piece-plus-destination form ("P76 P34"); spaces as "+" in
+  // in the hyphenated piece-destination form ("P-76 P-34"); spaces as "+" in
   // the query string. Any other accepted spelling (ply present,
   // P7f / USI kifu, Japanese kifu in any marker/digit combination,
   // "%20" spaces, underscore separators) lands here and is replaced.
@@ -95,7 +95,7 @@ function ShogiPage() {
             id="shogi-input"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="P76 P34 Bx22+ Sx22"
+            placeholder="P-76 P-34 Bx22+ Sx22"
           />
           <button type="submit">Go</button>
         </div>
