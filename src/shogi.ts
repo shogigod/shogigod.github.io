@@ -1040,8 +1040,9 @@ function japaneseSuffix(move: ShogiMove, legal: readonly ShogiMove[], sente: boo
  * destination file/rank digits ("P-76", canonical) or piece plus
  * destination square ("P7f"). The hyphen may be omitted on input
  * ("P76") and redirects to the canonical form. "*" marks a drop,
- * "x" a capture (required on captures, forbidden otherwise, and
- * replacing the hyphen), a leading "+" a promoted piece, a
+ * "x" a capture (canonical on captures, omittable on input,
+ * forbidden otherwise, and replacing the hyphen), a leading "+"
+ * a promoted piece, a
  * trailing "+" promotion, a trailing "=" declining an available
  * promotion (canonical; omitting it redirects), and a full origin
  * written out after the destination ("G-5869") disambiguates.
@@ -1056,7 +1057,7 @@ function parseCompactMove(token: string): JapaneseMoveSpec | null {
     match as unknown as (string | undefined)[];
   const wasPromoted = promotedMark === "+";
   const drop = kindMark === "*";
-  const capture = kindMark === "x";
+  const capture = kindMark === "x" ? true : null;
   if (wasPromoted && !"PLNSBR".includes(pieceType!)) return null;
   if (drop && (wasPromoted || suffix !== undefined || originText !== undefined)) return null;
   if (suffix !== undefined && (wasPromoted || !"PLNSBR".includes(pieceType!))) return null;

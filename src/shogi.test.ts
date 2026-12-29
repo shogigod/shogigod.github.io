@@ -334,11 +334,13 @@ describe("canonical permalink forms", () => {
     expect(parseShogi("G58").ok).toBe(false);
     const goldHyphenless = parseShogi("G5869");
     expect(goldHyphenless.ok && goldHyphenless.value.kifu).toBe("G-5869");
-    // Non-standard spellings are illegal: capture without x, x on a
-    // non-capture, "=" where no promotion was available, and
-    // parenthesised origin.
-    expect(parseShogi("P-76 P-34 B22+").ok).toBe(false);
-    expect(parseShogi("P-76 P-34 B-22+").ok).toBe(false);
+    // Omitting x on a capture redirects to the x form.
+    const captureNoX = parseShogi("P-76 P-34 B22+ S22");
+    expect(captureNoX.ok && captureNoX.value.kifu).toBe("P-76 P-34 Bx22+ Sx22");
+    const captureHyphen = parseShogi("P-76 P-34 B-22+ S-22");
+    expect(captureHyphen.ok && captureHyphen.value.kifu).toBe("P-76 P-34 Bx22+ Sx22");
+    // Non-standard spellings are illegal: x on a non-capture, "="
+    // where no promotion was available, and parenthesised origin.
     expect(parseShogi("P-76 P-34 Bx-22+").ok).toBe(false);
     expect(parseShogi("Px76").ok).toBe(false);
     expect(parseShogi("P-76=").ok).toBe(false);
