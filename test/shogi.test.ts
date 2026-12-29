@@ -153,6 +153,25 @@ describe("legal move successors", () => {
     expect(r.value.legalMoves).toEqual(r.value.legalMoveSuccessors.map((m) => m.move));
     expect(r.value.legalMoveSuccessors[0]?.japanese).toBe("1六歩");
   });
+  it("perft: every first move leaves thirty replies, 900 in two plies", () => {
+    // No sente first move captures, checks, or reaches a square
+    // a gote reply needs, so each of the thirty first moves
+    // leaves gote the same thirty replies as the initial
+    // position mirrored. Depth two only: deeper perft belongs
+    // to periodic runs, not the ordinary suite.
+    const r = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    let total = 0;
+    for (const successor of r.value.legalMoveSuccessors) {
+      const reply = parseShogi(successor.canonical);
+      expect(reply.ok, successor.move).toBe(true);
+      if (!reply.ok) continue;
+      expect(reply.value.legalMoveCount, successor.move).toBe(30);
+      total += reply.value.legalMoveCount;
+    }
+    expect(total).toBe(900);
+  });
 });
 
 describe("shogi BOD board", () => {
@@ -428,5 +447,8 @@ describe("canonical permalink forms", () => {
     expect(encodeQueryValue("P-76 P-34 Bx22+ Sx22")).toBe("P-76+P-34+Bx22%2B+Sx22");
     expect(encodeQueryValue("lnsgkgsnl/1r5b1 b -")).toBe("lnsgkgsnl%2F1r5b1+b+-");
     expect(encodeQueryValue("P-76 P-34")).not.toContain("%20");
+    expect(encodeQueryValue("")).toBe("");
+    // ☗ is U+2617, UTF-8 E2 98 97, percent-encoded byte by byte.
+    expect(encodeQueryValue("☗7六歩")).toBe("%E2%98%977%E5%85%AD%E6%AD%A9");
   });
 });

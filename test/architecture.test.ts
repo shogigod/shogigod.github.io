@@ -34,6 +34,25 @@ test("no test files live under src/", () => {
   assert.deepEqual(tests, []);
 });
 
+// Dependency policy: latest versions under caret ranges, never
+// pinned exactly, and the pnpm settings that keep the lockfile
+// meaning the same thing on a cold machine.
+test("dependencies use caret ranges and pnpm settings hold", () => {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")) as {
+    dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
+  };
+  for (const [name, range] of Object.entries({
+    ...packageJson.dependencies,
+    ...packageJson.devDependencies,
+  })) {
+    assert.match(range, /^\^\d+\.\d+\.\d+$/, name);
+  }
+  const workspace = fs.readFileSync(path.join(repoRoot, "pnpm-workspace.yaml"), "utf8");
+  assert.match(workspace, /^minimumReleaseAge: 0$/m);
+  assert.match(workspace, /^allowBuilds:\n {2}nx: true$/m);
+});
+
 // Task ownership: Nx targets hold the commands; package scripts stay minimal.
 test("tasks are Nx targets, not package scripts", () => {
   const packageJson = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")) as {
