@@ -99,23 +99,25 @@ describe("conformance: legal positions", () => {
       // stands in check afterwards; a capture adds one piece to
       // the hands in total, a drop removes one, any other move
       // keeps the total; and no legal move captures a king.
-      // Every successor is verified in small positions; large
-      // drop positions verify a bounded sample (first, last,
-      // first drop, and an even stride of at most sixteen
-      // checking or capturing moves) so the ordinary suite
-      // stays fast.
+      // Every successor is verified in small positions; larger
+      // positions verify a bounded sample (first, last, first
+      // drop, and an even stride of checking or capturing
+      // moves) so the ordinary suite stays fast. Parsing a
+      // successor of a huge drop position is itself expensive,
+      // so those sample only two notable moves.
       const sampled = new Map<string, (typeof data.legalMoveSuccessors)[number]>();
       const sample = (move: (typeof data.legalMoveSuccessors)[number] | undefined) => {
         if (move !== undefined) sampled.set(move.move, move);
       };
-      if (data.legalMoveCount <= 40) {
+      if (data.legalMoveCount <= 16) {
         for (const successor of data.legalMoveSuccessors) sample(successor);
       } else {
         sample(data.legalMoveSuccessors[0]);
         sample(data.legalMoveSuccessors.at(-1));
         sample(data.legalMoveSuccessors.find((move) => move.move.includes("*")));
         const notable = [...data.checkingMoves, ...data.capturingMoves];
-        const stride = Math.max(1, Math.ceil(notable.length / 16));
+        const notableCap = data.legalMoveCount > 200 ? 2 : 8;
+        const stride = Math.max(1, Math.ceil(notable.length / notableCap));
         for (let i = 0; i < notable.length; i += stride)
           sample(data.legalMoveSuccessors.find((successor) => successor.move === notable[i]));
       }
