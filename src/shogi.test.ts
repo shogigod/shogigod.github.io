@@ -1,0 +1,258 @@
+import { describe, expect, it } from "vitest";
+import { parseShogi } from "./shogi";
+
+describe("shogi positions (position only)", () => {
+  it("start position has 30 legal moves", () => {
+    const result = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    expect(result.ok && result.value.legalMoveCount).toBe(30);
+    expect(result.ok && result.value.status).toBe("normal");
+    expect(result.ok && result.value.pieceCounts.find((p) => p.piece === "P")).toEqual({
+      piece: "P",
+      sente: 9,
+      gote: 9,
+    });
+    expect(result.ok && result.value.legalMoves).toContain("7g7f");
+    expect(result.ok && result.value.legalMoves.length).toBe(30);
+    expect(result.ok && result.value.boardDiagram).toContain("玉");
+  });
+
+  it("hands and promotion", () => {
+    const result = parseShogi("lnsgkgsnl/1r5b1/1pppppppp/9/9/9/PPPPPPPP1/1B5R1/LNSGKGSNL w Pp 5");
+    expect(result.ok && result.value.pieceCounts.find((p) => p.piece === "P")).toEqual({
+      piece: "P",
+      sente: 9,
+      gote: 9,
+    });
+  });
+
+  it("rejects illegal positions", () => {
+    expect(parseShogi("9/9/9/9/9/9/9/9/9 b - 1").ok).toBe(false);
+    // Nifu: two sente pawns on one file.
+    expect(parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/P8/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1").ok).toBe(
+      false,
+    );
+    // Dead pawn on the last rank.
+    expect(parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/1PPPPPPPP/1B5R1/LNSGKGSNL b - 1").ok).toBe(
+      true,
+    );
+    expect(parseShogi("Pnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1").ok).toBe(
+      false,
+    );
+    // Too many pawns in total.
+    expect(parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b P 1").ok).toBe(
+      false,
+    );
+  });
+});
+
+describe("material scores", () => {
+  it("shogi start position is balanced including hands", () => {
+    const result = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    if (!result.ok) throw new Error(result.error);
+    // Per side: 9P + 2L + 2N + 2S + 2G + B + R = 9+6+6+10+12+8+10 = 61.
+    expect(result.value.materialSente).toBe(61);
+    expect(result.value.materialGote).toBe(61);
+    expect(result.value.materialBalance).toBe(0);
+  });
+
+  it("shogi hands and promoted pieces score", () => {
+    // Sente has a rook in hand and a promoted pawn; gote is missing both.
+    const result = parseShogi("4k4/9/9/9/9/9/9/9/4K3+R b R 1");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.materialSente).toBe(14 + 10);
+    expect(result.value.materialGote).toBe(0);
+    expect(result.value.materialBalance).toBe(24);
+  });
+});
+
+describe("position normalization and symmetry", () => {
+  it("normalizes SFEN hands order and counts", () => {
+    const result = parseShogi("4k4/9/9/9/9/9/9/9/4K4 b p2P 1");
+    expect(result.ok && result.value.canonical).toBe("4k4/9/9/9/9/9/9/9/4K4 b 2Pp 1");
+    const initial = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    expect(initial.ok && initial.value.rotationSymmetric).toBe(true);
+  });
+});
+
+describe("position hashes", () => {
+  it("hashes shogi positions ignoring the move number", () => {
+    const sfen = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1";
+    const first = parseShogi(sfen);
+    const later = parseShogi(sfen.replace(/ 1$/, " 41"));
+    expect(first.ok && first.value.positionHash).toMatch(/^[0-9a-f]{16}$/);
+    expect(first.ok && later.ok && first.value.positionHash).toBe(
+      later.ok ? later.value.positionHash : "",
+    );
+    const goteToMove = parseShogi(sfen.replace(" b ", " w "));
+    expect(goteToMove.ok && goteToMove.value.positionHash).not.toBe(
+      first.ok ? first.value.positionHash : "",
+    );
+  });
+});
+
+describe("shogi kifu input", () => {
+  it("accepts USI kifu from the initial position", () => {
+    const r = parseShogi("7g7f 3c3d 2g2f");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.inputKind).toBe("usi-kifu");
+    expect(r.value.movesApplied).toBe(3);
+    expect(r.value.kifu).toBe("7g7f_3c3d_2g2f");
+    expect(r.value.sideToMove).toBe("gote");
+    expect(r.value.moveNumber).toBe(4);
+  });
+  it("accepts Japanese kifu in the same window", () => {
+    const r = parseShogi("▲７六歩 △３四歩 ▲２六歩");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.inputKind).toBe("japanese-kifu");
+    expect(r.value.kifu).toBe("7g7f_3c3d_2g2f");
+    const usi = parseShogi("7g7f 3c3d 2g2f");
+    expect(usi.ok && r.value.canonical).toBe(usi.ok ? usi.value.canonical : "");
+  });
+  it("handles 同, promotion, and drops in Japanese notation", () => {
+    // 7六歩 3四歩 2二角成 同銀 ... then a bishop drop is not yet possible;
+    // use a short capture sequence instead.
+    const r = parseShogi("▲７六歩 △３四歩 ▲２二角成 △同銀");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.kifu).toBe("7g7f_3c3d_8h2b+_3a2b");
+    expect(r.value.hands).toContain("B");
+  });
+  it("rejects illegal and ambiguous kifu", () => {
+    expect(parseShogi("7g7e").ok).toBe(false);
+    expect(parseShogi("▲７五歩").ok).toBe(false);
+  });
+  it("still accepts SFEN", () => {
+    const r = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    expect(r.ok && r.value.inputKind).toBe("sfen");
+    expect(r.ok && r.value.legalMoveCount).toBe(30);
+  });
+});
+
+describe("legal move successors", () => {
+  it("shogi successors are canonical SFENs of the next position", () => {
+    const r = parseShogi("▲７六歩");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.legalMoveSuccessors.length).toBe(r.value.legalMoveCount);
+    for (const { canonical } of r.value.legalMoveSuccessors)
+      expect(parseShogi(canonical).ok).toBe(true);
+    const reply = r.value.legalMoveSuccessors.find((m) => m.move === "3c3d");
+    expect(reply?.canonical).toContain(" b - 3");
+  });
+});
+
+describe("shogi BOD board", () => {
+  it("renders BOD with both hands and move number", () => {
+    const r = parseShogi("▲７六歩 △３四歩 ▲２二角成 △同銀");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.boardDiagram).toContain("後手の持駒：角");
+    expect(r.value.boardDiagram).toContain("先手の持駒：角");
+    expect(r.value.boardDiagram).toContain("+---------------------------+");
+    expect(r.value.boardDiagram).toContain("手数＝5");
+    expect(r.value.boardDiagram).toContain("v玉");
+  });
+});
+
+describe("shogi Japanese move notation", () => {
+  it("labels legal moves in Japanese", () => {
+    const r = parseShogi("▲７六歩 △３四歩");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const labels = r.value.legalMoveSuccessors.map((m) => m.japanese);
+    expect(labels).toContain("2二角成");
+    expect(labels).toContain("2六歩");
+  });
+});
+
+describe("positions deepening 5", () => {
+  it("shogi attack and declaration points", () => {
+    const start = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    expect(start.ok).toBe(true);
+    if (!start.ok) return;
+    expect(start.value.attackedSquaresSente).toBe(start.value.attackedSquaresGote);
+    expect(start.value.declarationPointsSente).toBe(0);
+    expect(start.value.senteKingInCamp).toBe(false);
+    expect(start.value.handCountSente).toBe(0);
+    const camp = parseShogi("4K4/9/9/9/9/9/9/9/4k4 b RB 1");
+    expect(camp.ok && camp.value.senteKingInCamp).toBe(true);
+    expect(camp.ok && camp.value.declarationPointsSente).toBe(10);
+    expect(camp.ok && camp.value.handCountSente).toBe(2);
+  });
+});
+
+describe("move kinds", () => {
+  it("shogi", () => {
+    const start = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    expect(start.ok && start.value.moveKinds).toEqual({
+      captures: 0,
+      checks: 0,
+      promotions: 0,
+      drops: 0,
+    });
+    const withHand = parseShogi("4k4/9/9/9/9/9/9/9/4K4 b P 1");
+    expect(withHand.ok && withHand.value.moveKinds.drops).toBeGreaterThan(0);
+  });
+});
+
+describe("top page shogi examples", () => {
+  it("Japanese and USI kifu reach the same position", () => {
+    const jp = parseShogi("▲７六歩 △３四歩 ▲２二角成 △同銀");
+    const usi = parseShogi("7g7f 3c3d 8h2b+ 3a2b");
+    expect(jp.ok).toBe(true);
+    expect(usi.ok).toBe(true);
+    if (!jp.ok || !usi.ok) return;
+    expect(jp.value.canonical).toBe(usi.value.canonical);
+    expect(jp.value.movesApplied).toBe(4);
+  });
+});
+
+describe("shogi canonical kifu forms", () => {
+  const canonicalJp = "☗7六歩☖3四歩☗2二角成☖同銀";
+  const canonicalUsi = "7g7f_3c3d_8h2b+_3a2b";
+  it("canonical forms from any input form", () => {
+    for (const input of [
+      canonicalJp,
+      "▲７六歩 △３四歩 ▲２二角成 △同銀",
+      "7六歩3四歩2二角成同銀",
+      canonicalUsi,
+      "7g7f 3c3d 8h2b+ 3a2b",
+      "7g7f/3c3d/8h2b+/3a2b",
+      "7g7f3c3d8h2b+3a2b",
+    ]) {
+      const r = parseShogi(input);
+      expect(r.ok, input).toBe(true);
+      if (!r.ok) continue;
+      expect(r.value.kifu).toBe(canonicalUsi);
+      expect(r.value.kifuJapanese).toBe(canonicalJp);
+    }
+  });
+  it("slash USI kifu is not mistaken for SFEN, and vice versa", () => {
+    const kifu = parseShogi(canonicalUsi);
+    expect(kifu.ok && kifu.value.inputKind).toBe("usi-kifu");
+    const sfen = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    expect(sfen.ok && sfen.value.inputKind).toBe("sfen");
+    expect(sfen.ok && sfen.value.kifu).toBeNull();
+  });
+  it("drop moves in concatenated and slash USI", () => {
+    // 7g7f 3c3d 8h2b+ 3a2b B*4e ... bishop drop after capture.
+    const slash = parseShogi("7g7f_3c3d_8h2b+_3a2b/B*4e");
+    const concat = parseShogi("7g7f3c3d8h2b+3a2bB*4e");
+    expect(slash.ok).toBe(true);
+    expect(concat.ok).toBe(true);
+    if (!slash.ok || !concat.ok) return;
+    expect(slash.value.kifu).toBe("7g7f_3c3d_8h2b+_3a2b_B*4e");
+    expect(concat.value.canonical).toBe(slash.value.canonical);
+    expect(slash.value.kifuJapanese).toContain("☗4五角打");
+  });
+});
+
+describe("checking and capturing moves", () => {
+  it("shogi initial position has no checks or captures", () => {
+    const r = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1");
+    expect(r.ok && r.value.checkingMoves).toEqual([]);
+    expect(r.ok && r.value.capturingMoves).toEqual([]);
+  });
+});
