@@ -24,4 +24,4 @@ Verification (typecheck, tests, lint, static build):
 pnpm check
 ```
 
-Fully static export; no server runtime is required. `.github/workflows/pages.yml` deploys to GitHub Pages on pushes to main.
+Tests live in `test/` and include a product test against the live GitHub Pages site: the product of this repository is the Pages site itself, so the suite depends on its operation. Fully static export; no server runtime is required. `.github/workflows/pages.yml` deploys to GitHub Pages on pushes to main that can change the site output.

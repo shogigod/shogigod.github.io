@@ -1,0 +1,18 @@
+{
+  // Policy: oxlint's defaults, plus only entries measurement proves load-bearing.
+  "plugins": ["typescript"],
+  // Correctness raised to error: out-of-box severity is warn and the
+  // lint run exits 0 on warnings.
+  "categories": {
+    "correctness": "error"
+  },
+  "overrides": [
+    {
+      // Product sources stay small enough to read: hard cap per file.
+      "files": ["src/**/*.ts", "app/**/*.tsx"],
+      "rules": {
+        "max-lines": ["error", { "max": 300, "skipBlankLines": false, "skipComments": false }]
+      }
+    }
+  ]
+}
