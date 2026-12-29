@@ -63,3 +63,50 @@ test("legal move links are canonical SFEN permalinks without %20", async ({ page
   expect(href).toMatch(/^\/?\?sfen=/);
   expect(href).not.toContain("%20");
 });
+
+test("top page examples are canonical permalinks and the input has no placeholder", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const input = page.getByLabel("Shogi position (SFEN / moves)");
+  await expect(input).toHaveValue("");
+  await expect(input).not.toHaveAttribute("placeholder", /.*/);
+  // Canonical examples only: SFEN without a ply, hyphenated moves
+  // with spaces as "+" and a literal promotion "+" as "%2B".
+  await expect(page.getByRole("link", { name: "Initial position (SFEN)" })).toHaveAttribute(
+    "href",
+    `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
+  );
+  await expect(
+    page.getByRole("link", {
+      name: "Moves from the initial position: P-76 P-34 Bx22+ Sx22",
+    }),
+  ).toHaveAttribute("href", "/?moves=P-76+P-34+Bx22%2B+Sx22");
+});
+
+test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) => {
+  const scrambled = "4k4/9/9/9/9/9/9/9/4K4 b plnsgbrPLNSGBR";
+  const canonical = "4k4/9/9/9/9/9/9/9/4K4 b RBGSNLPrbgsnlp";
+  await page.goto(`/?sfen=${encodeQueryValue(scrambled)}`);
+  await expect(page).toHaveURL(
+    new RegExp(`\\?sfen=${encodeQueryValue(canonical).replace(/[?+]/g, "\\$&")}$`),
+  );
+  await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue(canonical);
+});
+
+test("capture without x redirects to the x form", async ({ page }) => {
+  await page.goto("/?moves=P-76+P-34+B22%2B+S22");
+  await expect(page).toHaveURL(/\?moves=P-76\+P-34\+Bx22%2B\+Sx22$/);
+  await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue(
+    "P-76 P-34 Bx22+ Sx22",
+  );
+});
+
+test("illegal SFEN shows an alert and does not redirect", async ({ page }) => {
+  const illegal = "4k4/4G4/9/9/9/9/9/9/4K4 b -";
+  await page.goto(`/?sfen=${encodeQueryValue(illegal)}`);
+  await expect(page.locator('p[role="alert"]')).toBeVisible();
+  await expect(page).toHaveURL(
+    new RegExp(`\\?sfen=${encodeQueryValue(illegal).replace(/[?+]/g, "\\$&")}$`),
+  );
+});

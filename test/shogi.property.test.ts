@@ -73,6 +73,193 @@ function expectPositionInvariants(data: ShogiData): void {
   }
 }
 
+// Board cells of a canonical SFEN, rank 1 first, file 9 first;
+// a cell is null or a piece token such as "P", "+B" or "r".
+type Cells = readonly (readonly (string | null)[])[];
+
+function parseCells(sfen: string): Cells {
+  return sfen
+    .split(" ")[0]!
+    .split("/")
+    .map((rank) => {
+      const cells: (string | null)[] = [];
+      for (let i = 0; i < rank.length; i += 1) {
+        const ch = rank[i]!;
+        if (/[1-9]/.test(ch)) {
+          for (let n = 0; n < Number(ch); n += 1) cells.push(null);
+        } else if (ch === "+") {
+          cells.push(`+${rank[i + 1]!}`);
+          i += 1;
+        } else {
+          cells.push(ch);
+        }
+      }
+      return cells;
+    });
+}
+
+// Canonical board field: maximal empty-run digits.
+function serializeCells(cells: Cells): string {
+  return cells
+    .map((rank) => {
+      let text = "";
+      let empty = 0;
+      for (const cell of rank) {
+        if (cell === null) empty += 1;
+        else {
+          if (empty > 0) text += String(empty);
+          empty = 0;
+          text += cell;
+        }
+      }
+      if (empty > 0) text += String(empty);
+      return text;
+    })
+    .join("/");
+}
+
+// Hand counts per piece kind from a canonical hand field.
+function parseHands(field: string): Map<string, { sente: number; gote: number }> {
+  const counts = new Map<string, { sente: number; gote: number }>();
+  for (const piece of "RBGSNLP") counts.set(piece, { sente: 0, gote: 0 });
+  if (field !== "-") {
+    for (const match of field.matchAll(/(\d*)([A-Za-z])/g)) {
+      const count = match[1] === "" ? 1 : Number(match[1]);
+      const entry = counts.get(match[2]!.toUpperCase())!;
+      if (match[2] === match[2]!.toUpperCase()) entry.sente += count;
+      else entry.gote += count;
+    }
+  }
+  return counts;
+}
+
+// Canonical hand field: RBGSNLP order, sente before gote.
+function serializeHands(
+  counts: ReadonlyMap<string, { sente: number; gote: number }>,
+  swapSides: boolean,
+): string {
+  let hands = "";
+  for (const sente of [true, false]) {
+    for (const piece of "RBGSNLP") {
+      const entry = counts.get(piece)!;
+      const n = sente !== swapSides ? entry.sente : entry.gote;
+      if (n > 0) hands += `${n > 1 ? n : ""}${sente ? piece : piece.toLowerCase()}`;
+    }
+  }
+  return hands === "" ? "-" : hands;
+}
+
+// The same position mirrored left-right: files reverse, the side
+// to move and the hands stay. The rules are mirror-symmetric, so
+// every derived fact must be identical.
+function mirrorSfen(sfen: string): string {
+  const [, turn, hands] = sfen.split(" ");
+  const mirrored = parseCells(sfen).map((rank) => [...rank].reverse());
+  return `${serializeCells(mirrored)} ${turn} ${hands}`;
+}
+
+// One cell with its side swapped.
+function swapSide(cell: string | null): string | null {
+  if (cell === null) return null;
+  const promoted = cell.startsWith("+");
+  const letter = promoted ? cell[1]! : cell;
+  const swapped = letter === letter.toUpperCase() ? letter.toLowerCase() : letter.toUpperCase();
+  return promoted ? `+${swapped}` : swapped;
+}
+
+// The same position rotated 180 degrees with sides swapped: the
+// board turns, hands swap, and the other side moves. Every
+// derived fact must swap sente and gote.
+function rotateSfen(sfen: string): string {
+  const [, turn, hands] = sfen.split(" ");
+  const cells = parseCells(sfen);
+  const rotated = cells.map((rank, y) => rank.map((_, x) => swapSide(cells[8 - y]![8 - x]!)));
+  return `${serializeCells(rotated)} ${turn === "b" ? "w" : "b"} ${serializeHands(parseHands(hands!), true)}`;
+}
+
+// Mirror image keeps every derived fact.
+function expectMirror(data: ShogiData): void {
+  const mirrored = mustParse(mirrorSfen(data.canonical));
+  expect(mirrored.canonical).toBe(mirrorSfen(data.canonical));
+  expect(mirrored.sideToMove).toBe(data.sideToMove);
+  expect(mirrored.status).toBe(data.status);
+  expect(mirrored.legalMoveCount).toBe(data.legalMoveCount);
+  expect(mirrored.moveKinds).toEqual(data.moveKinds);
+  expect([mirrored.materialSente, mirrored.materialGote]).toEqual([
+    data.materialSente,
+    data.materialGote,
+  ]);
+  expect([mirrored.attackedSquaresSente, mirrored.attackedSquaresGote]).toEqual([
+    data.attackedSquaresSente,
+    data.attackedSquaresGote,
+  ]);
+  expect([mirrored.declarationPointsSente, mirrored.declarationPointsGote]).toEqual([
+    data.declarationPointsSente,
+    data.declarationPointsGote,
+  ]);
+  expect([mirrored.handCountSente, mirrored.handCountGote]).toEqual([
+    data.handCountSente,
+    data.handCountGote,
+  ]);
+  expect([mirrored.senteKingInCamp, mirrored.goteKingInCamp]).toEqual([
+    data.senteKingInCamp,
+    data.goteKingInCamp,
+  ]);
+  expect([mirrored.senteKingInCheck, mirrored.goteKingInCheck]).toEqual([
+    data.senteKingInCheck,
+    data.goteKingInCheck,
+  ]);
+  expect(mirrored.promotedOnBoard).toBe(data.promotedOnBoard);
+  expect(mirrored.rotationSymmetric).toBe(data.rotationSymmetric);
+  expect(mirrored.pieceCounts).toEqual(data.pieceCounts);
+}
+
+// Rotation swaps every sente/gote fact.
+function expectRotation(data: ShogiData): void {
+  const rotated = mustParse(rotateSfen(data.canonical));
+  expect(rotated.canonical).toBe(rotateSfen(data.canonical));
+  expect(rotated.sideToMove).toBe(data.sideToMove === "sente" ? "gote" : "sente");
+  expect(rotated.status).toBe(data.status);
+  expect(rotated.legalMoveCount).toBe(data.legalMoveCount);
+  expect(rotated.moveKinds).toEqual(data.moveKinds);
+  expect([rotated.materialSente, rotated.materialGote]).toEqual([
+    data.materialGote,
+    data.materialSente,
+  ]);
+  expect([rotated.attackedSquaresSente, rotated.attackedSquaresGote]).toEqual([
+    data.attackedSquaresGote,
+    data.attackedSquaresSente,
+  ]);
+  expect([rotated.declarationPointsSente, rotated.declarationPointsGote]).toEqual([
+    data.declarationPointsGote,
+    data.declarationPointsSente,
+  ]);
+  expect([rotated.handCountSente, rotated.handCountGote]).toEqual([
+    data.handCountGote,
+    data.handCountSente,
+  ]);
+  expect([rotated.senteKingInCamp, rotated.goteKingInCamp]).toEqual([
+    data.goteKingInCamp,
+    data.senteKingInCamp,
+  ]);
+  expect([rotated.senteKingInCheck, rotated.goteKingInCheck]).toEqual([
+    data.goteKingInCheck,
+    data.senteKingInCheck,
+  ]);
+  expect(rotated.promotedOnBoard).toBe(data.promotedOnBoard);
+  expect(rotated.rotationSymmetric).toBe(data.rotationSymmetric);
+  expect(
+    rotated.pieceCounts.map((count) => ({
+      piece: count.piece,
+      sente: count.gote,
+      gote: count.sente,
+    })),
+  ).toEqual(data.pieceCounts);
+  // Rotating twice returns the original position.
+  expect(rotateSfen(rotated.canonical)).toBe(data.canonical);
+  expect(mirrorSfen(mirrorSfen(data.canonical))).toBe(data.canonical);
+}
+
 describe("shogi property tests", () => {
   it("query encoding round-trips and never emits %20 or a literal space", () => {
     fc.assert(
@@ -110,9 +297,27 @@ describe("shogi property tests", () => {
           data = mustParse(successor.canonical);
           expectPositionInvariants(data);
         }
+        // The reached position, mirrored and rotated, keeps or
+        // swaps every derived fact as the rules require.
+        expectMirror(data);
+        expectRotation(data);
       }),
       { numRuns: 25 },
     );
+  });
+
+  it("mirror and rotation symmetry hold on fixed positions", () => {
+    for (const input of [
+      INITIAL_SFEN,
+      "P-76 P-34 Bx22+ Sx22",
+      "4k4/9/9/9/4+B4/9/9/9/4K4 b GPrp",
+      "4k4/1BG6/R8/9/9/9/8r/7b1/4K1g2 b Pp",
+      "4k4/4G4/4G4/9/9/9/9/9/4K4 w -",
+    ]) {
+      const data = mustParse(input);
+      expectMirror(data);
+      expectRotation(data);
+    }
   });
 
   it("random legal games round-trip through canonical and Japanese kifu", () => {

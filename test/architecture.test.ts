@@ -133,3 +133,61 @@ test("tasks are Nx targets, not package scripts", () => {
     assert.doesNotMatch(source, /\bnx run shogigod\.github\.io:/, file);
   }
 });
+
+// Documentation and deployment wiring: every Nx command the README
+// names exists as a target, format keeps its "run" form, and the
+// Pages workflow deploys only when site output can change.
+test("documented Nx commands exist as targets", () => {
+  const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+  const projectJson = JSON.parse(fs.readFileSync(path.join(repoRoot, "project.json"), "utf8")) as {
+    targets: Record<string, unknown>;
+  };
+  const documented = [...readme.matchAll(/pnpm exec nx (?:run )?([a-z][a-z-]*)/g)].map(
+    (match) => match[1]!,
+  );
+  assert.ok(documented.length > 0);
+  for (const target of documented) assert.ok(target in projectJson.targets, target);
+  for (const target of ["setup", "dev", "check", "format", "test", "preview"])
+    assert.ok(documented.includes(target), target);
+  // "nx format" without "run" is Nx's built-in, never documented.
+  assert.match(readme, /pnpm exec nx run format/);
+  assert.doesNotMatch(readme, /pnpm exec nx format\b/);
+});
+
+test("deploy workflow triggers only on site-output paths", () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/pages.yml"), "utf8");
+  for (const triggerPath of [
+    '"app/**"',
+    '"src/**"',
+    '"public/**"',
+    '"next.config.ts"',
+    '"package.json"',
+    '"pnpm-lock.yaml"',
+  ])
+    assert.ok(workflow.includes(triggerPath), triggerPath);
+  // Test-only pushes skip deployment.
+  assert.doesNotMatch(workflow, /"test\/\*\*"/);
+  assert.doesNotMatch(workflow, /"e2e\/\*\*"/);
+  assert.match(workflow, /pnpm exec nx test/);
+  assert.match(workflow, /pnpm exec nx build/);
+  assert.match(workflow, /path: out/);
+});
+
+// Test lanes: Vitest discovers only root test/, Stryker mutates the
+// core and the input machine with test files that exist, and
+// Playwright serves the built export locally, never a named host.
+test("test, mutation and browser configs stay in their lanes", () => {
+  const vitest = fs.readFileSync(path.join(repoRoot, "vitest.config.ts"), "utf8");
+  assert.match(vitest, /include: \["test\/\*\*\/\*\.test\.ts"\]/);
+  const stryker = fs.readFileSync(path.join(repoRoot, "stryker.config.ts"), "utf8");
+  assert.match(stryker, /mutate: \["src\/\*\*\/\*\.ts", "app\/input-machine\.ts"\]/);
+  const testFiles = [...stryker.matchAll(/"(test\/[a-z.-]+\.test\.ts)"/g)].map(
+    (match) => match[1]!,
+  );
+  assert.ok(testFiles.length > 0);
+  for (const file of testFiles) assert.ok(fs.existsSync(path.join(repoRoot, file)), file);
+  const playwright = fs.readFileSync(path.join(repoRoot, "playwright.config.ts"), "utf8");
+  assert.match(playwright, /testDir: "e2e"/);
+  assert.match(playwright, /127\.0\.0\.1:4322/);
+  assert.doesNotMatch(playwright, /github\.io/);
+});

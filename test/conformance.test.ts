@@ -94,6 +94,53 @@ describe("conformance: legal positions", () => {
         expect(successor, testCase.successorCanonical.move).toBeDefined();
         expect(successor!.canonical).toBe(testCase.successorCanonical.canonical);
       }
+      // Successor definitions, from the rules: the side to move
+      // flips; a move is checking exactly when the opponent king
+      // stands in check afterwards; a capture adds one piece to
+      // the hands in total, a drop removes one, any other move
+      // keeps the total; and no legal move captures a king.
+      // Every successor is verified in small positions; large
+      // drop positions verify a bounded sample (first, last,
+      // first drop, and an even stride of at most sixteen
+      // checking or capturing moves) so the ordinary suite
+      // stays fast.
+      const sampled = new Map<string, (typeof data.legalMoveSuccessors)[number]>();
+      const sample = (move: (typeof data.legalMoveSuccessors)[number] | undefined) => {
+        if (move !== undefined) sampled.set(move.move, move);
+      };
+      if (data.legalMoveCount <= 40) {
+        for (const successor of data.legalMoveSuccessors) sample(successor);
+      } else {
+        sample(data.legalMoveSuccessors[0]);
+        sample(data.legalMoveSuccessors.at(-1));
+        sample(data.legalMoveSuccessors.find((move) => move.move.includes("*")));
+        const notable = [...data.checkingMoves, ...data.capturingMoves];
+        const stride = Math.max(1, Math.ceil(notable.length / 16));
+        for (let i = 0; i < notable.length; i += stride)
+          sample(data.legalMoveSuccessors.find((successor) => successor.move === notable[i]));
+      }
+      for (const successor of sampled.values()) {
+        const next = mustParse(successor.canonical);
+        expect(next.sideToMove, successor.move).toBe(
+          data.sideToMove === "sente" ? "gote" : "sente",
+        );
+        const opponentInCheck =
+          data.sideToMove === "sente" ? next.goteKingInCheck : next.senteKingInCheck;
+        expect(opponentInCheck, successor.move).toBe(data.checkingMoves.includes(successor.move));
+        const handDelta =
+          next.handCountSente + next.handCountGote - (data.handCountSente + data.handCountGote);
+        expect(handDelta, successor.move).toBe(
+          successor.move.includes("*") ? -1 : data.capturingMoves.includes(successor.move) ? 1 : 0,
+        );
+        expect(
+          next.pieceCounts.find((count) => count.piece === "K"),
+          successor.move,
+        ).toEqual({
+          piece: "K",
+          sente: 1,
+          gote: 1,
+        });
+      }
     });
   }
 });
