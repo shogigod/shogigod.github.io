@@ -305,10 +305,12 @@ describe("canonical permalink forms", () => {
     expect(declineCompact.ok && declineCompact.value.canonical).toBe(
       decline.ok ? decline.value.canonical : "",
     );
-    // Both golds can reach 5八 at the start: origin disambiguates.
+    // Both golds can reach 5八 at the start: natural left/right marks.
     const gold = parseShogi("6i5h");
     expect(gold.ok && gold.value.kifu).toBe("G5869");
-    expect(gold.ok && gold.value.kifuJapanese).toBe("☗5八金(69)");
+    expect(gold.ok && gold.value.kifuJapanese).toBe("☗5八金左");
+    const goldRight = parseShogi("4i5h");
+    expect(goldRight.ok && goldRight.value.kifuJapanese).toBe("☗5八金右");
     const goldCompact = parseShogi("G5869");
     expect(goldCompact.ok && goldCompact.value.canonical).toBe(
       gold.ok ? gold.value.canonical : "",
@@ -320,6 +322,54 @@ describe("canonical permalink forms", () => {
     expect(parseShogi("Px76").ok).toBe(false);
     expect(parseShogi("P76 P34 Bx22=").ok).toBe(false);
     expect(parseShogi("G58(69)").ok).toBe(false);
+  });
+
+  it("Japanese kifu accepts only natural disambiguation and 不成", () => {
+    const left = parseShogi("☗5八金左");
+    const right = parseShogi("▲５八金右");
+    expect(left.ok && left.value.kifu).toBe("G5869");
+    expect(right.ok && right.value.kifu).toBe("G5849");
+    // Parentheses are never supported, halfwidth or fullwidth.
+    expect(parseShogi("☗5八金(69)").ok).toBe(false);
+    expect(parseShogi("▲５八金（６９）").ok).toBe(false);
+    // Missing, wrong, and redundant disambiguation are all illegal.
+    expect(parseShogi("☗5八金").ok).toBe(false);
+    expect(parseShogi("☗5八金直").ok).toBe(false);
+    expect(parseShogi("☗5八金左上").ok).toBe(false);
+    expect(parseShogi("☗7六歩直不成").ok).toBe(false);
+    // Declining an available promotion requires 不成; bare is illegal.
+    const decline = parseShogi("☗7六歩☖3四歩☗2二角不成");
+    expect(decline.ok && decline.value.kifu).toBe("P76 P34 Bx22");
+    expect(decline.ok && decline.value.kifuJapanese).toBe("☗7六歩☖3四歩☗2二角不成");
+    expect(parseShogi("☗7六歩☖3四歩☗2二角").ok).toBe(false);
+    expect(parseShogi("☗7六歩不成").ok).toBe(false);
+  });
+
+  it("Japanese disambiguation follows movement, straight, and combined marks", () => {
+    const labels = (sfen: string): string[] => {
+      const r = parseShogi(sfen);
+      expect(r.ok, sfen).toBe(true);
+      return r.ok ? r.value.legalMoveSuccessors.map((m) => m.japanese) : [];
+    };
+    // Movement alone identifies each gold, so it takes priority.
+    expect(labels("4k4/2G6/G8/9/9/9/9/9/4K4 b -")).toEqual(
+      expect.arrayContaining(["8二金上", "8二金寄"]),
+    );
+    // Gold straight up beside another gold is 直, not 上.
+    expect(labels("4k4/9/9/9/9/9/9/9/1GG5K b -")).toEqual(
+      expect.arrayContaining(["7八金左", "7八金直"]),
+    );
+    // Three-plus promoted pawns: combined 左上 only where needed.
+    expect(labels("4k4/9/9/9/9/9/1+P7/+P8/+P+P+P5K b -")).toEqual(
+      expect.arrayContaining(["8八と右", "8八と直", "8八と左上", "8八と寄", "8八と引"]),
+    );
+    // Dragons never use 直; left/right compare the candidate origins.
+    expect(labels("4k4/9/9/9/9/9/9/9/+R+R6K b -")).toEqual(
+      expect.arrayContaining(["8八龍左", "8八龍右"]),
+    );
+    expect(labels("8k/4+R4/7+R1/9/9/9/9/9/4K4 b -")).toEqual(
+      expect.arrayContaining(["4三龍寄", "4三龍引"]),
+    );
   });
 
   it("SFEN ply is optional on input and omitted from the canonical form", () => {

@@ -28,7 +28,7 @@ export interface ShogiData {
   readonly legalMoveSuccessors: readonly {
     readonly move: string;
     readonly canonical: string;
-    /** Japanese notation, e.g. ７六歩, ２二角成, ５五角打. */
+    /** Natural Japanese notation, e.g. 7六歩, 5八金左, 2二角不成. */
     readonly japanese: string;
   }[];
   readonly boardDiagram: string;
@@ -58,7 +58,9 @@ export interface ShogiData {
   /**
    * Canonical Japanese kifu when given as kifu, else null: no separator,
    * halfwidth file digits, ☗ (U+2617) / ☖ (U+2616) before each move,
-   * e.g. ☗7六歩☖3四歩☗2二角成☖同銀. The side markers delimit moves.
+   * e.g. ☗7六歩☖3四歩☗2二角成☖同銀. Ambiguity uses only the natural
+   * 右/左/直/上/寄/引 marks, never parentheses; declining an available
+   * promotion always carries 不成. The side markers delimit moves.
    */
   readonly kifuJapanese: string | null;
   /** Squares attacked by each side (drops not counted). */
@@ -312,7 +314,7 @@ function parseSfen(input: string): Result<ShogiData> {
     legalMoveSuccessors: shogiMoves
       .map((move) => ({
         move: move.notation,
-        japanese: shogiJapaneseNotation(move),
+        japanese: shogiJapaneseNotation(move, shogiMoves, senteToMove),
         canonical: normalizeSfen(move.board, senteToMove ? "w" : "b", handCountsFromMap(move.hands)),
       }))
       .toSorted((a, b) => (a.move < b.move ? -1 : 1)),
@@ -839,17 +841,16 @@ const KANJI_PROMOTED: Readonly<Record<string, string>> = {
 };
 
 /**
- * Fullwidth digits/letters/parentheses fold to halfwidth, so Japanese
- * kifu accepts ▲/△ or ☗/☖ markers with fullwidth or halfwidth digits
- * in any combination. It canonicalises to the compact form ("P76 P34")
- * like every other kifu spelling.
+ * Fullwidth digits/letters fold to halfwidth, so Japanese kifu accepts
+ * ▲/△ or ☗/☖ markers with fullwidth or halfwidth digits in any
+ * combination. Parentheses are never folded or accepted in Japanese
+ * kifu. It canonicalises to the compact form ("P76 P34") like every
+ * other kifu spelling.
  */
 function normalizeKifuText(input: string): string {
   return input
     .replace(/[０-９]/g, (ch) => String(ch.charCodeAt(0) - 0xff10))
-    .replace(/[Ａ-Ｚａ-ｚ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
-    .replace(/（/g, "(")
-    .replace(/）/g, ")");
+    .replace(/[Ａ-Ｚａ-ｚ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
 }
 
 /** Splits kifu text into move tokens (USI or Japanese), dropping markers. */
@@ -859,7 +860,7 @@ function kifuTokens(input: string): string[] {
     // Markerless Japanese concatenation: a new move starts at a file digit
     // or 同 right after a piece/suffix character.
     .replace(
-      /(?<=[歩香桂銀金角飛玉王と杏圭全馬龍竜成打右左直上引寄）)])(?=[1-9][一二三四五六七八九]|同[歩香桂銀金角飛玉王と杏圭全馬龍竜])/g,
+      /(?<=[歩香桂銀金角飛玉王と杏圭全馬龍竜成打右左直上引寄])(?=[1-9][一二三四五六七八九]|同[歩香桂銀金角飛玉王と杏圭全馬龍竜])/g,
       " ",
     );
   const tokens: string[] = [];
@@ -885,17 +886,11 @@ interface JapaneseMoveSpec {
   readonly drop: boolean | null;
   readonly capture: boolean | null;
   readonly fromHint: number | null;
-  readonly disambiguation: string;
+  readonly japaneseSuffix: string | null;
 }
 
 function parseJapaneseMove(token: string): JapaneseMoveSpec | null {
   let rest = token;
-  let fromHint: number | null = null;
-  const hint = rest.match(/\((\d)(\d)\)$/);
-  if (hint) {
-    fromHint = (Number(hint[2]) - 1) * 9 + (9 - Number(hint[1]));
-    rest = rest.slice(0, -4);
-  }
   let to: number | null;
   if (rest.startsWith("同")) {
     to = null;
@@ -924,47 +919,102 @@ function parseJapaneseMove(token: string): JapaneseMoveSpec | null {
     rest = rest.slice(1);
   }
   if (pieceType === undefined) return null;
-  let promote: boolean | null = null;
-  let drop: boolean | null = null;
-  if (rest.includes("不成")) promote = false;
-  else if (rest.includes("成")) promote = true;
-  if (rest.includes("打")) drop = true;
-  const disambiguation = [...rest].filter((ch) => "右左直上引寄".includes(ch)).join("");
-  return { to, pieceType, wasPromoted, promote, drop, capture: null, fromHint, disambiguation };
+  // Natural suffix grammar only: relative position, movement, then
+  // 成/不成/打. Parentheses and every other suffix are illegal; exact
+  // necessity is checked against the generated suffix when matching.
+  const suffix = rest.match(/^(?:右|左|直)?(?:上|寄|引)?(?:不成|成|打)?$/);
+  if (suffix === null) return null;
+  const promote = rest.endsWith("不成") ? false : rest.endsWith("成") ? true : null;
+  const drop = rest.endsWith("打") ? true : null;
+  return {
+    to,
+    pieceType,
+    wasPromoted,
+    promote,
+    drop,
+    capture: null,
+    fromHint: null,
+    japaneseSuffix: rest,
+  };
 }
 
 const shogiFileOf = (i: number): number => 9 - (i % 9);
 const shogiRankOf = (i: number): number => Math.floor(i / 9) + 1;
 
-function disambiguate(moves: ShogiMove[], spec: JapaneseMoveSpec, sente: boolean): ShogiMove[] {
-  let result = moves;
-  for (const ch of spec.disambiguation) {
-    const filtered = result.filter((move) => {
-      if (move.from === null) return false;
-      const fromFile = shogiFileOf(move.from);
-      const toFile = shogiFileOf(move.to);
-      const fromRank = shogiRankOf(move.from);
-      const toRank = shogiRankOf(move.to);
-      switch (ch) {
-        case "直":
-          return fromFile === toFile;
-        case "寄":
-          return fromRank === toRank;
-        case "上":
-          return sente ? fromRank > toRank : fromRank < toRank;
-        case "引":
-          return sente ? fromRank < toRank : fromRank > toRank;
-        case "右":
-          return sente ? fromFile < toFile : fromFile > toFile;
-        case "左":
-          return sente ? fromFile > toFile : fromFile < toFile;
-        default:
-          return true;
-      }
-    });
-    if (filtered.length > 0) result = filtered;
+/** Movement mark from the mover's side: 上, 寄, or 引. */
+function japaneseMovementMark(move: ShogiMove, sente: boolean): string {
+  const fromRank = shogiRankOf(move.from!);
+  const toRank = shogiRankOf(move.to);
+  if (fromRank === toRank) return "寄";
+  return (sente ? fromRank > toRank : fromRank < toRank) ? "上" : "引";
+}
+
+/**
+ * Relative-position mark. Gold/silver and promoted minors compare the
+ * origin with the destination (直 only for straight up); bishop/rook
+ * kinds compare the two candidate origins with each other and never
+ * use 直. Right and left are always from the mover's side.
+ */
+function japaneseRelativeMark(
+  move: ShogiMove,
+  candidates: readonly ShogiMove[],
+  sente: boolean,
+): string | null {
+  const fromFile = shogiFileOf(move.from!);
+  const toFile = shogiFileOf(move.to);
+  const goldLike =
+    move.pieceType === "G" ||
+    move.pieceType === "S" ||
+    (move.wasPromoted && "PLNS".includes(move.pieceType));
+  if (goldLike && fromFile === toFile)
+    return japaneseMovementMark(move, sente) === "上" ? "直" : null;
+  if ("BR".includes(move.pieceType)) {
+    const files = candidates.map((candidate) => shogiFileOf(candidate.from!));
+    if (files.every((file) => file === fromFile)) return null;
+    const leftmost = sente ? Math.max(...files) : Math.min(...files);
+    return fromFile === leftmost ? "左" : "右";
   }
-  return result;
+  if (fromFile === toFile) return null;
+  return (sente ? fromFile > toFile : fromFile < toFile) ? "左" : "右";
+}
+
+/**
+ * Natural disambiguation: movement first when it alone identifies the
+ * piece, otherwise relative position alone, otherwise both in
+ * relative-position then movement order.
+ */
+function japaneseDisambiguation(
+  move: ShogiMove,
+  legal: readonly ShogiMove[],
+  sente: boolean,
+): string {
+  if (move.drop || move.from === null) return "";
+  const candidates = legal.filter(
+    (candidate) =>
+      !candidate.drop &&
+      candidate.to === move.to &&
+      candidate.pieceType === move.pieceType &&
+      candidate.wasPromoted === move.wasPromoted &&
+      candidate.promote === move.promote,
+  );
+  if (candidates.length <= 1) return "";
+  const movement = japaneseMovementMark(move, sente);
+  if (candidates.filter((c) => japaneseMovementMark(c, sente) === movement).length === 1)
+    return movement;
+  const relative = japaneseRelativeMark(move, candidates, sente);
+  if (
+    relative !== null &&
+    candidates.filter((c) => japaneseRelativeMark(c, candidates, sente) === relative).length === 1
+  )
+    return relative;
+  if (relative !== null && relative !== "直") return `${relative}${movement}`;
+  return relative ?? movement;
+}
+
+/** Full natural suffix after the piece glyph. */
+function japaneseSuffix(move: ShogiMove, legal: readonly ShogiMove[], sente: boolean): string {
+  const final = move.promote ? "成" : promotionChoice(move, legal) ? "不成" : move.drop ? "打" : "";
+  return `${japaneseDisambiguation(move, legal, sente)}${final}`;
 }
 
 /**
@@ -999,7 +1049,7 @@ function parseCompactMove(token: string): JapaneseMoveSpec | null {
     drop,
     capture,
     fromHint: originText === undefined ? null : square(originText[0]!, originText[1]!),
-    disambiguation: "",
+    japaneseSuffix: null,
   };
 }
 
@@ -1020,12 +1070,6 @@ function ambiguousOrigin(move: ShogiMove, legal: readonly ShogiMove[]): boolean 
       c.drop === move.drop &&
       c.from !== move.from,
   );
-}
-
-function originSuffix(move: ShogiMove, legal: readonly ShogiMove[]): string {
-  return ambiguousOrigin(move, legal) && move.from !== null
-    ? `(${shogiFileOf(move.from)}${shogiRankOf(move.from)})`
-    : "";
 }
 
 /** Canonical compact token for a played move, given the legal moves then. */
@@ -1073,18 +1117,25 @@ function parseShogiKifu(input: string): Result<ShogiData> {
         (candidate) =>
           candidate.to === to &&
           candidate.pieceType === spec.pieceType &&
-          candidate.wasPromoted === spec.wasPromoted &&
-          (spec.promote === null || candidate.promote === spec.promote) &&
-          (spec.drop === null || candidate.drop === spec.drop) &&
-          (spec.capture === null ||
-            (!candidate.drop && board[candidate.to] !== null) === spec.capture) &&
-          (spec.fromHint === null || candidate.from === spec.fromHint),
+          candidate.wasPromoted === spec.wasPromoted,
       );
-      // A bare piece name with no 打 still usually means a board move when
-      // both exist; prefer board moves, then disambiguation words.
-      if (spec.drop === null && candidates.some((c) => !c.drop))
-        candidates = candidates.filter((c) => !c.drop);
-      candidates = disambiguate(candidates, spec, sente);
+      if (spec.japaneseSuffix !== null) {
+        // Japanese input must carry exactly the natural suffix: no
+        // parentheses, no redundant or missing disambiguation, and
+        // 不成 whenever declining promotion was a real choice.
+        candidates = candidates.filter(
+          (candidate) => japaneseSuffix(candidate, legal, sente) === spec.japaneseSuffix,
+        );
+      } else {
+        candidates = candidates.filter(
+          (candidate) =>
+            (spec.promote === null || candidate.promote === spec.promote) &&
+            (spec.drop === null || candidate.drop === spec.drop) &&
+            (spec.capture === null ||
+              (!candidate.drop && board[candidate.to] !== null) === spec.capture) &&
+            (spec.fromHint === null || candidate.from === spec.fromHint),
+        );
+      }
       if (candidates.length > 1)
         return err(
           `Ambiguous kifu move: ${token} (${candidates.map((c) => c.notation).join(", ")})`,
@@ -1113,17 +1164,14 @@ function parseShogiKifu(input: string): Result<ShogiData> {
     kifuJapanese: playedMoves
       .map(({ move, sente: moveSente, previousTo: prev, legal }) => {
         const marker = moveSente ? "\u2617" : "\u2616";
-        // 不成 only where declining promotion was a real choice; origin
-        // only where another piece could have made the same token, so
-        // the canonical form always re-parses to the same moves.
-        const suffix = `${promotionChoice(move, legal) ? "不成" : ""}${originSuffix(move, legal)}`;
+        const suffix = japaneseSuffix(move, legal, moveSente);
         if (prev !== null && move.to === prev && !move.drop) {
           const glyph = move.wasPromoted
             ? (SHOGI_PROMOTED_GLYPHS[move.pieceType] ?? SHOGI_GLYPHS[move.pieceType]!)
             : SHOGI_GLYPHS[move.pieceType]!;
-          return `${marker}同${glyph}${move.promote ? "成" : ""}${suffix}`;
+          return `${marker}同${glyph}${suffix}`;
         }
-        return `${marker}${shogiJapaneseNotation(move)}${suffix}`;
+        return `${marker}${shogiJapaneseNotation(move, legal, moveSente)}`;
       })
       .join(""),
   });
@@ -1144,14 +1192,25 @@ function handCountsFromMap(
   return handCounts;
 }
 
-/** Japanese notation for a legal move: destination, piece, 成/打 suffix. */
-function shogiJapaneseNotation(move: ShogiMove): string {
+/** Natural Japanese notation: destination, piece, exact suffix. */
+function shogiJapaneseNotation(
+  move: ShogiMove,
+  legal?: readonly ShogiMove[],
+  sente = true,
+): string {
   const file = "987654321"[move.to % 9]!;
   const rank = "一二三四五六七八九"[Math.floor(move.to / 9)]!;
   const glyph = move.wasPromoted
     ? (SHOGI_PROMOTED_GLYPHS[move.pieceType] ?? SHOGI_GLYPHS[move.pieceType]!)
     : SHOGI_GLYPHS[move.pieceType]!;
-  const suffix = move.drop ? "打" : move.promote ? "成" : "";
+  const suffix =
+    legal === undefined
+      ? move.drop
+        ? "打"
+        : move.promote
+          ? "成"
+          : ""
+      : japaneseSuffix(move, legal, sente);
   return `${file}${rank}${glyph}${suffix}`;
 }
 
