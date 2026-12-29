@@ -1,9 +1,65 @@
-// Browser check: canonical moves permalink and input box value.
+// Browser checks: canonical permalinks, redirects from every
+// accepted spelling, and the input box holding the actual position.
+
 import { expect, test } from "@playwright/test";
 
+const CANONICAL_MOVES_URL = "/?moves=P-76+P-34";
+const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";
+
+// Query value encoding: spaces as "+", never "%20".
+function encodeQueryValue(value: string): string {
+  return encodeURIComponent(value).replaceAll("%20", "+");
+}
+
 test("moves permalink shows position and input value", async ({ page }) => {
-  await page.goto("/?moves=P-76+P-34");
+  await page.goto(CANONICAL_MOVES_URL);
   await expect(page.getByRole("heading", { name: "Shogigod" })).toBeVisible();
   await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue("P-76 P-34");
   await expect(page.getByRole("heading", { name: "Legal moves" })).toBeVisible();
+});
+
+// Every non-canonical spelling redirects to the canonical permalink.
+const redirectCases: readonly { name: string; from: string; to: string }[] = [
+  { name: "hyphenless moves", from: "/?moves=P76+P34", to: CANONICAL_MOVES_URL },
+  { name: "piece-square moves", from: "/?moves=P7f+P3d", to: CANONICAL_MOVES_URL },
+  { name: "USI moves", from: "/?moves=7g7f+3c3d", to: CANONICAL_MOVES_URL },
+  { name: "old kif parameter", from: "/?kif=P-76+P-34", to: CANONICAL_MOVES_URL },
+  { name: "%20 spaces", from: "/?moves=P-76%20P-34", to: CANONICAL_MOVES_URL },
+  {
+    name: "Japanese kifu",
+    from: `/?moves=${encodeURIComponent("▲７六歩△３四歩")}`,
+    to: CANONICAL_MOVES_URL,
+  },
+  {
+    name: "SFEN with a trailing ply",
+    from: `/?sfen=${encodeQueryValue(`${INITIAL_SFEN} 41`)}`,
+    to: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
+  },
+];
+
+for (const { name, from, to } of redirectCases) {
+  test(`redirects ${name} to the canonical permalink`, async ({ page }) => {
+    await page.goto(from);
+    await expect(page).toHaveURL(new RegExp(`${to.replace(/[?+]/g, "\\$&")}$`));
+  });
+}
+
+test("SFEN permalink shows the canonical SFEN as the input value", async ({ page }) => {
+  await page.goto(`/?sfen=${encodeQueryValue(INITIAL_SFEN)}`);
+  await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue(INITIAL_SFEN);
+});
+
+test("illegal input shows an alert and does not redirect", async ({ page }) => {
+  await page.goto("/?moves=P-75");
+  await expect(page.locator('p[role="alert"]')).toBeVisible();
+  await expect(page).toHaveURL(/\?moves=P-75$/);
+});
+
+test("legal move links are canonical SFEN permalinks without %20", async ({ page }) => {
+  await page.goto("/?moves=P-76");
+  const link = page.getByRole("link", { name: "3四歩" });
+  await expect(link).toBeVisible();
+  const href = await link.getAttribute("href");
+  expect(href).toMatch(/^\/?\?sfen=/);
+  expect(href).not.toContain("%20");
 });
