@@ -1,6 +1,6 @@
 "use client";
 
-// Shogi position page: ?sfen= and ?kif= permalinks at the site root.
+// Shogi position page: ?sfen= and ?moves= permalinks at the site root.
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -14,8 +14,8 @@ const EXAMPLES: readonly { label: string; href: string }[] = [
     href: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
   },
   {
-    label: "Kifu from the initial position: P-76 P-34 Bx22+ Sx22",
-    href: `/?kif=${encodeQueryValue("P-76 P-34 Bx22+ Sx22")}`,
+    label: "Moves from the initial position: P-76 P-34 Bx22+ Sx22",
+    href: `/?moves=${encodeQueryValue("P-76 P-34 Bx22+ Sx22")}`,
   },
 ];
 
@@ -36,23 +36,24 @@ export default function Page() {
 function ShogiPage() {
   const searchParams = useSearchParams();
   const sfen = searchParams.get("sfen");
-  const kif = searchParams.get("kif");
-  const input = sfen ?? kif;
+  const moves = searchParams.get("moves") ?? searchParams.get("kif");
+  const input = sfen ?? moves;
   const [draft, setDraft] = useState("");
 
   // Document title follows the position.
   const result = input === null ? null : parseShogi(input);
 
-  // Canonical permalink redirect: SFEN without the trailing ply; kifu
-  // in the hyphenated piece-destination form ("P-76 P-34"); spaces as "+" in
-  // the query string. Any other accepted spelling (ply present,
-  // P7f / USI kifu, Japanese kifu in any marker/digit combination,
-  // "%20" spaces, underscore separators) lands here and is replaced.
+  // Canonical permalink redirect: SFEN without the trailing ply; moves
+  // in the hyphenated piece-destination form ("P-76 P-34") under the
+  // "moves" parameter; spaces as "+" in the query string. Any other
+  // accepted spelling (ply present, the old "kif" parameter, P7f / USI
+  // moves, Japanese kifu in any marker/digit combination, "%20"
+  // spaces, underscore separators) lands here and is replaced.
   const canonicalSearch =
     result !== null && result.ok
       ? sfen !== null
         ? `?sfen=${encodeQueryValue(result.value.canonical)}`
-        : `?kif=${encodeQueryValue(result.value.kifu ?? "")}`
+        : `?moves=${encodeQueryValue(result.value.kifu ?? "")}`
       : null;
   useEffect(() => {
     if (canonicalSearch !== null && window.location.search !== canonicalSearch)
@@ -71,16 +72,16 @@ function ShogiPage() {
   return (
     <main>
       <h1>Shogigod</h1>
-      <p>Every shogi position has a permalink: /?sfen=… or /?kif=…</p>
+      <p>Every shogi position has a permalink: /?sfen=… or /?moves=…</p>
 
-      {/* One input window: SFEN, USI kifu, or Japanese kifu. */}
+      {/* One input window: SFEN, moves, or Japanese kifu. */}
       <form
         onSubmit={(event) => {
           event.preventDefault();
           const value = draft.trim();
           if (value === "") return;
           const parsed = parseShogi(value);
-          const param = parsed.ok && parsed.value.inputKind !== "sfen" ? "kif" : "sfen";
+          const param = parsed.ok && parsed.value.inputKind !== "sfen" ? "moves" : "sfen";
           const canonical = !parsed.ok
             ? value
             : parsed.value.inputKind === "sfen"
@@ -89,7 +90,7 @@ function ShogiPage() {
           window.location.search = `?${param}=${encodeQueryValue(canonical)}`;
         }}
       >
-        <label htmlFor="shogi-input">Shogi position (SFEN / kifu)</label>
+        <label htmlFor="shogi-input">Shogi position (SFEN / moves)</label>
         <div>
           <input
             id="shogi-input"
@@ -130,7 +131,7 @@ function PositionView({ data: d }: { data: ShogiData }) {
       ? []
       : [
           ["Moves applied", String(d.movesApplied)] as const,
-          ["Kifu", d.kifu] as const,
+          ["Moves", d.kifu] as const,
           ...(d.kifuJapanese === null ? [] : [["Kifu (Japanese)", d.kifuJapanese] as const]),
         ]),
     ["Side to move", d.sideToMove],

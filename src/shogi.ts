@@ -48,8 +48,8 @@ export interface ShogiData {
   /**
    * Canonical kifu when given as kifu, else null: piece letter, hyphen,
    * destination file/rank digits, space-separated ("P-76 P-34"). A "*"
-   * marks a drop ("B*55"), an "x" a capture ("Bx22+", "Bx22" without
-   * promotion — non-promotion carries no mark), a leading "+" a
+   * marks a drop ("B*55"), an "x" a capture ("Bx22+", "Bx22=" declining
+   * promotion), a leading "+" a
    * promoted piece ("+P-76"), a trailing "+" promotion, and a full
    * origin written out after the destination ("G-5869") appears only
    * where the move would otherwise be ambiguous. No move token
@@ -887,6 +887,7 @@ interface JapaneseMoveSpec {
   readonly pieceType: string;
   readonly wasPromoted: boolean;
   readonly promote: boolean | null;
+  readonly declineMark: boolean; // explicit "=" in compact moves
   readonly drop: boolean | null;
   readonly capture: boolean | null;
   readonly fromHint: number | null;
@@ -935,6 +936,7 @@ function parseJapaneseMove(token: string): JapaneseMoveSpec | null {
     pieceType,
     wasPromoted,
     promote,
+    declineMark: false,
     drop,
     capture: null,
     fromHint: null,
@@ -1040,13 +1042,14 @@ function japaneseSuffix(move: ShogiMove, legal: readonly ShogiMove[], sente: boo
  * ("P76") and redirects to the canonical form. "*" marks a drop,
  * "x" a capture (required on captures, forbidden otherwise, and
  * replacing the hyphen), a leading "+" a promoted piece, a
- * trailing "+" promotion (non-promotion carries no mark), and a
- * full origin written out after the destination ("G-5869")
- * disambiguates. No "=" and no parentheses.
+ * trailing "+" promotion, a trailing "=" declining an available
+ * promotion (canonical; omitting it redirects), and a full origin
+ * written out after the destination ("G-5869") disambiguates.
+ * No parentheses.
  */
 function parseCompactMove(token: string): JapaneseMoveSpec | null {
   const match = token.match(
-    /^(\+)?([PLNSGBRK])([x*-])?([1-9])([1-9a-i])([1-9][1-9a-i])?(\+)?$/,
+    /^(\+)?([PLNSGBRK])([x*-])?([1-9])([1-9a-i])([1-9][1-9a-i])?([+=])?$/,
   );
   if (match === null) return null;
   const [, promotedMark, pieceType, kindMark, fileText, rankText, originText, suffix] =
@@ -1064,6 +1067,7 @@ function parseCompactMove(token: string): JapaneseMoveSpec | null {
     pieceType: pieceType!,
     wasPromoted,
     promote: suffix === "+",
+    declineMark: suffix === "=",
     drop,
     capture,
     fromHint: originText === undefined ? null : square(originText[0]!, originText[1]!),
@@ -1097,12 +1101,13 @@ function canonicalKifuToken(
   capture: boolean,
 ): string {
   // Origin written out in full only where another piece could have
-  // made the same token; non-promotion carries no mark.
+  // made the same token; declining an available promotion is "=".
   const origin =
     ambiguousOrigin(move, legal) && move.from !== null
       ? `${shogiFileOf(move.from)}${shogiRankOf(move.from)}`
       : "";
-  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : capture ? "x" : "-"}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${origin}${move.promote ? "+" : ""}`;
+  const suffix = move.promote ? "+" : promotionChoice(move, legal) ? "=" : "";
+  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : capture ? "x" : "-"}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${origin}${suffix}`;
 }
 
 function parseShogiKifu(input: string): Result<ShogiData> {
@@ -1148,6 +1153,8 @@ function parseShogiKifu(input: string): Result<ShogiData> {
         candidates = candidates.filter(
           (candidate) =>
             (spec.promote === null || candidate.promote === spec.promote) &&
+            // "=" is only for declining a promotion that was available.
+            (!spec.declineMark || promotionChoice(candidate, legal)) &&
             (spec.drop === null || candidate.drop === spec.drop) &&
             (spec.capture === null ||
               (!candidate.drop && board[candidate.to] !== null) === spec.capture) &&

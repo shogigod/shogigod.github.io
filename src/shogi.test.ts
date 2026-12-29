@@ -311,10 +311,13 @@ describe("canonical permalink forms", () => {
     expect(drop.ok && drop.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
     const dropSquare = parseShogi("P7f P3d Bx2b+ Sx2b B*4e");
     expect(dropSquare.ok && dropSquare.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
-    // Declining promotion carries no mark.
+    // Declining an available promotion is canonically "="; omitting
+    // it on input redirects to the "=" form.
     const decline = parseShogi("7g7f 3c3d 8h2b 3a2b");
-    expect(decline.ok && decline.value.kifu).toBe("P-76 P-34 Bx22 Sx22");
-    const declineCompact = parseShogi("P-76 P-34 Bx22 Sx22");
+    expect(decline.ok && decline.value.kifu).toBe("P-76 P-34 Bx22= Sx22");
+    const declineNoMark = parseShogi("P-76 P-34 Bx22 Sx22");
+    expect(declineNoMark.ok && declineNoMark.value.kifu).toBe("P-76 P-34 Bx22= Sx22");
+    const declineCompact = parseShogi("P-76 P-34 Bx22= Sx22");
     expect(declineCompact.ok && declineCompact.value.canonical).toBe(
       decline.ok ? decline.value.canonical : "",
     );
@@ -332,12 +335,13 @@ describe("canonical permalink forms", () => {
     const goldHyphenless = parseShogi("G5869");
     expect(goldHyphenless.ok && goldHyphenless.value.kifu).toBe("G-5869");
     // Non-standard spellings are illegal: capture without x, x on a
-    // non-capture, "=" for non-promotion, parenthesised origin.
+    // non-capture, "=" where no promotion was available, and
+    // parenthesised origin.
     expect(parseShogi("P-76 P-34 B22+").ok).toBe(false);
     expect(parseShogi("P-76 P-34 B-22+").ok).toBe(false);
     expect(parseShogi("P-76 P-34 Bx-22+").ok).toBe(false);
     expect(parseShogi("Px76").ok).toBe(false);
-    expect(parseShogi("P-76 P-34 Bx22=").ok).toBe(false);
+    expect(parseShogi("P-76=").ok).toBe(false);
     expect(parseShogi("G58(69)").ok).toBe(false);
   });
 
@@ -356,7 +360,7 @@ describe("canonical permalink forms", () => {
     expect(parseShogi("☗7六歩直不成").ok).toBe(false);
     // Declining an available promotion requires 不成; bare is illegal.
     const decline = parseShogi("☗7六歩☖3四歩☗2二角不成");
-    expect(decline.ok && decline.value.kifu).toBe("P-76 P-34 Bx22");
+    expect(decline.ok && decline.value.kifu).toBe("P-76 P-34 Bx22=");
     expect(decline.ok && decline.value.kifuJapanese).toBe("☗7六歩☖3四歩☗2二角不成");
     expect(parseShogi("☗7六歩☖3四歩☗2二角").ok).toBe(false);
     expect(parseShogi("☗7六歩不成").ok).toBe(false);
