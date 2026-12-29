@@ -4,22 +4,30 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { parseShogi, type ShogiData } from "../src/shogi";
+import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
-const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1";
+const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";
 
 const EXAMPLES: readonly { label: string; href: string }[] = [
   {
     label: "Initial position (SFEN)",
-    href: `/?sfen=${encodeURIComponent(INITIAL_SFEN)}`,
+    href: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
   },
   {
-    label: "Kifu from the initial position (Japanese): ☗7六歩☖3四歩☗2二角成☖同銀",
-    href: `/?kif=${encodeURIComponent("☗7六歩☖3四歩☗2二角成☖同銀")}`,
+    label: "Kifu from the initial position: P76 P34 B22+ S22",
+    href: `/?kif=${encodeQueryValue("P76 P34 B22+ S22")}`,
   },
   {
-    label: "Kifu from the initial position (USI): 7g7f_3c3d_8h2b+_3a2b",
-    href: "/?kif=7g7f_3c3d_8h2b%2B_3a2b",
+    label: "Same kifu as P7f P3d B2b+ S2b (redirects to the canonical form)",
+    href: `/?kif=${encodeQueryValue("P7f P3d B2b+ S2b")}`,
+  },
+  {
+    label: "Same kifu as USI 7g7f 3c3d 8h2b+ 3a2b (redirects to the canonical form)",
+    href: `/?kif=${encodeQueryValue("7g7f 3c3d 8h2b+ 3a2b")}`,
+  },
+  {
+    label: "Same kifu in Japanese ☗7六歩☖3四歩☗2二角成☖同銀 / ▲７六歩△３四歩… (redirects to P76 P34 B22+ S22)",
+    href: `/?kif=${encodeQueryValue("☗7六歩☖3四歩☗2二角成☖同銀")}`,
   },
 ];
 
@@ -46,6 +54,25 @@ function ShogiPage() {
 
   // Document title follows the position.
   const result = input === null ? null : parseShogi(input);
+
+  // Canonical permalink redirect: SFEN without the trailing ply; kifu
+  // in the piece-plus-destination form ("P76 P34"); spaces as "+" in
+  // the query string. Any other accepted spelling (ply present,
+  // P7f / USI kifu, Japanese kifu in any marker/digit combination,
+  // "%20" spaces, underscore separators) lands here and is replaced.
+  const canonicalSearch =
+    result !== null && result.ok
+      ? sfen !== null
+        ? `?sfen=${encodeQueryValue(result.value.canonical)}`
+        : `?kif=${encodeQueryValue(result.value.kifu ?? "")}`
+      : null;
+  useEffect(() => {
+    if (canonicalSearch !== null && window.location.search !== canonicalSearch)
+      window.location.replace(
+        `${window.location.pathname}${canonicalSearch}${window.location.hash}`,
+      );
+  }, [canonicalSearch]);
+
   useEffect(() => {
     document.title =
       result !== null && result.ok
@@ -66,13 +93,12 @@ function ShogiPage() {
           if (value === "") return;
           const parsed = parseShogi(value);
           const param = parsed.ok && parsed.value.inputKind !== "sfen" ? "kif" : "sfen";
-          const canonical =
-            parsed.ok && parsed.value.kifu !== null
-              ? parsed.value.kifu
-              : parsed.ok
-                ? parsed.value.canonical
-                : value;
-          window.location.search = `?${param}=${encodeURIComponent(canonical)}`;
+          const canonical = !parsed.ok
+            ? value
+            : parsed.value.inputKind === "sfen"
+              ? parsed.value.canonical
+              : (parsed.value.kifu ?? value);
+          window.location.search = `?${param}=${encodeQueryValue(canonical)}`;
         }}
       >
         <label htmlFor="shogi-input">Shogi position (SFEN / kifu)</label>
@@ -109,14 +135,14 @@ function ShogiPage() {
 
 // Result pods: position, legal moves, material, symmetry and hash.
 function PositionView({ data: d }: { data: ShogiData }) {
-  const canonicalHref = `/?sfen=${encodeURIComponent(d.canonical)}`;
+  const canonicalHref = `/?sfen=${encodeQueryValue(d.canonical)}`;
   const rows: readonly (readonly [string, string])[] = [
     ["Input kind", d.inputKind],
     ...(d.kifu === null
       ? []
       : [
           ["Moves applied", String(d.movesApplied)] as const,
-          ["Kifu (USI)", d.kifu] as const,
+          ["Kifu", d.kifu] as const,
           ...(d.kifuJapanese === null ? [] : [["Kifu (Japanese)", d.kifuJapanese] as const]),
         ]),
     ["Side to move", d.sideToMove],
@@ -165,7 +191,7 @@ function PositionView({ data: d }: { data: ShogiData }) {
       <ul className="moves">
         {d.legalMoveSuccessors.map((move) => (
           <li key={move.move}>
-            <a href={`/?sfen=${encodeURIComponent(move.canonical)}`} title={move.move}>
+            <a href={`/?sfen=${encodeQueryValue(move.canonical)}`} title={move.move}>
               {move.japanese}
             </a>
           </li>

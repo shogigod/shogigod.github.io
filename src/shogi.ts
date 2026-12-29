@@ -40,14 +40,18 @@ export interface ShogiData {
    * side to move; the move number is excluded so transpositions match.
    */
   readonly positionHash: string;
-  /** How the position was given: SFEN, USI kifu, or Japanese kifu. */
-  readonly inputKind: "sfen" | "usi-kifu" | "japanese-kifu";
+  /** How the position was given: SFEN, compact kifu, USI kifu, or Japanese kifu. */
+  readonly inputKind: "sfen" | "kif" | "usi-kifu" | "japanese-kifu";
   /** Moves applied from the initial position (0 for SFEN input). */
   readonly movesApplied: number;
   /**
-   * Canonical USI kifu when given as kifu, else null. Moves are joined
-   * with "_" (promotion "+" lengthens a move, so a separator is needed
-   * for readability; "+" itself percent-encodes in canonical URLs).
+   * Canonical kifu when given as kifu, else null: piece letter plus
+   * destination file/rank digits, space-separated ("P76 P34"). A "*"
+   * marks a drop ("B*55"), a leading "+" a promoted piece ("+P76"), a
+   * trailing "+" promotion ("B22+"), a trailing "=" explicit
+   * non-promotion where promotion was possible, and a parenthesised
+   * origin ("G58(49)") appears only where the move would otherwise be
+   * ambiguous. No move token contains a space, so spaces separate moves.
    */
   readonly kifu: string | null;
   /**
@@ -82,6 +86,16 @@ export interface ShogiData {
   /** Legal moves giving check / capturing, in USI notation. */
   readonly checkingMoves: readonly string[];
   readonly capturingMoves: readonly string[];
+}
+
+/**
+ * Query-string value encoding for permalinks: spaces become "+"
+ * (application/x-www-form-urlencoded), never "%20". A literal "+"
+ * in the value (promotion) percent-encodes to "%2B", so the two
+ * never collide.
+ */
+export function encodeQueryValue(value: string): string {
+  return encodeURIComponent(value).replaceAll("%20", "+");
 }
 
 const SHOGI_PIECES = "PLNSGBRK";
@@ -131,9 +145,11 @@ const SHOGI_INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSG
 
 /**
  * One window for shogi positions: an SFEN, or a kifu from the initial
- * position. Canonical kifu is halfwidth USI moves ("7g7f 3c3d"); Japanese
- * kifu notation ("▲７六歩 △３四歩", "同歩", "２二角成", "５五角打") is
- * accepted in the same window. Only the resulting position is reported.
+ * position. Kifu is accepted in three ASCII forms — piece plus
+ * destination digits ("P76 P34", canonical), piece plus destination
+ * square ("P7f P3d"), and USI ("7g7f 3c3d") — and in Japanese
+ * notation ("▲７六歩 △３四歩", "同歩", "２二角成", "５五角打").
+ * Only the resulting position is reported.
  */
 export function parseShogi(input: string): Result<ShogiData> {
   const trimmed = input.trim();
@@ -154,9 +170,17 @@ function isUsiKifuText(input: string): boolean {
 
 function parseSfen(input: string): Result<ShogiData> {
   const fields = input.trim().split(/\s+/);
-  if (fields.length !== 4)
-    return err("Expected an SFEN with four fields (board, turn, hands, move number).");
-  const [boardField, turn, hands, moveNumber] = fields as [string, string, string, string];
+  if (fields.length !== 3 && fields.length !== 4)
+    return err("Expected an SFEN with three or four fields (board, turn, hands[, move number]).");
+  // The trailing ply (move number) defaults to 1 when omitted, and the
+  // canonical form omits it: a position permalink names the position,
+  // not the path length that reached it.
+  const [boardField, turn, hands, moveNumber = "1"] = fields as [
+    string,
+    string,
+    string,
+    string?,
+  ];
   const ranks = boardField.split("/");
   if (ranks.length !== 9) return err("SFEN board must have nine ranks.");
   const board: ShogiBoard = Array<ShogiPiece | null>(81).fill(null);
@@ -271,7 +295,7 @@ function parseSfen(input: string): Result<ShogiData> {
     materialGote += counts.gote * shogiPieceValue(piece, false);
   }
   return ok({
-    canonical: normalizeSfen(board, turn, handCounts, moveNumber),
+    canonical: normalizeSfen(board, turn, handCounts),
     sideToMove: senteToMove ? "sente" : "gote",
     moveNumber: Number(moveNumber),
     hands,
@@ -288,12 +312,7 @@ function parseSfen(input: string): Result<ShogiData> {
       .map((move) => ({
         move: move.notation,
         japanese: shogiJapaneseNotation(move),
-        canonical: normalizeSfen(
-          move.board,
-          senteToMove ? "w" : "b",
-          handCountsFromMap(move.hands),
-          String(Number(moveNumber) + 1),
-        ),
+        canonical: normalizeSfen(move.board, senteToMove ? "w" : "b", handCountsFromMap(move.hands)),
       }))
       .toSorted((a, b) => (a.move < b.move ? -1 : 1)),
     boardDiagram: shogiDiagram(board, handCounts, Number(moveNumber)),
@@ -341,14 +360,14 @@ function parseSfen(input: string): Result<ShogiData> {
 
 /**
  * Canonical SFEN: maximal empty-run digits, hands in RBGSNLP order with
- * sente (uppercase) before gote (lowercase), counts omitted when 1, and
- * "-" for empty hands.
+ * sente (uppercase) before gote (lowercase), counts omitted when 1,
+ * "-" for empty hands, and no trailing ply (move number) field — it
+ * defaults to 1 and a position permalink does not carry it.
  */
 export function normalizeSfen(
   board: ShogiBoard,
   turn: string,
   handCounts: ReadonlyMap<string, { sente: number; gote: number }>,
-  moveNumber: string,
 ): string {
   const ranks: string[] = [];
   for (let y = 0; y < 9; y += 1) {
@@ -373,7 +392,7 @@ export function normalizeSfen(
       const n = counts === undefined ? 0 : sente ? counts.sente : counts.gote;
       if (n > 0) hands += `${n > 1 ? n : ""}${sente ? piece : piece.toLowerCase()}`;
     }
-  return [ranks.join("/"), turn, hands === "" ? "-" : hands, String(Number(moveNumber))].join(" ");
+  return [ranks.join("/"), turn, hands === "" ? "-" : hands].join(" ");
 }
 
 function shogiMovesFor(piece: ShogiPiece): {
@@ -810,17 +829,26 @@ const KANJI_PIECES: Readonly<Record<string, string>> = {
 };
 const KANJI_PROMOTED: Readonly<Record<string, string>> = {
   と: "P",
+  杏: "L",
+  圭: "N",
+  全: "S",
   馬: "B",
   龍: "R",
   竜: "R",
 };
 
+/**
+ * Fullwidth digits/letters/parentheses fold to halfwidth, so Japanese
+ * kifu accepts ▲/△ or ☗/☖ markers with fullwidth or halfwidth digits
+ * in any combination. It canonicalises to the compact form ("P76 P34")
+ * like every other kifu spelling.
+ */
 function normalizeKifuText(input: string): string {
   return input
     .replace(/[０-９]/g, (ch) => String(ch.charCodeAt(0) - 0xff10))
-    .replace(/[Ａ-Ｚａ-ｚ]/g, (ch) =>
-      String.fromCharCode(ch.charCodeAt(0) - (ch <= "Ｚ" ? 0xfee0 : 0xfee0)),
-    );
+    .replace(/[Ａ-Ｚａ-ｚ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/（/g, "(")
+    .replace(/）/g, ")");
 }
 
 /** Splits kifu text into move tokens (USI or Japanese), dropping markers. */
@@ -830,7 +858,7 @@ function kifuTokens(input: string): string[] {
     // Markerless Japanese concatenation: a new move starts at a file digit
     // or 同 right after a piece/suffix character.
     .replace(
-      /(?<=[歩香桂銀金角飛玉王と馬龍竜成打右左直上引寄])(?=[1-9][一二三四五六七八九]|同[歩香桂銀金角飛玉王と馬龍竜])/g,
+      /(?<=[歩香桂銀金角飛玉王と杏圭全馬龍竜成打右左直上引寄）)])(?=[1-9][一二三四五六七八九]|同[歩香桂銀金角飛玉王と杏圭全馬龍竜])/g,
       " ",
     );
   const tokens: string[] = [];
@@ -937,23 +965,92 @@ function disambiguate(moves: ShogiMove[], spec: JapaneseMoveSpec, sente: boolean
   return result;
 }
 
+/**
+ * Compact kifu move, in either accepted spelling: piece plus
+ * destination file/rank digits ("P76", canonical) or piece plus
+ * destination square ("P7f"). "*" marks a drop, a leading "+" a
+ * promoted piece, a trailing "+" promotion, a trailing "=" explicit
+ * non-promotion, and "(49)" an origin file/rank disambiguator.
+ */
+function parseCompactMove(token: string): JapaneseMoveSpec | null {
+  const match = token.match(/^(\+)?([PLNSGBRK])(\*)?([1-9])([1-9a-i])([+=])?(?:\(([1-9])([1-9])\))?$/);
+  if (match === null) return null;
+  const [, promotedMark, pieceType, dropMark, fileText, rankText, suffix, fromFile, fromRank] =
+    match as unknown as (string | undefined)[];
+  const wasPromoted = promotedMark === "+";
+  const drop = dropMark === "*";
+  if (wasPromoted && !"PLNSBR".includes(pieceType!)) return null;
+  if (drop && (wasPromoted || suffix !== undefined || fromFile !== undefined)) return null;
+  if (suffix !== undefined && (wasPromoted || !"PLNSBR".includes(pieceType!))) return null;
+  const file = Number(fileText);
+  const rank = /[a-i]/.test(rankText!) ? rankText!.charCodeAt(0) - 96 : Number(rankText);
+  return {
+    to: (rank - 1) * 9 + (9 - file),
+    pieceType: pieceType!,
+    wasPromoted,
+    promote: suffix === "+" ? true : suffix === "=" ? false : null,
+    drop,
+    fromHint:
+      fromFile === undefined ? null : (Number(fromRank) - 1) * 9 + (9 - Number(fromFile)),
+    disambiguation: "",
+  };
+}
+
+/** Declining promotion was a real choice for this move. */
+function promotionChoice(move: ShogiMove, legal: readonly ShogiMove[]): boolean {
+  return !move.promote && legal.some((c) => c.from === move.from && c.to === move.to && c.promote);
+}
+
+/** Another piece could have made the same destination-only token. */
+function ambiguousOrigin(move: ShogiMove, legal: readonly ShogiMove[]): boolean {
+  return legal.some(
+    (c) =>
+      c !== move &&
+      c.to === move.to &&
+      c.pieceType === move.pieceType &&
+      c.wasPromoted === move.wasPromoted &&
+      c.promote === move.promote &&
+      c.drop === move.drop &&
+      c.from !== move.from,
+  );
+}
+
+function originSuffix(move: ShogiMove, legal: readonly ShogiMove[]): string {
+  return ambiguousOrigin(move, legal) && move.from !== null
+    ? `(${shogiFileOf(move.from)}${shogiRankOf(move.from)})`
+    : "";
+}
+
+/** Canonical compact token for a played move, given the legal moves then. */
+function canonicalKifuToken(move: ShogiMove, legal: readonly ShogiMove[]): string {
+  // "=" only where declining promotion was a real choice; origin only
+  // where another piece could have made the same token.
+  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : ""}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${move.promote ? "+" : promotionChoice(move, legal) ? "=" : ""}${originSuffix(move, legal)}`;
+}
+
 function parseShogiKifu(input: string): Result<ShogiData> {
   const tokens = kifuTokens(input);
   if (tokens.length === 0)
-    return err("Expected an SFEN, USI kifu (7g7f_3c3d), or Japanese kifu (☗7六歩☖3四歩).");
+    return err("Expected an SFEN, kifu (P76 P34 / P7f P3d / 7g7f 3c3d), or Japanese kifu (☗7六歩☖3四歩).");
   const isJapanese = tokens.some((token) => /[^ -~]/.test(token));
+  const isCompact = tokens.some((token) => parseCompactMove(token) !== null);
   let { board, hands } = shogiInitialState();
   let sente = true;
   let previousTo: number | null = null;
   const played: string[] = [];
-  const playedMoves: { move: ShogiMove; sente: boolean; previousTo: number | null }[] = [];
+  const playedMoves: {
+    move: ShogiMove;
+    sente: boolean;
+    previousTo: number | null;
+    legal: readonly ShogiMove[];
+  }[] = [];
   for (const token of tokens) {
     const legal = shogiLegalMoves(board, hands, sente, true);
     let move: ShogiMove | undefined;
     if (/^[1-9][a-i][1-9][a-i]\+?$/.test(token) || /^[PLNSGBR]\*[1-9][a-i]$/.test(token)) {
       move = legal.find((candidate) => candidate.notation === token);
     } else {
-      const spec = parseJapaneseMove(token);
+      const spec = parseCompactMove(token) ?? parseJapaneseMove(token);
       if (spec === null) return err(`Cannot parse kifu move: ${token}`);
       const to = spec.to ?? previousTo;
       if (to === null) return err(`同 has no previous move: ${token}`);
@@ -978,32 +1075,38 @@ function parseShogiKifu(input: string): Result<ShogiData> {
       move = candidates[0];
     }
     if (move === undefined) return err(`Illegal kifu move: ${token}`);
-    playedMoves.push({ move, sente, previousTo });
+    playedMoves.push({ move, sente, previousTo, legal });
     board = move.board;
     hands = move.hands;
     previousTo = move.to;
-    played.push(move.notation);
+    played.push(canonicalKifuToken(move, legal));
     sente = !sente;
   }
   const handCounts = handCountsFromMap(hands);
-  const sfen = normalizeSfen(board, sente ? "b" : "w", handCounts, String(played.length + 1));
+  // Feed the ply through so move number and diagram keep the real count;
+  // the canonical SFEN in the result omits it.
+  const sfen = `${normalizeSfen(board, sente ? "b" : "w", handCounts)} ${played.length + 1}`;
   const result = parseSfen(sfen);
   if (!result.ok) return result;
   return ok({
     ...result.value,
-    inputKind: isJapanese ? "japanese-kifu" : "usi-kifu",
+    inputKind: isJapanese ? "japanese-kifu" : isCompact ? "kif" : "usi-kifu",
     movesApplied: played.length,
-    kifu: played.join("_"),
+    kifu: played.join(" "),
     kifuJapanese: playedMoves
-      .map(({ move, sente: moveSente, previousTo: prev }) => {
+      .map(({ move, sente: moveSente, previousTo: prev, legal }) => {
         const marker = moveSente ? "\u2617" : "\u2616";
+        // 不成 only where declining promotion was a real choice; origin
+        // only where another piece could have made the same token, so
+        // the canonical form always re-parses to the same moves.
+        const suffix = `${promotionChoice(move, legal) ? "不成" : ""}${originSuffix(move, legal)}`;
         if (prev !== null && move.to === prev && !move.drop) {
           const glyph = move.wasPromoted
             ? (SHOGI_PROMOTED_GLYPHS[move.pieceType] ?? SHOGI_GLYPHS[move.pieceType]!)
             : SHOGI_GLYPHS[move.pieceType]!;
-          return `${marker}同${glyph}${move.promote ? "成" : ""}`;
+          return `${marker}同${glyph}${move.promote ? "成" : ""}${suffix}`;
         }
-        return `${marker}${shogiJapaneseNotation(move)}`;
+        return `${marker}${shogiJapaneseNotation(move)}${suffix}`;
       })
       .join(""),
   });
