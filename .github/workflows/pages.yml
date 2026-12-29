@@ -7,8 +7,6 @@ on:
     paths:
       - "app/**"
       - "src/**"
-      - "!src/**/*.test.ts"
-      - "!src/**/*.test.tsx"
       - "public/**"
       - "next.config.ts"
       - ".github/workflows/pages.yml"

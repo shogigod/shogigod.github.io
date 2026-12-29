@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { encodeQueryValue, parseShogi, type ShogiData } from "./shogi";
+import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
 // Initial position in canonical SFEN form.
 const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";

@@ -6,7 +6,7 @@
     "build": "next build",
     "check": "pnpm typecheck && pnpm test && pnpm lint && pnpm build",
     "dev": "next dev",
-    "lint": "oxlint app src next.config.ts",
+    "lint": "oxlint app src test next.config.ts",
     "preview": "serve -l tcp://127.0.0.1:4322 out",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json"

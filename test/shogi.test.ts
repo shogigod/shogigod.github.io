@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeQueryValue, parseShogi } from "./shogi";
+import { encodeQueryValue, parseShogi } from "../src/shogi";
 
 describe("shogi positions (position only)", () => {
   it("start position has 30 legal moves", () => {
