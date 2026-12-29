@@ -47,11 +47,12 @@ export interface ShogiData {
   /**
    * Canonical kifu when given as kifu, else null: piece letter plus
    * destination file/rank digits, space-separated ("P76 P34"). A "*"
-   * marks a drop ("B*55"), a leading "+" a promoted piece ("+P76"), a
-   * trailing "+" promotion ("B22+"), a trailing "=" explicit
-   * non-promotion where promotion was possible, and a parenthesised
-   * origin ("G58(49)") appears only where the move would otherwise be
-   * ambiguous. No move token contains a space, so spaces separate moves.
+   * marks a drop ("B*55"), an "x" a capture ("Bx22+", "Bx22" without
+   * promotion — non-promotion carries no mark), a leading "+" a
+   * promoted piece ("+P76"), a trailing "+" promotion, and a full
+   * origin written out after the destination ("G5869") appears only
+   * where the move would otherwise be ambiguous. No move token
+   * contains a space, so spaces separate moves.
    */
   readonly kifu: string | null;
   /**
@@ -882,6 +883,7 @@ interface JapaneseMoveSpec {
   readonly wasPromoted: boolean;
   readonly promote: boolean | null;
   readonly drop: boolean | null;
+  readonly capture: boolean | null;
   readonly fromHint: number | null;
   readonly disambiguation: string;
 }
@@ -928,7 +930,7 @@ function parseJapaneseMove(token: string): JapaneseMoveSpec | null {
   else if (rest.includes("成")) promote = true;
   if (rest.includes("打")) drop = true;
   const disambiguation = [...rest].filter((ch) => "右左直上引寄".includes(ch)).join("");
-  return { to, pieceType, wasPromoted, promote, drop, fromHint, disambiguation };
+  return { to, pieceType, wasPromoted, promote, drop, capture: null, fromHint, disambiguation };
 }
 
 const shogiFileOf = (i: number): number => 9 - (i % 9);
@@ -968,30 +970,35 @@ function disambiguate(moves: ShogiMove[], spec: JapaneseMoveSpec, sente: boolean
 /**
  * Compact kifu move, in either accepted spelling: piece plus
  * destination file/rank digits ("P76", canonical) or piece plus
- * destination square ("P7f"). "*" marks a drop, a leading "+" a
- * promoted piece, a trailing "+" promotion, a trailing "=" explicit
- * non-promotion, and "(49)" an origin file/rank disambiguator.
+ * destination square ("P7f"). "*" marks a drop, "x" a capture
+ * (required on captures, forbidden otherwise), a leading "+" a
+ * promoted piece, a trailing "+" promotion (non-promotion carries
+ * no mark), and a full origin written out after the destination
+ * ("G5869") disambiguates. No "=" and no parentheses.
  */
 function parseCompactMove(token: string): JapaneseMoveSpec | null {
-  const match = token.match(/^(\+)?([PLNSGBRK])(\*)?([1-9])([1-9a-i])([+=])?(?:\(([1-9])([1-9])\))?$/);
+  const match = token.match(
+    /^(\+)?([PLNSGBRK])([x*])?([1-9])([1-9a-i])([1-9][1-9a-i])?(\+)?$/,
+  );
   if (match === null) return null;
-  const [, promotedMark, pieceType, dropMark, fileText, rankText, suffix, fromFile, fromRank] =
+  const [, promotedMark, pieceType, kindMark, fileText, rankText, originText, suffix] =
     match as unknown as (string | undefined)[];
   const wasPromoted = promotedMark === "+";
-  const drop = dropMark === "*";
+  const drop = kindMark === "*";
+  const capture = kindMark === "x";
   if (wasPromoted && !"PLNSBR".includes(pieceType!)) return null;
-  if (drop && (wasPromoted || suffix !== undefined || fromFile !== undefined)) return null;
+  if (drop && (wasPromoted || suffix !== undefined || originText !== undefined)) return null;
   if (suffix !== undefined && (wasPromoted || !"PLNSBR".includes(pieceType!))) return null;
-  const file = Number(fileText);
-  const rank = /[a-i]/.test(rankText!) ? rankText!.charCodeAt(0) - 96 : Number(rankText);
+  const square = (file: string, rank: string): number =>
+    ((/[a-i]/.test(rank) ? rank.charCodeAt(0) - 96 : Number(rank)) - 1) * 9 + (9 - Number(file));
   return {
-    to: (rank - 1) * 9 + (9 - file),
+    to: square(fileText!, rankText!),
     pieceType: pieceType!,
     wasPromoted,
-    promote: suffix === "+" ? true : suffix === "=" ? false : null,
+    promote: suffix === "+",
     drop,
-    fromHint:
-      fromFile === undefined ? null : (Number(fromRank) - 1) * 9 + (9 - Number(fromFile)),
+    capture,
+    fromHint: originText === undefined ? null : square(originText[0]!, originText[1]!),
     disambiguation: "",
   };
 }
@@ -1022,10 +1029,18 @@ function originSuffix(move: ShogiMove, legal: readonly ShogiMove[]): string {
 }
 
 /** Canonical compact token for a played move, given the legal moves then. */
-function canonicalKifuToken(move: ShogiMove, legal: readonly ShogiMove[]): string {
-  // "=" only where declining promotion was a real choice; origin only
-  // where another piece could have made the same token.
-  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : ""}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${move.promote ? "+" : promotionChoice(move, legal) ? "=" : ""}${originSuffix(move, legal)}`;
+function canonicalKifuToken(
+  move: ShogiMove,
+  legal: readonly ShogiMove[],
+  capture: boolean,
+): string {
+  // Origin written out in full only where another piece could have
+  // made the same token; non-promotion carries no mark.
+  const origin =
+    ambiguousOrigin(move, legal) && move.from !== null
+      ? `${shogiFileOf(move.from)}${shogiRankOf(move.from)}`
+      : "";
+  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : capture ? "x" : ""}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${origin}${move.promote ? "+" : ""}`;
 }
 
 function parseShogiKifu(input: string): Result<ShogiData> {
@@ -1061,6 +1076,8 @@ function parseShogiKifu(input: string): Result<ShogiData> {
           candidate.wasPromoted === spec.wasPromoted &&
           (spec.promote === null || candidate.promote === spec.promote) &&
           (spec.drop === null || candidate.drop === spec.drop) &&
+          (spec.capture === null ||
+            (!candidate.drop && board[candidate.to] !== null) === spec.capture) &&
           (spec.fromHint === null || candidate.from === spec.fromHint),
       );
       // A bare piece name with no 打 still usually means a board move when
@@ -1076,10 +1093,10 @@ function parseShogiKifu(input: string): Result<ShogiData> {
     }
     if (move === undefined) return err(`Illegal kifu move: ${token}`);
     playedMoves.push({ move, sente, previousTo, legal });
+    played.push(canonicalKifuToken(move, legal, !move.drop && board[move.to] !== null));
     board = move.board;
     hands = move.hands;
     previousTo = move.to;
-    played.push(canonicalKifuToken(move, legal));
     sente = !sente;
   }
   const handCounts = handCountsFromMap(hands);

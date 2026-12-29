@@ -14,19 +14,19 @@ const EXAMPLES: readonly { label: string; href: string }[] = [
     href: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
   },
   {
-    label: "Kifu from the initial position: P76 P34 B22+ S22",
-    href: `/?kif=${encodeQueryValue("P76 P34 B22+ S22")}`,
+    label: "Kifu from the initial position: P76 P34 Bx22+ Sx22",
+    href: `/?kif=${encodeQueryValue("P76 P34 Bx22+ Sx22")}`,
   },
   {
-    label: "Same kifu as P7f P3d B2b+ S2b (redirects to the canonical form)",
-    href: `/?kif=${encodeQueryValue("P7f P3d B2b+ S2b")}`,
+    label: "Same kifu as P7f P3d Bx2b+ Sx2b (redirects to the canonical form)",
+    href: `/?kif=${encodeQueryValue("P7f P3d Bx2b+ Sx2b")}`,
   },
   {
     label: "Same kifu as USI 7g7f 3c3d 8h2b+ 3a2b (redirects to the canonical form)",
     href: `/?kif=${encodeQueryValue("7g7f 3c3d 8h2b+ 3a2b")}`,
   },
   {
-    label: "Same kifu in Japanese ☗7六歩☖3四歩☗2二角成☖同銀 / ▲７六歩△３四歩… (redirects to P76 P34 B22+ S22)",
+    label: "Same kifu in Japanese ☗7六歩☖3四歩☗2二角成☖同銀 / ▲７六歩△３四歩… (redirects to P76 P34 Bx22+ Sx22)",
     href: `/?kif=${encodeQueryValue("☗7六歩☖3四歩☗2二角成☖同銀")}`,
   },
 ];
