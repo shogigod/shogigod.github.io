@@ -67,9 +67,7 @@ export interface JapaneseMoveSpec {
  * No parentheses.
  */
 export function parseCompactMove(token: string): JapaneseMoveSpec | null {
-  const match = token.match(
-    /^(\+)?([PLNSGBRK])([x*-])?([1-9])([1-9a-i])([1-9][1-9a-i])?([+=])?$/,
-  );
+  const match = token.match(/^(\+)?([PLNSGBRK])([x*-])?([1-9])([1-9a-i])([1-9][1-9a-i])?([+=])?$/);
   if (match === null) return null;
   const [, promotedMark, pieceType, kindMark, fileText, rankText, originText, suffix] =
     match as unknown as (string | undefined)[];

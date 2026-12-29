@@ -2,7 +2,10 @@
 
 // Shogi position page: ?sfen= and ?moves= permalinks at the site root.
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect } from "react";
+import { useMachine } from "@xstate/react";
+import { z } from "zod";
+import { inputMachine } from "./input-machine";
 import { useSearchParams } from "next/navigation";
 import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
@@ -23,7 +26,7 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <main>
+        <main className="mx-auto w-[min(72rem,calc(100%-2rem))] py-8 pb-16 max-sm:w-[calc(100%-1.5rem)] max-sm:py-5">
           <h1>Shogigod</h1>
         </main>
       }
@@ -35,8 +38,17 @@ export default function Page() {
 
 function ShogiPage() {
   const searchParams = useSearchParams();
-  const sfen = searchParams.get("sfen");
-  const moves = searchParams.get("moves") ?? searchParams.get("kif");
+  // Query parameters validated at the boundary.
+  const query = z
+    .object({
+      sfen: z.string().max(500).nullable(),
+      moves: z.string().max(10000).nullable(),
+    })
+    .parse({
+      sfen: searchParams.get("sfen"),
+      moves: searchParams.get("moves") ?? searchParams.get("kif"),
+    });
+  const { sfen, moves } = query;
   const input = sfen ?? moves;
 
   // Document title follows the position.
@@ -50,7 +62,8 @@ function ShogiPage() {
         ? result.value.canonical
         : (result.value.kifu ?? input ?? "")
       : (input ?? "");
-  const [draft, setDraft] = useState(inputValue);
+  const [state, send] = useMachine(inputMachine, { input: { draft: inputValue } });
+  const draft = state.context.draft;
 
   // Canonical permalink redirect: SFEN without the trailing ply; moves
   // in the hyphenated piece-destination form ("P-76 P-34") under the
@@ -79,7 +92,7 @@ function ShogiPage() {
   }, [result]);
 
   return (
-    <main>
+    <main className="mx-auto w-[min(72rem,calc(100%-2rem))] py-8 pb-16 max-sm:w-[calc(100%-1.5rem)] max-sm:py-5">
       <h1>Shogigod</h1>
       <p>Every shogi position has a permalink: /?sfen=… or /?moves=…</p>
 
@@ -89,6 +102,7 @@ function ShogiPage() {
           event.preventDefault();
           const value = draft.trim();
           if (value === "") return;
+          send({ type: "SUBMIT" });
           const parsed = parseShogi(value);
           const param = parsed.ok && parsed.value.inputKind !== "sfen" ? "moves" : "sfen";
           const canonical = !parsed.ok
@@ -104,7 +118,7 @@ function ShogiPage() {
           <input
             id="shogi-input"
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => send({ type: "CHANGE", value: event.target.value })}
           />
           <button type="submit">Go</button>
         </div>

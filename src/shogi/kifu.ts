@@ -5,13 +5,20 @@ import type { ShogiData } from "./data";
 import { japaneseSuffix, parseJapaneseMove, shogiJapaneseNotation } from "./japanese";
 import { shogiLegalMoves, type ShogiMove } from "./moves";
 import { canonicalKifuToken, kifuTokens, parseCompactMove, promotionChoice } from "./notation";
-import { SHOGI_GLYPHS, SHOGI_PROMOTED_GLYPHS, handCountsFromMap, shogiInitialState } from "./pieces";
+import {
+  SHOGI_GLYPHS,
+  SHOGI_PROMOTED_GLYPHS,
+  handCountsFromMap,
+  shogiInitialState,
+} from "./pieces";
 import { normalizeSfen, parseSfen } from "./sfen";
 
 export function parseShogiKifu(input: string): Result<ShogiData> {
   const tokens = kifuTokens(input);
   if (tokens.length === 0)
-    return err("Expected an SFEN, kifu (P-76 P-34 / P7f P3d / 7g7f 3c3d), or Japanese kifu (☗7六歩☖3四歩).");
+    return err(
+      "Expected an SFEN, kifu (P-76 P-34 / P7f P3d / 7g7f 3c3d), or Japanese kifu (☗7六歩☖3四歩).",
+    );
   const isJapanese = tokens.some((token) => /[^ -~]/.test(token));
   const isCompact = tokens.some((token) => parseCompactMove(token) !== null);
   let { board, hands } = shogiInitialState();

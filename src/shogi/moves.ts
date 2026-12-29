@@ -95,7 +95,7 @@ function shogiMovesFor(piece: ShogiPiece): {
   }
 }
 
-export function shogiSquareAttacked(board: ShogiBoard, target: number, bySente: boolean): boolean {
+function shogiSquareAttacked(board: ShogiBoard, target: number, bySente: boolean): boolean {
   for (let from = 0; from < 81; from += 1) {
     const piece = board[from];
     if (!piece || piece.sente !== bySente) continue;

@@ -17,11 +17,7 @@ function collect(dir: string): string[] {
 }
 
 test("the public surface is exactly the permalink window", () => {
-  assert.deepEqual(Object.keys(shogi).sort(), [
-    "encodeQueryValue",
-    "normalizeSfen",
-    "parseShogi",
-  ]);
+  assert.deepEqual(Object.keys(shogi).sort(), ["encodeQueryValue", "normalizeSfen", "parseShogi"]);
 });
 
 test("src/ imports neither app/ nor Next nor React", () => {

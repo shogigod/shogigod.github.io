@@ -5,7 +5,14 @@ import { shogiDeclarationPoints, shogiDiagram, shogiHash, shogiKingInCamp } from
 import type { ShogiData } from "./data";
 import { shogiJapaneseNotation } from "./japanese";
 import { shogiAttackedCount, shogiKingAttacked, shogiLegalMoves, type ShogiMove } from "./moves";
-import { SHOGI_PIECES, SHOGI_TOTALS, handCountsFromMap, shogiPieceValue, type ShogiBoard, type ShogiPiece } from "./pieces";
+import {
+  SHOGI_PIECES,
+  SHOGI_TOTALS,
+  handCountsFromMap,
+  shogiPieceValue,
+  type ShogiBoard,
+  type ShogiPiece,
+} from "./pieces";
 
 export function parseSfen(input: string): Result<ShogiData> {
   const fields = input.trim().split(/\s+/);
@@ -14,12 +21,7 @@ export function parseSfen(input: string): Result<ShogiData> {
   // The trailing ply (move number) defaults to 1 when omitted, and the
   // canonical form omits it: a position permalink names the position,
   // not the path length that reached it.
-  const [boardField, turn, hands, moveNumber = "1"] = fields as [
-    string,
-    string,
-    string,
-    string?,
-  ];
+  const [boardField, turn, hands, moveNumber = "1"] = fields as [string, string, string, string?];
   const ranks = boardField.split("/");
   if (ranks.length !== 9) return err("SFEN board must have nine ranks.");
   const board: ShogiBoard = Array<ShogiPiece | null>(81).fill(null);

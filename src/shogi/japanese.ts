@@ -157,7 +157,11 @@ function japaneseDisambiguation(
 }
 
 /** Full natural suffix after the piece glyph. */
-export function japaneseSuffix(move: ShogiMove, legal: readonly ShogiMove[], sente: boolean): string {
+export function japaneseSuffix(
+  move: ShogiMove,
+  legal: readonly ShogiMove[],
+  sente: boolean,
+): string {
   // 打 only where a board piece of the same kind could also move there.
   const dropMark =
     move.drop &&

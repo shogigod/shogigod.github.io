@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/nx/schemas/project-schema.json",
+  "name": "shogigod.github.io",
+  "projectType": "application",
+  "sourceRoot": "app",
+  "targets": {
+    "build": { "command": "pnpm build" },
+    "check": { "command": "pnpm check" },
+    "e2e": { "command": "pnpm e2e" },
+    "lint": { "command": "pnpm lint" },
+    "mutation": { "command": "pnpm mutation" },
+    "test": { "command": "pnpm test" },
+    "typecheck": { "command": "pnpm typecheck" }
+  }
+}

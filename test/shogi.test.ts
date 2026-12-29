@@ -328,9 +328,7 @@ describe("canonical permalink forms", () => {
     const goldRight = parseShogi("4i5h");
     expect(goldRight.ok && goldRight.value.kifuJapanese).toBe("☗5八金右");
     const goldCompact = parseShogi("G-5869");
-    expect(goldCompact.ok && goldCompact.value.canonical).toBe(
-      gold.ok ? gold.value.canonical : "",
-    );
+    expect(goldCompact.ok && goldCompact.value.canonical).toBe(gold.ok ? gold.value.canonical : "");
     expect(parseShogi("G58").ok).toBe(false);
     const goldHyphenless = parseShogi("G5869");
     expect(goldHyphenless.ok && goldHyphenless.value.kifu).toBe("G-5869");
