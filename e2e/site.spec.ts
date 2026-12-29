@@ -71,6 +71,15 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   await expect(input).toHaveValue(INITIAL_SFEN);
   await expect(input).not.toHaveAttribute("placeholder", /.*/);
   await expect(page.getByLabel("Shogi board")).toBeVisible();
+  // The board is square with equal rows; empty ranks do not collapse.
+  const boardBox = await page.getByLabel("Shogi board").boundingBox();
+  expect(boardBox).not.toBeNull();
+  expect(Math.abs(boardBox!.width - boardBox!.height)).toBeLessThan(2);
+  const rowHeights = await page
+    .locator("table.board tr")
+    .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
+  expect(rowHeights).toHaveLength(9);
+  for (const height of rowHeights) expect(Math.abs(height - rowHeights[0]!)).toBeLessThan(2);
   await expect(page.getByRole("heading", { name: "Legal moves (30)" })).toBeVisible();
 });
 

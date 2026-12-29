@@ -68,13 +68,24 @@ li {
 /* The board as a plain table, centred; gote pieces upside down. */
 .board {
   width: 100%;
+  height: min(36rem, calc(100vw - 2rem));
   margin: 0 auto;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
+@media (max-width: 40rem) {
+  .board {
+    height: calc(100vw - 1.5rem);
+  }
+}
+
+.board tr {
+  height: calc(100% / 9);
+}
+
 .board td {
-  aspect-ratio: 1;
+  height: calc(100% / 9);
   padding: 0;
   border: 1px solid currentColor;
   font-size: clamp(1rem, 5vw, 1.75rem);
