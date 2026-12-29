@@ -667,7 +667,7 @@ const SHOGI_GLYPHS: Readonly<Record<string, string>> = {
   P: "歩",
 };
 const SHOGI_PROMOTED_GLYPHS: Readonly<Record<string, string>> = {
-  R: "龍",
+  R: "竜",
   B: "馬",
   S: "全",
   N: "圭",

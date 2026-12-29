@@ -343,6 +343,12 @@ describe("canonical permalink forms", () => {
     expect(decline.ok && decline.value.kifuJapanese).toBe("☗7六歩☖3四歩☗2二角不成");
     expect(parseShogi("☗7六歩☖3四歩☗2二角").ok).toBe(false);
     expect(parseShogi("☗7六歩不成").ok).toBe(false);
+    // 龍 on input canonicalises to 竜, the official JSA glyph.
+    const dragon = parseShogi(
+      "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二龍",
+    );
+    expect(dragon.ok && dragon.value.kifuJapanese).toContain("☗3二竜");
+    expect(dragon.ok && dragon.value.kifuJapanese).not.toContain("龍");
   });
 
   it("Japanese disambiguation follows movement, straight, and combined marks", () => {
@@ -365,10 +371,10 @@ describe("canonical permalink forms", () => {
     );
     // Dragons never use 直; left/right compare the candidate origins.
     expect(labels("4k4/9/9/9/9/9/9/9/+R+R6K b -")).toEqual(
-      expect.arrayContaining(["8八龍左", "8八龍右"]),
+      expect.arrayContaining(["8八竜左", "8八竜右"]),
     );
     expect(labels("8k/4+R4/7+R1/9/9/9/9/9/4K4 b -")).toEqual(
-      expect.arrayContaining(["4三龍寄", "4三龍引"]),
+      expect.arrayContaining(["4三竜寄", "4三竜引"]),
     );
   });
 
