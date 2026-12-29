@@ -1,6 +1,8 @@
 "use client";
 
-// Shogi position page: ?sfen= and ?moves= permalinks at the site root.
+// Shogi position page: the top page is the initial position, and
+// ?sfen= / ?moves= permalinks show any position. The board, the legal
+// move list and its count are the whole display.
 
 import { Suspense, useEffect, type FormEvent, type ReactNode } from "react";
 import { useMachine } from "@xstate/react";
@@ -11,21 +13,10 @@ import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
 const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";
 
-const EXAMPLES: readonly { label: string; href: string }[] = [
-  {
-    label: "Initial position (SFEN)",
-    href: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
-  },
-  {
-    label: "Moves from the initial position: P-76 P-34 Bx22+ Sx22",
-    href: `/?moves=${encodeQueryValue("P-76 P-34 Bx22+ Sx22")}`,
-  },
-];
-
 // Page shell: centred column, mobile width.
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto w-[min(72rem,calc(100%-2rem))] py-8 pb-16 max-sm:w-[calc(100%-1.5rem)] max-sm:py-5">
+    <main className="mx-auto w-[min(36rem,calc(100%-2rem))] py-8 pb-16 text-center max-sm:w-[calc(100%-1.5rem)] max-sm:py-5">
       {children}
     </main>
   );
@@ -45,7 +36,8 @@ export default function Page() {
   );
 }
 
-// Query parameters validated at the boundary.
+// Query parameters validated at the boundary. No parameter means the
+// initial position, shown at the top page without a redirect.
 function usePositionQuery() {
   const searchParams = useSearchParams();
   const query = z
@@ -57,32 +49,33 @@ function usePositionQuery() {
       sfen: searchParams.get("sfen"),
       moves: searchParams.get("moves") ?? searchParams.get("kif"),
     });
-  const input = query.sfen ?? query.moves;
-  const result = input === null ? null : parseShogi(input);
+  const input = query.sfen ?? query.moves ?? INITIAL_SFEN;
+  const result = parseShogi(input);
   // The input box holds the actual input position as its value, in
   // canonical form; no placeholder.
   const inputValue =
-    result !== null && result.ok
-      ? query.sfen !== null
+    result.ok && query.moves !== null
+      ? (result.value.kifu ?? input)
+      : result.ok
         ? result.value.canonical
-        : (result.value.kifu ?? input ?? "")
-      : (input ?? "");
+        : input;
   // Canonical permalink: SFEN without the trailing ply; moves in the
   // hyphenated piece-destination form ("P-76 P-34") under the "moves"
-  // parameter; spaces as "+" in the query string.
+  // parameter; spaces as "+" in the query string. The top page itself
+  // never redirects.
   const canonicalSearch =
-    result !== null && result.ok
+    result.ok && (query.sfen !== null || query.moves !== null)
       ? query.sfen !== null
         ? `?sfen=${encodeQueryValue(result.value.canonical)}`
         : `?moves=${encodeQueryValue(result.value.kifu ?? "")}`
       : null;
-  return { input, result, inputValue, canonicalSearch };
+  return { result, inputValue, canonicalSearch };
 }
 
 // Canonical permalink redirect and document title.
 function usePositionEffects(
   canonicalSearch: string | null,
-  result: ReturnType<typeof parseShogi> | null,
+  result: ReturnType<typeof parseShogi>,
 ): void {
   // Any other accepted spelling (ply present, the old "kif" parameter,
   // P7f / USI moves, Japanese kifu in any marker/digit combination,
@@ -95,10 +88,9 @@ function usePositionEffects(
   }, [canonicalSearch]);
 
   useEffect(() => {
-    document.title =
-      result !== null && result.ok
-        ? `Shogi: ${result.value.sideToMove} to move, ${result.value.status} | Shogigod`
-        : "Shogigod";
+    document.title = result.ok
+      ? `Shogi: ${result.value.sideToMove} to move, ${result.value.status} | Shogigod`
+      : "Shogigod";
   }, [result]);
 }
 
@@ -142,97 +134,52 @@ function InputForm({
   );
 }
 
-// Canonical examples on the top page.
-function Examples() {
-  return (
-    <>
-      <h2>Examples</h2>
-      <ul>
-        {EXAMPLES.map((example) => (
-          <li key={example.href}>
-            <a href={example.href}>{example.label}</a>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
 // Position page body.
 function ShogiPage() {
-  const { input, result, inputValue, canonicalSearch } = usePositionQuery();
+  const { result, inputValue, canonicalSearch } = usePositionQuery();
   const [state, send] = useMachine(inputMachine, { input: { draft: inputValue } });
   usePositionEffects(canonicalSearch, result);
   return (
     <Shell>
       <h1>Shogigod</h1>
-      <p>Every shogi position has a permalink: /?sfen=… or /?moves=…</p>
       <InputForm
         draft={state.context.draft}
         onChange={(value) => send({ type: "CHANGE", value })}
         onSubmit={() => submitDraft(state.context.draft, () => send({ type: "SUBMIT" }))}
       />
-      {input === null ? (
-        <Examples />
-      ) : result === null || !result.ok ? (
-        <p role="alert">{result !== null && !result.ok ? result.error : "Invalid input."}</p>
-      ) : (
-        <PositionView data={result.value} />
-      )}
+      {!result.ok ? <p role="alert">{result.error}</p> : <PositionView data={result.value} />}
     </Shell>
   );
 }
 
-// Position data rows.
-function positionRows(d: ShogiData): readonly (readonly [string, string])[] {
-  return [
-    ["Input kind", d.inputKind],
-    ...(d.kifu === null
-      ? []
-      : [
-          ["Moves applied", String(d.movesApplied)] as const,
-          ["Moves", d.kifu] as const,
-          ...(d.kifuJapanese === null ? [] : [["Kifu (Japanese)", d.kifuJapanese] as const]),
-        ]),
-    ["Side to move", d.sideToMove],
-    ["Status", d.status],
-    ["Move number", String(d.moveNumber)],
-    ["Hands", d.hands],
-    ["Promoted on board", String(d.promotedOnBoard)],
-    ["Sente king in check", String(d.senteKingInCheck)],
-    ["Gote king in check", String(d.goteKingInCheck)],
-    ["Legal moves", String(d.legalMoveCount)],
-    ["Legal move list (USI)", d.legalMoves.join(" ")],
-    [
-      "Move kinds",
-      `captures ${d.moveKinds.captures}, checks ${d.moveKinds.checks}, promotions ${d.moveKinds.promotions}, drops ${d.moveKinds.drops}`,
-    ],
-    ["Checking moves", d.checkingMoves.join(" ") || "none"],
-    ["Capturing moves", d.capturingMoves.join(" ") || "none"],
-    ["Material (sente)", String(d.materialSente)],
-    ["Material (gote)", String(d.materialGote)],
-    ["Material balance (sente - gote)", String(d.materialBalance)],
-    ["Attacked squares (sente)", String(d.attackedSquaresSente)],
-    ["Attacked squares (gote)", String(d.attackedSquaresGote)],
-    ["Declaration points (sente)", `${d.declarationPointsSente} / 28`],
-    ["Declaration points (gote)", `${d.declarationPointsGote} / 27`],
-    ["Sente king in camp", String(d.senteKingInCamp)],
-    ["Gote king in camp", String(d.goteKingInCamp)],
-    ["Pieces in hand (sente)", String(d.handCountSente)],
-    ["Pieces in hand (gote)", String(d.handCountGote)],
-    ["Rotation symmetric", String(d.rotationSymmetric)],
-    ["Position hash", d.positionHash],
-    ...d.pieceCounts.map(
-      ({ piece, sente, gote }) => [`Pieces ${piece}`, `sente ${sente}, gote ${gote}`] as const,
-    ),
-  ];
+// The board as a plain table; gote pieces are upside down.
+function Board({ data: d }: { data: ShogiData }) {
+  return (
+    <>
+      <p>後手の持駒：{d.handsText.gote}</p>
+      <table className="board" aria-label="Shogi board">
+        <tbody>
+          {d.board.map((row, y) => (
+            <tr key={y}>
+              {row.map((cell, x) => (
+                <td key={x} className={cell !== null && !cell.sente ? "gote" : undefined}>
+                  {cell?.glyph ?? ""}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>先手の持駒：{d.handsText.sente}</p>
+    </>
+  );
 }
 
 // Legal moves link to the resulting position permalink.
 function LegalMoves({ data: d }: { data: ShogiData }) {
   return (
     <>
-      <h3>Legal moves</h3>
+      <h2>Legal moves ({d.legalMoveCount})</h2>
       <ul className="moves">
         {d.legalMoveSuccessors.map((move) => (
           <li key={move.move}>
@@ -246,37 +193,12 @@ function LegalMoves({ data: d }: { data: ShogiData }) {
   );
 }
 
-// Position data table.
-function PositionTable({ data: d }: { data: ShogiData }) {
-  return (
-    <table>
-      <caption>Position data</caption>
-      <tbody>
-        {positionRows(d).map(([name, value]) => (
-          <tr key={name}>
-            <th scope="row">{name}</th>
-            <td>{value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-// Result pods: position, legal moves, material, symmetry and hash.
+// Board and legal moves; nothing else.
 function PositionView({ data: d }: { data: ShogiData }) {
-  const canonicalHref = `/?sfen=${encodeQueryValue(d.canonical)}`;
   return (
     <>
-      <h2>Shogi position</h2>
-      <div className="board">
-        <pre>{d.boardDiagram}</pre>
-      </div>
-      <p className="canonical">
-        Canonical SFEN: <a href={canonicalHref}>{d.canonical}</a>
-      </p>
+      <Board data={d} />
       <LegalMoves data={d} />
-      <PositionTable data={d} />
     </>
   );
 }

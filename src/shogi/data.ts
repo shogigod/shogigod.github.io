@@ -33,6 +33,13 @@ export interface ShogiData {
     readonly japanese: string;
   }[];
   readonly boardDiagram: string;
+  /** Board cells by rank (一 to 九), files 9 to 1; glyph is the kanji. */
+  readonly board: readonly (readonly ({
+    readonly glyph: string;
+    readonly sente: boolean;
+  } | null)[])[];
+  /** Hand pieces as display text per side, or "なし" when empty. */
+  readonly handsText: { readonly sente: string; readonly gote: string };
   readonly status: "normal" | "check" | "checkmate";
   /** Board+hands symmetry under 180-degree rotation with sides swapped. */
   readonly rotationSymmetric: boolean;

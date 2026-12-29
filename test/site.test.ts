@@ -56,7 +56,7 @@ test("the canonical permalink operates in the built static site", async () => {
     const html = await response.text();
     assert.match(html, /<title>Shogigod<\/title>/);
     assert.match(html, /<h1>Shogigod<\/h1>/);
-    assert.match(html, /Every shogi position has a permalink\./);
+    assert.doesNotMatch(html, /Every shogi position has a permalink\./);
     // Every script and stylesheet the page names must also operate,
     // under root-relative paths any static host can serve.
     const assets = [...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map(

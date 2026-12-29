@@ -15,7 +15,7 @@ test("moves permalink shows position and input value", async ({ page }) => {
   await page.goto(CANONICAL_MOVES_URL);
   await expect(page.getByRole("heading", { name: "Shogigod" })).toBeVisible();
   await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue("P-76 P-34");
-  await expect(page.getByRole("heading", { name: "Legal moves" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Legal moves \(\d+\)/ })).toBeVisible();
 });
 
 // Every non-canonical spelling redirects to the canonical permalink.
@@ -64,24 +64,14 @@ test("legal move links are canonical SFEN permalinks without %20", async ({ page
   expect(href).not.toContain("%20");
 });
 
-test("top page examples are canonical permalinks and the input has no placeholder", async ({
-  page,
-}) => {
+test("top page is the initial position without a redirect", async ({ page }) => {
   await page.goto("/");
+  await expect(page).toHaveURL(/\/$/);
   const input = page.getByLabel("Shogi position (SFEN / moves)");
-  await expect(input).toHaveValue("");
+  await expect(input).toHaveValue(INITIAL_SFEN);
   await expect(input).not.toHaveAttribute("placeholder", /.*/);
-  // Canonical examples only: SFEN without a ply, hyphenated moves
-  // with spaces as "+" and a literal promotion "+" as "%2B".
-  await expect(page.getByRole("link", { name: "Initial position (SFEN)" })).toHaveAttribute(
-    "href",
-    `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
-  );
-  await expect(
-    page.getByRole("link", {
-      name: "Moves from the initial position: P-76 P-34 Bx22+ Sx22",
-    }),
-  ).toHaveAttribute("href", "/?moves=P-76+P-34+Bx22%2B+Sx22");
+  await expect(page.getByLabel("Shogi board")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Legal moves (30)" })).toBeVisible();
 });
 
 test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) => {

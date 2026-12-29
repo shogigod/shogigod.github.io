@@ -1,11 +1,24 @@
 // Position data assembly from a validated position.
 
-import { shogiDeclarationPoints, shogiDiagram, shogiHash, shogiKingInCamp } from "./analysis";
+import {
+  handText,
+  shogiDeclarationPoints,
+  shogiDiagram,
+  shogiHash,
+  shogiKingInCamp,
+} from "./analysis";
 import { normalizeSfen } from "./canonical";
 import type { ShogiData } from "./data";
 import { shogiJapaneseNotation } from "./japanese";
 import { shogiAttackedCount, shogiKingAttacked, type ShogiMove } from "./moves";
-import { SHOGI_PIECES, handCountsFromMap, shogiPieceValue, type ShogiBoard } from "./pieces";
+import {
+  SHOGI_GLYPHS,
+  SHOGI_PIECES,
+  SHOGI_PROMOTED_GLYPHS,
+  handCountsFromMap,
+  shogiPieceValue,
+  type ShogiBoard,
+} from "./pieces";
 
 export type HandCounts = Map<string, { sente: number; gote: number }>;
 
@@ -130,6 +143,20 @@ function legalMoveSuccessors(
   }));
 }
 
+// Board cells for display: ranks 一 to 九, files 9 to 1.
+function boardCells(board: ShogiBoard): ShogiData["board"] {
+  return Array.from({ length: 9 }, (_, y) =>
+    Array.from({ length: 9 }, (_, x) => {
+      const piece = board[y * 9 + x] ?? null;
+      if (piece === null) return null;
+      const glyph = piece.promoted
+        ? (SHOGI_PROMOTED_GLYPHS[piece.type] ?? SHOGI_GLYPHS[piece.type] ?? piece.type)
+        : (SHOGI_GLYPHS[piece.type] ?? piece.type);
+      return { glyph, sente: piece.sente };
+    }),
+  );
+}
+
 // Position data assembled from the validated position.
 export function positionData(context: PositionContext): ShogiData {
   const sorted = sortedMoves(context.moves);
@@ -152,6 +179,11 @@ export function positionData(context: PositionContext): ShogiData {
     legalMoves: sorted.map((move) => move.notation),
     legalMoveSuccessors: legalMoveSuccessors(context, sorted),
     boardDiagram: shogiDiagram(context.board, context.handCounts),
+    board: boardCells(context.board),
+    handsText: {
+      sente: handText(context.handCounts, true),
+      gote: handText(context.handCounts, false),
+    },
     status: context.moves.length === 0 ? "checkmate" : sideInCheck ? "check" : "normal",
     positionHash: shogiHash(context.board, context.handCounts, context.senteToMove),
     inputKind: "sfen",

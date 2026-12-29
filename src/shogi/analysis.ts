@@ -25,7 +25,7 @@ const KANJI_NUMERALS = [
 ];
 
 // Hand line in BOD order.
-function handText(
+export function handText(
   handCounts: ReadonlyMap<string, { sente: number; gote: number }>,
   sente: boolean,
 ): string {

@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Shogigod",
-  description: "Every shogi position has a permalink.",
+  description: "Shogi board and legal moves for every position.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
