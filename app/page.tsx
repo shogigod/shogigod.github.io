@@ -38,10 +38,19 @@ function ShogiPage() {
   const sfen = searchParams.get("sfen");
   const moves = searchParams.get("moves") ?? searchParams.get("kif");
   const input = sfen ?? moves;
-  const [draft, setDraft] = useState("");
 
   // Document title follows the position.
   const result = input === null ? null : parseShogi(input);
+
+  // The input box holds the actual input position as its value, in
+  // canonical form; no placeholder.
+  const inputValue =
+    result !== null && result.ok
+      ? sfen !== null
+        ? result.value.canonical
+        : (result.value.kifu ?? input ?? "")
+      : (input ?? "");
+  const [draft, setDraft] = useState(inputValue);
 
   // Canonical permalink redirect: SFEN without the trailing ply; moves
   // in the hyphenated piece-destination form ("P-76 P-34") under the
