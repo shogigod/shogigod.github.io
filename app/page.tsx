@@ -181,8 +181,10 @@ function PositionView({ data: d }: { data: ShogiData }) {
   return (
     <>
       <h2>Shogi position</h2>
-      <pre>{d.boardDiagram}</pre>
-      <p>
+      <div className="board">
+        <pre>{d.boardDiagram}</pre>
+      </div>
+      <p className="canonical">
         Canonical SFEN: <a href={canonicalHref}>{d.canonical}</a>
       </p>
 
