@@ -163,7 +163,7 @@ describe("shogi BOD board", () => {
     expect(r.value.boardDiagram).toContain("後手の持駒：角");
     expect(r.value.boardDiagram).toContain("先手の持駒：角");
     expect(r.value.boardDiagram).toContain("+---------------------------+");
-    expect(r.value.boardDiagram).toContain("手数＝5");
+    expect(r.value.boardDiagram).not.toContain("手数");
     expect(r.value.boardDiagram).toContain("v玉");
   });
 });
@@ -259,7 +259,8 @@ describe("shogi canonical kifu forms", () => {
     if (!slash.ok || !concat.ok) return;
     expect(slash.value.kifu).toBe("P76 P34 Bx22+ Sx22 B*45");
     expect(concat.value.canonical).toBe(slash.value.canonical);
-    expect(slash.value.kifuJapanese).toContain("☗4五角打");
+    expect(slash.value.kifuJapanese).toContain("☗4五角");
+    expect(slash.value.kifuJapanese).not.toContain("角打");
   });
 });
 
@@ -355,6 +356,19 @@ describe("canonical permalink forms", () => {
     expect(decline.ok && decline.value.kifuJapanese).toBe("☗7六歩☖3四歩☗2二角不成");
     expect(parseShogi("☗7六歩☖3四歩☗2二角").ok).toBe(false);
     expect(parseShogi("☗7六歩不成").ok).toBe(false);
+    // 打 only where a board piece could also move to the same square.
+    const drop = parseShogi("☗7六歩☖3四歩☗2二角成☖同銀☗4五角");
+    expect(drop.ok && drop.value.kifu).toBe("P76 P34 Bx22+ Sx22 B*45");
+    expect(parseShogi("☗7六歩☖3四歩☗2二角成☖同銀☗4五角打").ok).toBe(false);
+    const ambiguousDrop = parseShogi("4k4/9/9/9/9/9/9/9/3GK4 b G");
+    expect(ambiguousDrop.ok).toBe(true);
+    if (ambiguousDrop.ok) {
+      const labels = ambiguousDrop.value.legalMoveSuccessors.map((m) => m.japanese);
+      expect(labels).toContain("5八金");
+      expect(labels).toContain("5八金打");
+      expect(labels).toContain("4八金");
+      expect(labels).not.toContain("4八金打");
+    }
     // 龍 on input canonicalises to 竜, the official JSA glyph.
     const dragon = parseShogi(
       "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二龍",

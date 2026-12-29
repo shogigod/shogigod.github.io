@@ -152,7 +152,7 @@ const SHOGI_INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSG
  * position. Kifu is accepted in three ASCII forms — piece plus
  * destination digits ("P76 P34", canonical), piece plus destination
  * square ("P7f P3d"), and USI ("7g7f 3c3d") — and in Japanese
- * notation ("▲７六歩 △３四歩", "同歩", "２二角成", "５五角打").
+ * notation ("▲７六歩 △３四歩", "同歩", "２二角成", "５八金左").
  * Only the resulting position is reported.
  */
 export function parseShogi(input: string): Result<ShogiData> {
@@ -323,7 +323,7 @@ function parseSfen(input: string): Result<ShogiData> {
       japanese: shogiJapaneseNotation(move, shogiMoves, senteToMove),
       canonical: normalizeSfen(move.board, senteToMove ? "w" : "b", handCountsFromMap(move.hands)),
     })),
-    boardDiagram: shogiDiagram(board, handCounts, Number(moveNumber)),
+    boardDiagram: shogiDiagram(board, handCounts),
     status: legalMoveCount === 0 ? "checkmate" : sideInCheck ? "check" : "normal",
     positionHash: shogiHash(board, handCounts, senteToMove),
     inputKind: "sfen",
@@ -703,13 +703,12 @@ const KANJI_NUMERALS = [
 ];
 
 /**
- * BOD format: gote hand, board with file/rank labels, sente hand, move
- * number. Gote pieces carry a "v" prefix, empty squares are "・".
+ * BOD format: gote hand, board with file/rank labels, sente hand.
+ * Gote pieces carry a "v" prefix, empty squares are "・".
  */
 function shogiDiagram(
   board: ShogiBoard,
   handCounts: ReadonlyMap<string, { sente: number; gote: number }>,
-  moveNumber: number,
 ): string {
   const handText = (sente: boolean): string => {
     const parts: string[] = [];
@@ -740,7 +739,6 @@ function shogiDiagram(
   }
   rows.push("+---------------------------+");
   rows.push(`先手の持駒：${handText(true)}`);
-  rows.push(`手数＝${moveNumber}`);
   return rows.join("\n");
 }
 
@@ -1018,7 +1016,19 @@ function japaneseDisambiguation(
 
 /** Full natural suffix after the piece glyph. */
 function japaneseSuffix(move: ShogiMove, legal: readonly ShogiMove[], sente: boolean): string {
-  const final = move.promote ? "成" : promotionChoice(move, legal) ? "不成" : move.drop ? "打" : "";
+  // 打 only where a board piece of the same kind could also move there.
+  const dropMark =
+    move.drop &&
+    legal.some(
+      (candidate) =>
+        !candidate.drop &&
+        candidate.to === move.to &&
+        candidate.pieceType === move.pieceType &&
+        !candidate.wasPromoted,
+    )
+      ? "打"
+      : "";
+  const final = move.promote ? "成" : promotionChoice(move, legal) ? "不成" : dropMark;
   return `${japaneseDisambiguation(move, legal, sente)}${final}`;
 }
 
@@ -1200,23 +1210,15 @@ function handCountsFromMap(
 /** Natural Japanese notation: destination, piece, exact suffix. */
 function shogiJapaneseNotation(
   move: ShogiMove,
-  legal?: readonly ShogiMove[],
-  sente = true,
+  legal: readonly ShogiMove[],
+  sente: boolean,
 ): string {
   const file = "987654321"[move.to % 9]!;
   const rank = "一二三四五六七八九"[Math.floor(move.to / 9)]!;
   const glyph = move.wasPromoted
     ? (SHOGI_PROMOTED_GLYPHS[move.pieceType] ?? SHOGI_GLYPHS[move.pieceType]!)
     : SHOGI_GLYPHS[move.pieceType]!;
-  const suffix =
-    legal === undefined
-      ? move.drop
-        ? "打"
-        : move.promote
-          ? "成"
-          : ""
-      : japaneseSuffix(move, legal, sente);
-  return `${file}${rank}${glyph}${suffix}`;
+  return `${file}${rank}${glyph}${japaneseSuffix(move, legal, sente)}`;
 }
 
 function shogiAttackedCount(board: ShogiBoard, bySente: boolean): number {
