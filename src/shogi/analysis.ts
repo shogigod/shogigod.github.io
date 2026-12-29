@@ -24,6 +24,19 @@ const KANJI_NUMERALS = [
   "十八",
 ];
 
+// Hand line in BOD order.
+function handText(
+  handCounts: ReadonlyMap<string, { sente: number; gote: number }>,
+  sente: boolean,
+): string {
+  const parts: string[] = [];
+  for (const type of "RBGSNLP") {
+    const count = handCounts.get(type)?.[sente ? "sente" : "gote"] ?? 0;
+    if (count > 0) parts.push(`${SHOGI_GLYPHS[type]}${KANJI_NUMERALS[count] ?? count}`);
+  }
+  return parts.length === 0 ? "なし" : parts.join("　");
+}
+
 /**
  * BOD format: gote hand, board with file/rank labels, sente hand.
  * Gote pieces carry a "v" prefix, empty squares are "・".
@@ -32,16 +45,8 @@ export function shogiDiagram(
   board: ShogiBoard,
   handCounts: ReadonlyMap<string, { sente: number; gote: number }>,
 ): string {
-  const handText = (sente: boolean): string => {
-    const parts: string[] = [];
-    for (const type of "RBGSNLP") {
-      const count = handCounts.get(type)?.[sente ? "sente" : "gote"] ?? 0;
-      if (count > 0) parts.push(`${SHOGI_GLYPHS[type]}${KANJI_NUMERALS[count] ?? count}`);
-    }
-    return parts.length === 0 ? "なし" : parts.join("　");
-  };
   const rows: string[] = [
-    `後手の持駒：${handText(false)}`,
+    `後手の持駒：${handText(handCounts, false)}`,
     "  ９ ８ ７ ６ ５ ４ ３ ２ １",
     "+---------------------------+",
   ];
@@ -60,7 +65,7 @@ export function shogiDiagram(
     rows.push(`${row}|${"一二三四五六七八九"[y]}`);
   }
   rows.push("+---------------------------+");
-  rows.push(`先手の持駒：${handText(true)}`);
+  rows.push(`先手の持駒：${handText(handCounts, true)}`);
   return rows.join("\n");
 }
 

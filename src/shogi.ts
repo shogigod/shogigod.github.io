@@ -7,7 +7,7 @@ import { parseSfen } from "./shogi/sfen";
 
 export type { ShogiData } from "./shogi/data";
 export { encodeQueryValue } from "./shogi/query";
-export { normalizeSfen } from "./shogi/sfen";
+export { normalizeSfen } from "./shogi/canonical";
 
 /**
  * One window for shogi positions: an SFEN, or a kifu from the initial

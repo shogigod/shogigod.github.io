@@ -46,7 +46,12 @@ test("tasks are Nx targets, not package scripts", () => {
     >;
   };
 
-  assert.deepEqual(packageJson.scripts, { test: "vitest run", mutate: "stryker run" });
+  assert.deepEqual(packageJson.scripts, {
+    test: "vitest run",
+    "test:changed": "vitest run --changed",
+    "test:coverage": "vitest run --coverage",
+    mutate: "stryker run stryker.config.ts",
+  });
   assert.deepEqual(Object.keys(projectJson.targets).sort(), [
     "build",
     "check",
@@ -58,6 +63,8 @@ test("tasks are Nx targets, not package scripts", () => {
     "preview",
     "setup",
     "test",
+    "test-changed",
+    "test-coverage",
     "test-e2e",
     "test-mutation",
     "typecheck",
@@ -71,22 +78,30 @@ test("tasks are Nx targets, not package scripts", () => {
     "test",
   ]);
 
-  // No target delegates back to a package script except test and mutate.
+  // No target delegates back to a package script except the test variants and mutate.
   const commands = Object.values(projectJson.targets).flatMap(
     (target) =>
       target.options?.commands ?? (target.options?.command ? [target.options.command] : []),
   );
   assert.deepEqual(
     commands.filter((command) => command.startsWith("pnpm ")),
-    ["pnpm install", "pnpm run test", "pnpm run mutate"],
+    [
+      "pnpm install",
+      "pnpm run test",
+      "pnpm run mutate",
+      "pnpm run test:changed",
+      "pnpm run test:coverage",
+    ],
   );
 
   // Command surfaces name Nx targets, never removed package scripts.
   for (const file of [
     "README.md",
+    "AGENTS.md",
     ".github/workflows/pages.yml",
     "playwright.config.ts",
     "test/site.test.ts",
+    "stryker.config.ts",
   ]) {
     const source = fs.readFileSync(path.join(repoRoot, file), "utf8");
     assert.doesNotMatch(
@@ -94,5 +109,8 @@ test("tasks are Nx targets, not package scripts", () => {
       /\bpnpm (?:build|check|dev|e2e|format(?::check)?|knip|lint|mutation|preview|setup:browser|test|typecheck)\b/,
       file,
     );
+    // Single-project workspace: Nx commands omit the project name.
+    assert.doesNotMatch(source, /\bnx (?:run )?[a-z0-9<>-]+ shogigod\.github\.io\b/, file);
+    assert.doesNotMatch(source, /\bnx run shogigod\.github\.io:/, file);
   }
 });

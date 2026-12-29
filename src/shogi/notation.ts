@@ -66,6 +66,13 @@ export interface JapaneseMoveSpec {
  * written out after the destination ("G-5869") disambiguates.
  * No parentheses.
  */
+// File/rank text to board index.
+function squareIndex(file: string, rank: string): number {
+  return (
+    ((/[a-i]/.test(rank) ? rank.charCodeAt(0) - 96 : Number(rank)) - 1) * 9 + (9 - Number(file))
+  );
+}
+
 export function parseCompactMove(token: string): JapaneseMoveSpec | null {
   const match = token.match(/^(\+)?([PLNSGBRK])([x*-])?([1-9])([1-9a-i])([1-9][1-9a-i])?([+=])?$/);
   if (match === null) return null;
@@ -77,17 +84,15 @@ export function parseCompactMove(token: string): JapaneseMoveSpec | null {
   if (wasPromoted && !"PLNSBR".includes(pieceType!)) return null;
   if (drop && (wasPromoted || suffix !== undefined || originText !== undefined)) return null;
   if (suffix !== undefined && (wasPromoted || !"PLNSBR".includes(pieceType!))) return null;
-  const square = (file: string, rank: string): number =>
-    ((/[a-i]/.test(rank) ? rank.charCodeAt(0) - 96 : Number(rank)) - 1) * 9 + (9 - Number(file));
   return {
-    to: square(fileText!, rankText!),
+    to: squareIndex(fileText!, rankText!),
     pieceType: pieceType!,
     wasPromoted,
     promote: suffix === "+",
     declineMark: suffix === "=",
     drop,
     capture,
-    fromHint: originText === undefined ? null : square(originText[0]!, originText[1]!),
+    fromHint: originText === undefined ? null : squareIndex(originText[0]!, originText[1]!),
     japaneseSuffix: null,
   };
 }

@@ -13,24 +13,28 @@ This code was migrated from `wikinder/data-test`, where shogi was one of eight d
 
 ## Development
 
-The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <target> shogigod.github.io`).
+The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <target>`).
 
-- `pnpm exec nx setup shogigod.github.io`
+- `pnpm exec nx setup`
   Installs the NPM dependencies and the Playwright Chromium browser.
-- `pnpm exec nx dev shogigod.github.io`
+- `pnpm exec nx dev`
   Runs the Next.js development server.
-- `pnpm exec nx check shogigod.github.io`
+- `pnpm exec nx check`
   Runs the format, type, lint and unused-export checks, builds the static site, and runs the tests.
-- `pnpm exec nx run shogigod.github.io:format`
+- `pnpm exec nx run format`
   Formats the source and configuration files with Oxfmt.
-  (`nx format` without `run …:` is Nx's built-in Prettier command and does not run this target.)
-- `pnpm exec nx test shogigod.github.io`
+  (`nx format` without `run` is Nx's built-in Prettier command and does not run this target.)
+- `pnpm exec nx test`
   Builds the static site and runs the unit and product tests.
-  - `… test-e2e shogigod.github.io`
+  - `… test-changed`
+    Runs only the tests affected by the files changed since HEAD (a loop accelerator, not a gate).
+  - `… test-coverage`
+    Runs the tests with coverage. The thresholds are a floor, not a goal: adequacy is measured by mutation testing.
+  - `… test-e2e`
     Runs the Playwright tests against the built static export served locally.
-  - `… test-mutation shogigod.github.io`
+  - `… test-mutation`
     Runs Stryker mutation testing. Periodic only; not part of `check` and not run frequently.
-- `pnpm exec nx preview shogigod.github.io`
+- `pnpm exec nx preview`
   Builds the static site and serves `out/` locally.
 
 Tooling: pnpm, Nx, TypeScript 7, oxlint, oxfmt, knip, Vitest, fast-check, Stryker, Playwright, Zod at the query boundary, XState for the input box, and Tailwind CSS.

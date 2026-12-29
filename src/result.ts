@@ -2,5 +2,10 @@ export type Result<T> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly error: string };
 
-export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
-export const err = <T>(error: string): Result<T> => ({ ok: false, error });
+export function ok<T>(value: T): Result<T> {
+  return { ok: true, value };
+}
+
+export function err<T>(error: string): Result<T> {
+  return { ok: false, error };
+}

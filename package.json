@@ -2,10 +2,13 @@
   "name": "shogigod.github.io",
   "version": "0.0.0",
   "private": true,
+  "description": "Every shogi position has a permalink.",
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "mutate": "stryker run"
+    "test:changed": "vitest run --changed",
+    "test:coverage": "vitest run --coverage",
+    "mutate": "stryker run stryker.config.ts"
   },
   "dependencies": {
     "@xstate/react": "^6.1.0",
@@ -17,12 +20,15 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@stryker-mutator/api": "^10.3.0",
     "@stryker-mutator/core": "^10.3.0",
+    "@stryker-mutator/typescript-checker": "^10.3.0",
     "@stryker-mutator/vitest-runner": "^10.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^5.0.1",
     "knip": "^6.59.0",
     "nx": "^24.2.1",

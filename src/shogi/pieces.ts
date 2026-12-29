@@ -69,8 +69,13 @@ export function shogiSquare(index: number): string {
   return `${9 - (index % 9)}${"abcdefghi"[Math.floor(index / 9)]}`;
 }
 
-export const shogiFileOf = (i: number): number => 9 - (i % 9);
-export const shogiRankOf = (i: number): number => Math.floor(i / 9) + 1;
+export function shogiFileOf(i: number): number {
+  return 9 - (i % 9);
+}
+
+export function shogiRankOf(i: number): number {
+  return Math.floor(i / 9) + 1;
+}
 
 /** Initial board and hands, decoded from the trusted initial SFEN. */
 export function shogiInitialState(): { board: ShogiBoard; hands: Map<string, number> } {
