@@ -35,6 +35,10 @@ a {
   overflow-wrap: anywhere;
 }
 
+h1 a {
+  text-decoration: none;
+}
+
 label {
   display: block;
   font-weight: 600;

@@ -125,9 +125,13 @@ function InputForm({
   }
   return (
     <form onSubmit={handleSubmit}>
-      <label htmlFor="shogi-input">Shogi position (SFEN / moves)</label>
       <div>
-        <input id="shogi-input" value={draft} onChange={(event) => onChange(event.target.value)} />
+        <input
+          id="shogi-input"
+          aria-label="position"
+          value={draft}
+          onChange={(event) => onChange(event.target.value)}
+        />
         <button type="submit">Go</button>
       </div>
     </form>
@@ -141,13 +145,15 @@ function ShogiPage() {
   usePositionEffects(canonicalSearch, result);
   return (
     <Shell>
-      <h1>Shogigod</h1>
+      <h1>
+        <a href="/">Shogigod</a>
+      </h1>
+      {!result.ok ? <p role="alert">{result.error}</p> : <PositionView data={result.value} />}
       <InputForm
         draft={state.context.draft}
         onChange={(value) => send({ type: "CHANGE", value })}
         onSubmit={() => submitDraft(state.context.draft, () => send({ type: "SUBMIT" }))}
       />
-      {!result.ok ? <p role="alert">{result.error}</p> : <PositionView data={result.value} />}
     </Shell>
   );
 }
@@ -156,7 +162,7 @@ function ShogiPage() {
 function Board({ data: d }: { data: ShogiData }) {
   return (
     <>
-      <p>後手の持駒：{d.handsText.gote}</p>
+      <p>Gote hand: {d.handsText.gote === "なし" ? "none" : d.handsText.gote}</p>
       <table className="board" aria-label="Shogi board">
         <tbody>
           {d.board.map((row, y) => (
@@ -170,7 +176,7 @@ function Board({ data: d }: { data: ShogiData }) {
           ))}
         </tbody>
       </table>
-      <p>先手の持駒：{d.handsText.sente}</p>
+      <p>Sente hand: {d.handsText.sente === "なし" ? "none" : d.handsText.sente}</p>
     </>
   );
 }
@@ -179,7 +185,7 @@ function Board({ data: d }: { data: ShogiData }) {
 function LegalMoves({ data: d }: { data: ShogiData }) {
   return (
     <>
-      <h2>Legal moves ({d.legalMoveCount})</h2>
+      <h2>{d.legalMoveCount}</h2>
       <ul className="moves">
         {d.legalMoveSuccessors.map((move) => (
           <li key={move.move}>

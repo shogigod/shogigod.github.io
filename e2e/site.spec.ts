@@ -14,8 +14,8 @@ function encodeQueryValue(value: string): string {
 test("moves permalink shows position and input value", async ({ page }) => {
   await page.goto(CANONICAL_MOVES_URL);
   await expect(page.getByRole("heading", { name: "Shogigod" })).toBeVisible();
-  await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue("P-76 P-34");
-  await expect(page.getByRole("heading", { name: /Legal moves \(\d+\)/ })).toBeVisible();
+  await expect(page.getByLabel("position")).toHaveValue("P-76 P-34");
+  await expect(page.getByRole("heading", { name: /^\d+$/ })).toBeVisible();
 });
 
 // Every non-canonical spelling redirects to the canonical permalink.
@@ -46,7 +46,7 @@ for (const { name, from, to } of redirectCases) {
 
 test("SFEN permalink shows the canonical SFEN as the input value", async ({ page }) => {
   await page.goto(`/?sfen=${encodeQueryValue(INITIAL_SFEN)}`);
-  await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue(INITIAL_SFEN);
+  await expect(page.getByLabel("position")).toHaveValue(INITIAL_SFEN);
 });
 
 test("illegal input shows an alert and does not redirect", async ({ page }) => {
@@ -67,7 +67,7 @@ test("legal move links are canonical SFEN permalinks without %20", async ({ page
 test("top page is the initial position without a redirect", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  const input = page.getByLabel("Shogi position (SFEN / moves)");
+  const input = page.getByLabel("position");
   await expect(input).toHaveValue(INITIAL_SFEN);
   await expect(input).not.toHaveAttribute("placeholder", /.*/);
   await expect(page.getByLabel("Shogi board")).toBeVisible();
@@ -80,7 +80,10 @@ test("top page is the initial position without a redirect", async ({ page }) => 
     .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
   expect(rowHeights).toHaveLength(9);
   for (const height of rowHeights) expect(Math.abs(height - rowHeights[0]!)).toBeLessThan(2);
-  await expect(page.getByRole("heading", { name: "Legal moves (30)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "30" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Shogigod" })).toHaveAttribute("href", "/");
+  await expect(page.getByText("Gote hand: none")).toBeVisible();
+  await expect(page.getByText("Sente hand: none")).toBeVisible();
 });
 
 test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) => {
@@ -90,15 +93,13 @@ test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) =
   await expect(page).toHaveURL(
     new RegExp(`\\?sfen=${encodeQueryValue(canonical).replace(/[?+]/g, "\\$&")}$`),
   );
-  await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue(canonical);
+  await expect(page.getByLabel("position")).toHaveValue(canonical);
 });
 
 test("capture without x redirects to the x form", async ({ page }) => {
   await page.goto("/?moves=P-76+P-34+B22%2B+S22");
   await expect(page).toHaveURL(/\?moves=P-76\+P-34\+Bx22%2B\+Sx22$/);
-  await expect(page.getByLabel("Shogi position (SFEN / moves)")).toHaveValue(
-    "P-76 P-34 Bx22+ Sx22",
-  );
+  await expect(page.getByLabel("position")).toHaveValue("P-76 P-34 Bx22+ Sx22");
 });
 
 test("illegal SFEN shows an alert and does not redirect", async ({ page }) => {
