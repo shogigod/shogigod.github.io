@@ -23,6 +23,7 @@ export interface ShogiData {
   readonly senteKingInCheck: boolean;
   readonly goteKingInCheck: boolean;
   readonly legalMoveCount: number;
+  /** USI legal moves sorted by destination square: 11–19, 21–29, …, 91–99. */
   readonly legalMoves: readonly string[];
   /** Each legal move with the canonical SFEN of the resulting position. */
   readonly legalMoveSuccessors: readonly {
@@ -283,6 +284,12 @@ function parseSfen(input: string): Result<ShogiData> {
     if (counts.gote > 0) handMap.set(`w${piece}`, counts.gote);
   }
   const shogiMoves = shogiLegalMoves(board, handMap, senteToMove, true);
+  // Destination-square order: 11, 12, …, 19, 21, …, 99.
+  const sortedShogiMoves = shogiMoves.toSorted((a, b) => {
+    const destination = (move: ShogiMove): number =>
+      (9 - (move.to % 9)) * 10 + Math.floor(move.to / 9) + 1;
+    return destination(a) - destination(b) || (a.notation < b.notation ? -1 : 1);
+  });
   const legalMoveCount = shogiMoves.length;
   const sideInCheck = senteToMove ? senteInCheck : goteInCheck;
   let materialSente = 0;
@@ -310,14 +317,12 @@ function parseSfen(input: string): Result<ShogiData> {
     senteKingInCheck: senteInCheck,
     goteKingInCheck: goteInCheck,
     legalMoveCount,
-    legalMoves: shogiMoves.map((move) => move.notation).toSorted(),
-    legalMoveSuccessors: shogiMoves
-      .map((move) => ({
-        move: move.notation,
-        japanese: shogiJapaneseNotation(move, shogiMoves, senteToMove),
-        canonical: normalizeSfen(move.board, senteToMove ? "w" : "b", handCountsFromMap(move.hands)),
-      }))
-      .toSorted((a, b) => (a.move < b.move ? -1 : 1)),
+    legalMoves: sortedShogiMoves.map((move) => move.notation),
+    legalMoveSuccessors: sortedShogiMoves.map((move) => ({
+      move: move.notation,
+      japanese: shogiJapaneseNotation(move, shogiMoves, senteToMove),
+      canonical: normalizeSfen(move.board, senteToMove ? "w" : "b", handCountsFromMap(move.hands)),
+    })),
     boardDiagram: shogiDiagram(board, handCounts, Number(moveNumber)),
     status: legalMoveCount === 0 ? "checkmate" : sideInCheck ? "check" : "normal",
     positionHash: shogiHash(board, handCounts, senteToMove),
