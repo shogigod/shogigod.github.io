@@ -1,6 +1,6 @@
-# shogidb.github.io
+# shogigod.github.io
 
-Shogi database. Every shogi position has a permalink:
+Every shogi position has a permalink:
 
 - `/?sfen=lnsgkgsnl%2F1r5b1%2Fppppppppp%2F9%2F9%2F9%2FPPPPPPPPP%2F1B5R1%2FLNSGKGSNL+b+-` — position by SFEN (canonical form omits the trailing ply/move number, which defaults to 1; a ply on input redirects to the ply-less form)
 - `/?kif=P76+P34+Bx22%2B+Sx22` — position reached by a kifu from the initial position, in the canonical piece-plus-destination form (`P76 P34 Bx22+ Sx22`, space-separated)
