@@ -3,6 +3,15 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Deploy only when site output can change; test/tooling-only pushes skip.
+    paths:
+      - "app/**"
+      - "src/**"
+      - "!src/**/*.test.ts"
+      - "!src/**/*.test.tsx"
+      - "public/**"
+      - "next.config.ts"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
