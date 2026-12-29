@@ -236,6 +236,7 @@ export const positionCases: readonly PositionCase[] = [
     // sente king on 5九 stops the file.
     name: "dragon moves as rook plus a diagonal step",
     sfen: "8k/9/9/9/4+R4/9/9/9/4K4 b -",
+    attackedSquares: [24, 3],
     legalIncludes: ["5e5a", "5e1e", "5e4d", "5e6f"],
     legalExcludes: ["5e5i", "5e3c", "5e7g"],
   },
@@ -244,6 +245,7 @@ export const positionCases: readonly PositionCase[] = [
     // two backward diagonals.
     name: "tokin moves exactly as gold",
     sfen: "8k/9/9/9/4+P4/9/9/9/4K4 b -",
+    attackedSquares: [11, 3],
     legalSet: [
       "5i4h",
       "5i4i",
@@ -263,6 +265,7 @@ export const positionCases: readonly PositionCase[] = [
     // sideways or straight back.
     name: "silver steps diagonally and straight forward only",
     sfen: "8k/9/9/9/4S4/9/9/9/4K4 b -",
+    attackedSquares: [10, 3],
     legalSet: ["5i4h", "5i4i", "5i5h", "5i6h", "5i6i", "5e4d", "5e4f", "5e5d", "5e6d", "5e6f"],
   },
   {
@@ -270,6 +273,7 @@ export const positionCases: readonly PositionCase[] = [
     // landing on the 3 rank it may promote or not.
     name: "knight jumps forward-sideways and may promote on the 3 rank",
     sfen: "8k/9/9/9/4N4/9/9/9/4K4 b -",
+    attackedSquares: [7, 3],
     legalSet: ["5i4h", "5i4i", "5i5h", "5i6h", "5i6i", "5e4c", "5e4c+", "5e6c", "5e6c+"],
   },
   {
@@ -277,6 +281,7 @@ export const positionCases: readonly PositionCase[] = [
     // inside the zone and forced on the last rank.
     name: "lance slides forward, promotion forced only on the last rank",
     sfen: "8k/9/9/9/4L4/9/9/9/4K4 b -",
+    attackedSquares: [9, 3],
     legalSet: [
       "5i4h",
       "5i4i",
@@ -547,6 +552,347 @@ export const positionCases: readonly PositionCase[] = [
     promotedOnBoard: 0,
     moveKinds: { captures: 0, checks: 0, promotions: 0, drops: 0 },
   },
+  {
+    // Gold from 5五: the six steps forward, sideways and straight
+    // back, never the backward diagonals. It attacks those six
+    // squares; the king adds five disjoint ones.
+    name: "gold steps forward, sideways and straight back only",
+    sfen: "8k/9/9/9/4G4/9/9/9/4K4 b -",
+    legalSet: [
+      "5i4h",
+      "5i4i",
+      "5i5h",
+      "5i6h",
+      "5i6i",
+      "5e4d",
+      "5e4e",
+      "5e5d",
+      "5e5f",
+      "5e6d",
+      "5e6e",
+    ],
+    attackedSquares: [11, 3],
+    material: [6, 0],
+  },
+  {
+    // King from 5五: all eight neighbouring squares.
+    name: "king steps to every neighbouring square",
+    sfen: "8k/9/9/9/4K4/9/9/9/9 b -",
+    legalSet: ["5e4d", "5e4e", "5e4f", "5e5d", "5e5f", "5e6d", "5e6e", "5e6f"],
+    attackedSquares: [8, 3],
+    material: [0, 0],
+  },
+  {
+    // Rook from 5五: the whole 5 file and 5 rank except the own
+    // king on 5九, promotion optional on the three zone squares
+    // of the file. Checks are the two moves to 5一 (along the
+    // rank to the king on 1一) and 1五 (up the 1 file).
+    name: "rook slides along file and rank, promotion optional in the zone",
+    sfen: "8k/9/9/9/4R4/9/9/9/4K4 b -",
+    legalSet: [
+      "5i4h",
+      "5i4i",
+      "5i5h",
+      "5i6h",
+      "5i6i",
+      "5e1e",
+      "5e2e",
+      "5e3e",
+      "5e4e",
+      "5e5a",
+      "5e5a+",
+      "5e5b",
+      "5e5b+",
+      "5e5c",
+      "5e5c+",
+      "5e5d",
+      "5e5f",
+      "5e5g",
+      "5e5h",
+      "5e6e",
+      "5e7e",
+      "5e8e",
+      "5e9e",
+    ],
+    attackedSquares: [20, 3],
+    material: [10, 0],
+    checkingSet: ["5e1e", "5e5a", "5e5a+"],
+    moveKinds: { captures: 0, checks: 3, promotions: 3, drops: 0 },
+  },
+  {
+    // Bishop from 5五: sixteen diagonal squares, promotion
+    // optional on the six zone squares among them. Only the
+    // moves to 3三 and 7三 attack the king on 5一 diagonally.
+    name: "bishop slides diagonally, promotion optional in the zone",
+    sfen: "4k4/9/9/9/4B4/9/9/9/4K4 b -",
+    legalSet: [
+      "5i4h",
+      "5i4i",
+      "5i5h",
+      "5i6h",
+      "5i6i",
+      "5e1a",
+      "5e1a+",
+      "5e1i",
+      "5e2b",
+      "5e2b+",
+      "5e2h",
+      "5e3c",
+      "5e3c+",
+      "5e3g",
+      "5e4d",
+      "5e4f",
+      "5e6d",
+      "5e6f",
+      "5e7c",
+      "5e7c+",
+      "5e7g",
+      "5e8b",
+      "5e8b+",
+      "5e8h",
+      "5e9a",
+      "5e9a+",
+      "5e9i",
+    ],
+    attackedSquares: [21, 5],
+    material: [8, 0],
+    checkingSet: ["5e3c", "5e3c+", "5e7c", "5e7c+"],
+    moveKinds: { captures: 0, checks: 4, promotions: 6, drops: 0 },
+  },
+  {
+    // Pawn from 5五: one step straight forward, and it attacks
+    // only that square. Shogi pawns never capture diagonally.
+    name: "pawn steps and attacks straight forward only",
+    sfen: "8k/9/9/9/4P4/9/9/9/4K4 b -",
+    legalSet: ["5i4h", "5i4i", "5i5h", "5i6h", "5i6i", "5e5d"],
+    attackedSquares: [6, 3],
+    material: [1, 0],
+  },
+  {
+    // A pawn captures straight ahead only: the gote pawn on 5四
+    // may be taken, the gote pawns on 4四 and 6四 may not, even
+    // though both stand diagonally in front.
+    name: "pawn captures straight ahead, never diagonally",
+    sfen: "8k/9/9/3ppp3/4P4/9/9/9/4K4 b -",
+    legalIncludes: ["5e5d"],
+    legalExcludes: ["5e4d", "5e6d"],
+    capturingSet: ["5e5d"],
+    material: [1, 3],
+  },
+  {
+    // Promoted lance moves exactly as gold and scores as gold.
+    name: "promoted lance moves and scores as gold",
+    sfen: "8k/9/9/9/4+L4/9/9/9/4K4 b -",
+    legalSet: [
+      "5i4h",
+      "5i4i",
+      "5i5h",
+      "5i6h",
+      "5i6i",
+      "5e4d",
+      "5e4e",
+      "5e5d",
+      "5e5f",
+      "5e6d",
+      "5e6e",
+    ],
+    attackedSquares: [11, 3],
+    material: [6, 0],
+    promotedOnBoard: 1,
+  },
+  {
+    // Promoted knight moves exactly as gold and scores as gold.
+    name: "promoted knight moves and scores as gold",
+    sfen: "8k/9/9/9/4+N4/9/9/9/4K4 b -",
+    legalSet: [
+      "5i4h",
+      "5i4i",
+      "5i5h",
+      "5i6h",
+      "5i6i",
+      "5e4d",
+      "5e4e",
+      "5e5d",
+      "5e5f",
+      "5e6d",
+      "5e6e",
+    ],
+    attackedSquares: [11, 3],
+    material: [6, 0],
+    promotedOnBoard: 1,
+  },
+  {
+    // A knight landing on the second rank must promote: from
+    // 5四 both jumps land on the 2 rank, where an unpromoted
+    // knight would have no move at all.
+    name: "forced promotion: knight on the second rank",
+    sfen: "8k/9/9/4N4/9/9/9/9/4K4 b -",
+    legalSet: ["5i4h", "5i4i", "5i5h", "5i6h", "5i6i", "5d4b+", "5d6b+"],
+    moveKinds: { captures: 0, checks: 0, promotions: 2, drops: 0 },
+  },
+  {
+    // Promotion is optional when the origin is in the zone even
+    // for a bishop stepping back out of it.
+    name: "optional promotion: bishop leaving the zone may promote",
+    sfen: "8k/9/4B4/9/9/9/9/9/4K4 b -",
+    legalIncludes: ["5c4d", "5c4d+", "5c6d", "5c6d+", "5c4b", "5c4b+", "5c3a", "5c3a+"],
+    legalExcludes: ["5c5d", "5c5b"],
+  },
+  {
+    // The same for a rook stepping back out of the zone.
+    name: "optional promotion: rook leaving the zone may promote",
+    sfen: "8k/9/4R4/9/9/9/9/9/4K4 b -",
+    legalIncludes: ["5c5d", "5c5d+", "5c4c", "5c4c+", "5c5b", "5c5b+"],
+    legalExcludes: ["5c4d", "5c6d"],
+  },
+  {
+    // A tokin on the last rank is not a dead piece: it still
+    // steps sideways and straight back as gold (never the
+    // backward diagonals), three moves from 5一.
+    name: "tokin on the last rank still moves as gold",
+    sfen: "k3+P4/9/9/9/9/9/9/9/4K4 b -",
+    legalMoveCount: 8,
+    legalIncludes: ["5a4a", "5a6a", "5a5b"],
+    legalExcludes: ["5a4b", "5a6b"],
+    attackedSquares: [8, 3],
+    material: [6, 0],
+    promotedOnBoard: 1,
+  },
+  {
+    // A promoted knight on the last rank is likewise alive.
+    name: "promoted knight on the last rank still moves as gold",
+    sfen: "k3+N4/9/9/9/9/9/9/9/4K4 b -",
+    legalMoveCount: 8,
+    legalIncludes: ["5a4a", "5a6a", "5a5b"],
+    legalExcludes: ["5a4b", "5a6b"],
+    material: [6, 0],
+    promotedOnBoard: 1,
+  },
+  {
+    // A promoted lance on the second rank keeps all six gold
+    // steps, including straight forward to the last rank.
+    name: "promoted lance on the second rank keeps every gold step",
+    sfen: "k8/4+L4/9/9/9/9/9/9/4K4 b -",
+    legalMoveCount: 11,
+    legalIncludes: ["5b4a", "5b5a", "5b6a", "5b4b", "5b6b", "5b5c"],
+    material: [6, 0],
+    promotedOnBoard: 1,
+  },
+  {
+    // Diagonal pin: the gold on 6八 shields the king from the
+    // bishop on 9五, so only the step that stays on that
+    // diagonal (6八 to 7七) is legal beside the king steps.
+    name: "pin: a shielding gold may only move along the bishop diagonal",
+    sfen: "8k/9/9/9/b8/9/9/3G5/4K4 b -",
+    status: "normal",
+    legalSet: ["5i4h", "5i4i", "5i5h", "5i6i", "6h7g"],
+  },
+  {
+    // A knight shielding its king from a rook can never move:
+    // both jumps leave the 5 file and uncover the rook.
+    name: "pin: a shielding knight may not jump away",
+    sfen: "4r3k/9/9/9/9/9/9/4N4/4K4 b -",
+    status: "normal",
+    legalSet: ["5i4h", "5i4i", "5i6h", "5i6i"],
+  },
+  {
+    // Knight check cannot be blocked, and a drop cannot capture
+    // the knight: with a gold in hand the only answers are the
+    // five king steps, none of which the knight on 4七 covers
+    // (it attacks 3九 and the king's own 5九).
+    name: "knight check is answered by a king step only",
+    sfen: "8k/9/9/9/9/9/5n3/9/4K4 b G",
+    status: "check",
+    legalSet: ["5i4h", "5i4i", "5i5h", "5i6h", "5i6i"],
+    kingInCheck: [true, false],
+    moveKinds: { captures: 0, checks: 0, promotions: 0, drops: 0 },
+  },
+  {
+    // Drops land only on empty squares: a gold in hand with the
+    // kings alone drops on any of the 79 empty squares, five of
+    // them giving check around the king on 5一 (4一, 6一, 4二,
+    // 5二, 6二). Drops do not count as attacked squares.
+    name: "derived: gold drop onto any empty square",
+    sfen: "4k4/9/9/9/9/9/9/9/4K4 b G",
+    status: "normal",
+    legalMoveCount: 84,
+    legalIncludes: ["G*5e", "G*5b"],
+    legalExcludes: ["G*5a", "G*5i"],
+    checkingSet: ["G*4a", "G*4b", "G*5b", "G*6a", "G*6b"],
+    capturingSet: [],
+    material: [6, 0],
+    declarationPoints: [1, 0],
+    attackedSquares: [5, 5],
+    handCounts: [1, 0],
+    hands: "G",
+    moveKinds: { captures: 0, checks: 5, promotions: 0, drops: 79 },
+  },
+  {
+    // Nifu counts unpromoted pawns only, so a pawn may be
+    // dropped on the 7 file beside a tokin; the last rank stays
+    // dead for the drop.
+    name: "pawn drop beside a tokin on the same file is legal",
+    sfen: "4k4/9/9/9/9/9/9/9/2+P1K4 b P",
+    legalIncludes: ["P*7e", "P*7b"],
+    legalExcludes: ["P*7a"],
+  },
+  {
+    // Declaration points count board pieces in the opponent
+    // camp as well as hands: sente has rook, bishop and gold in
+    // the gote camp (5+5+1) plus a pawn in hand; gote mirrors
+    // it in the sente camp with a pawn in hand. Neither king is
+    // in a camp and neither is in check.
+    name: "derived: declaration points count camp pieces and hands",
+    sfen: "4k4/1BG6/R8/9/9/9/8r/7b1/4K1g2 b Pp",
+    status: "normal",
+    material: [25, 25],
+    declarationPoints: [12, 12],
+    handCounts: [1, 1],
+    hands: "Pp",
+    kingInCamp: [false, false],
+    kingInCheck: [false, false],
+    pieceCounts: {
+      P: [1, 1],
+      L: [0, 0],
+      N: [0, 0],
+      S: [0, 0],
+      G: [1, 1],
+      B: [1, 1],
+      R: [1, 1],
+      K: [1, 1],
+    },
+  },
+  {
+    // Every promoted kind scores at once: tokin, promoted lance,
+    // knight and silver as gold (6 each), horse 12, dragon 14.
+    name: "derived: every promoted kind scores",
+    sfen: "4k4/9/9/9/+P+L+N+S+B+R3/9/9/9/4K4 b -",
+    status: "normal",
+    material: [50, 0],
+    promotedOnBoard: 6,
+    pieceCounts: {
+      P: [1, 0],
+      L: [1, 0],
+      N: [1, 0],
+      S: [1, 0],
+      G: [0, 0],
+      B: [1, 0],
+      R: [1, 0],
+      K: [1, 1],
+    },
+  },
+  {
+    // Entering king for gote: the gote king stands in the sente
+    // camp and the rook in hand is five declaration points.
+    name: "derived: gote entering king with a rook in hand",
+    sfen: "9/9/9/9/9/9/9/9/K3k4 w r",
+    material: [0, 10],
+    declarationPoints: [0, 5],
+    handCounts: [0, 1],
+    hands: "r",
+    kingInCamp: [false, true],
+    rotationSymmetric: false,
+  },
 ];
 
 // Positions no legal game reaches.
@@ -584,6 +930,22 @@ export const illegalPositionCases: readonly IllegalPositionCase[] = [
   { name: "two gote kings", sfen: "3kk4/9/9/9/9/9/9/9/4K4 b -" },
   { name: "dead gote lance on the last rank", sfen: "4k4/9/9/9/9/9/9/9/2l1K4 w -" },
   { name: "dead sente knight on the last rank", sfen: "2N1k4/9/9/9/9/9/9/9/4K4 b -" },
+  { name: "nifu: two sente pawns on one file", sfen: "4k4/9/9/9/9/9/2P6/9/2P1K4 b -" },
+  { name: "nifu: two gote pawns on one file", sfen: "4k4/9/9/9/9/9/2p6/9/2p1K4 w -" },
+  { name: "five golds in hand exceed the set", sfen: "4k4/9/9/9/9/9/9/9/4K4 b 5G" },
+  { name: "five lances in hand exceed the set", sfen: "4k4/9/9/9/9/9/9/9/4K4 b 5L" },
+  {
+    // Board rook plus two in hand is three rooks.
+    name: "three rooks board and hands combined",
+    sfen: "8k/9/9/9/4R4/9/9/9/4K4 b 2R",
+  },
+  { name: "dead sente pawn on the last rank", sfen: "4P3k/9/9/9/9/9/9/9/4K4 b -" },
+  {
+    // The knight on 4三 attacks 3一 and 5一, so the gote king
+    // stands in check with sente to move.
+    name: "side not to move in knight check",
+    sfen: "4k4/9/5N3/9/9/9/9/9/4K4 b -",
+  },
   {
     // Nineteen pawns exceed the eighteen in the set.
     name: "nineteen pawns in hand exceed the set",
@@ -623,6 +985,23 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   // A drop never promotes, in any spelling.
   { name: "kifu drop with a promotion mark", input: "P-76 P-34 Bx22+ Sx22 B*45+" },
   { name: "USI pawn promotes outside the zone", input: "7g7f+" },
+  { name: "SFEN board zero digit", input: "40k4/9/9/9/9/9/9/9/4K4 b -" },
+  // A gold may not capture its own silver on 4九.
+  { name: "kifu captures an own piece", input: "G-49" },
+  // After the bishop exchange 2二 holds the silver that captured
+  // there, so the bishop in hand cannot be dropped onto it.
+  { name: "kifu drops onto an occupied square", input: "P-76 P-34 Bx22+ Sx22 B*22" },
+  // The pawn exchange on the 2 file puts a pawn in sente's hand
+  // while the 7 file still holds its unpromoted pawn: dropping
+  // on 7五 is nifu.
+  {
+    name: "kifu pawn drop is nifu",
+    input: "P-26 P-84 P-25 P-85 P-24 Px24 Rx24 P-86 P*75",
+  },
+  // 同銀 works after the bishop exchange; no gote pawn can move
+  // to 2二, so 同歩 does not.
+  { name: "Japanese kifu 同 with a piece that cannot reach", input: "7六歩3四歩2二角成同歩" },
+  { name: "USI drop with a promotion mark", input: "P*5e+" },
   // 同 needs a previous destination to refer to.
   { name: "Japanese kifu opens with 同", input: "同歩" },
 ];
@@ -682,5 +1061,68 @@ export const kifuCases: readonly KifuCase[] = [
     kifu: "P-26 P-84 P-76 P-34",
     kifuJapanese: "☗2六歩☖8四歩☗7六歩☖3四歩",
     canonical: "lnsgkgsnl/1r5b1/p1pppp1pp/1p4p2/9/2P4P1/PP1PPPP1P/1B5R1/LNSGKGSNL b -",
+  },
+  {
+    // One move only: gote to move at move number 2.
+    name: "single canonical move",
+    input: "P-76",
+    kifu: "P-76",
+    kifuJapanese: "☗7六歩",
+  },
+  {
+    // Both golds reach 5八 from the initial position, so the
+    // canonical form writes the full origin and the Japanese
+    // form the natural 左 mark.
+    name: "ambiguous gold writes its full origin",
+    input: "6i5h",
+    kifu: "G-5869",
+    kifuJapanese: "☗5八金左",
+  },
+  {
+    // Declining the bishop promotion is canonically "=" in the
+    // hyphenated form and 不成 in Japanese, from either input.
+    name: "declined bishop promotion from Japanese input",
+    input: "☗7六歩☖3四歩☗2二角不成",
+    kifu: "P-76 P-34 Bx22=",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角不成",
+  },
+  {
+    // Concatenated USI needs no separators at all.
+    name: "concatenated USI form",
+    input: "7g7f3c3d8h2b+3a2b",
+    kifu: "P-76 P-34 Bx22+ Sx22",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
+  },
+  {
+    // Slash-separated USI is kifu, not SFEN.
+    name: "slash-separated USI form",
+    input: "7g7f/3c3d/8h2b+/3a2b",
+    kifu: "P-76 P-34 Bx22+ Sx22",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
+  },
+  {
+    // Underscore-separated USI likewise.
+    name: "underscore-separated USI form",
+    input: "7g7f_3c3d_8h2b+_3a2b",
+    kifu: "P-76 P-34 Bx22+ Sx22",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
+  },
+  {
+    // Japanese without side markers, halfwidth file digits.
+    name: "Japanese form without side markers",
+    input: "7六歩3四歩2二角成同銀",
+    kifu: "P-76 P-34 Bx22+ Sx22",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
+  },
+  {
+    // The rook-pawn exchange on the 2 file, the rook promoting
+    // on 2二, the gold stepping 4一-3二-4二 and the dragon
+    // moving to the emptied 3二 (no capture, so no x). 龍 on
+    // input is canonically 竜; captures on the previous square
+    // are 同歩 and 同飛.
+    name: "dragon move, 龍 input canonicalises to 竜",
+    input: "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二龍",
+    kifu: "P-76 P-34 P-26 P-84 P-25 P-85 P-24 Px24 Rx24 G-32 Rx22+ G-42 +R-32",
+    kifuJapanese: "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二竜",
   },
 ];
