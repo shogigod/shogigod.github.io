@@ -96,7 +96,6 @@ function ShogiPage() {
             id="shogi-input"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="P-76 P-34 Bx22+ Sx22"
           />
           <button type="submit">Go</button>
         </div>
