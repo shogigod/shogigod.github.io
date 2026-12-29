@@ -24,7 +24,7 @@ export default function Page() {
     <Suspense
       fallback={
         <main>
-          <h1>Shogipedia</h1>
+          <h1>Shogidb</h1>
         </main>
       }
     >
@@ -64,14 +64,14 @@ function ShogiPage() {
   useEffect(() => {
     document.title =
       result !== null && result.ok
-        ? `Shogi: ${result.value.sideToMove} to move, ${result.value.status} | Shogipedia`
-        : "Shogipedia";
+        ? `Shogi: ${result.value.sideToMove} to move, ${result.value.status} | Shogidb`
+        : "Shogidb";
   }, [result]);
 
   return (
     <main>
-      <h1>Shogipedia</h1>
-      <p>Encyclopedia of shogi. Every position has a permalink: /?sfen=… or /?kif=…</p>
+      <h1>Shogidb</h1>
+      <p>Shogi database. Every position has a permalink: /?sfen=… or /?kif=…</p>
 
       {/* One input window: SFEN, USI kifu, or Japanese kifu. */}
       <form
