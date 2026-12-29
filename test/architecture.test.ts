@@ -33,3 +33,66 @@ test("no test files live under src/", () => {
   );
   assert.deepEqual(tests, []);
 });
+
+// Task ownership: Nx targets hold the commands; package scripts stay minimal.
+test("tasks are Nx targets, not package scripts", () => {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")) as {
+    scripts: Record<string, string>;
+  };
+  const projectJson = JSON.parse(fs.readFileSync(path.join(repoRoot, "project.json"), "utf8")) as {
+    targets: Record<
+      string,
+      { dependsOn?: string[]; options?: { command?: string; commands?: string[] } }
+    >;
+  };
+
+  assert.deepEqual(packageJson.scripts, { test: "vitest run", mutate: "stryker run" });
+  assert.deepEqual(Object.keys(projectJson.targets).sort(), [
+    "build",
+    "check",
+    "check-exports",
+    "check-format",
+    "dev",
+    "format",
+    "lint",
+    "preview",
+    "setup",
+    "test",
+    "test-e2e",
+    "test-mutation",
+    "typecheck",
+  ]);
+  assert.deepEqual(projectJson.targets.check?.dependsOn, [
+    "check-format",
+    "typecheck",
+    "lint",
+    "check-exports",
+    "build",
+    "test",
+  ]);
+
+  // No target delegates back to a package script except test and mutate.
+  const commands = Object.values(projectJson.targets).flatMap(
+    (target) =>
+      target.options?.commands ?? (target.options?.command ? [target.options.command] : []),
+  );
+  assert.deepEqual(
+    commands.filter((command) => command.startsWith("pnpm ")),
+    ["pnpm install", "pnpm run test", "pnpm run mutate"],
+  );
+
+  // Command surfaces name Nx targets, never removed package scripts.
+  for (const file of [
+    "README.md",
+    ".github/workflows/pages.yml",
+    "playwright.config.ts",
+    "test/site.test.ts",
+  ]) {
+    const source = fs.readFileSync(path.join(repoRoot, file), "utf8");
+    assert.doesNotMatch(
+      source,
+      /\bpnpm (?:build|check|dev|e2e|format(?::check)?|knip|lint|mutation|preview|setup:browser|test|typecheck)\b/,
+      file,
+    );
+  }
+});

@@ -46,7 +46,7 @@ function serveStaticExport(): Promise<{ server: http.Server; origin: string }> {
 test("the canonical permalink operates in the built static site", async () => {
   assert.ok(
     fs.existsSync(path.join(outDir, "index.html")),
-    "out/index.html is missing: build first (pnpm check builds before testing)",
+    "out/index.html is missing: build first (pnpm exec nx check shogigod.github.io builds before testing)",
   );
   const { server, origin } = await serveStaticExport();
   try {

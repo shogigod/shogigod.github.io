@@ -4,12 +4,53 @@
   "projectType": "application",
   "sourceRoot": "app",
   "targets": {
-    "build": { "command": "pnpm build" },
-    "check": { "command": "pnpm check" },
-    "e2e": { "command": "pnpm e2e" },
-    "lint": { "command": "pnpm lint" },
-    "mutation": { "command": "pnpm mutation" },
-    "test": { "command": "pnpm test" },
-    "typecheck": { "command": "pnpm typecheck" }
+    "build": { "executor": "nx:run-commands", "options": { "command": "next build" } },
+    "check": {
+      "dependsOn": ["check-format", "typecheck", "lint", "check-exports", "build", "test"]
+    },
+    "check-exports": { "executor": "nx:run-commands", "options": { "command": "knip" } },
+    "check-format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --check \"{app,src,test,e2e}/**/*.{ts,tsx}\" \"*.config.ts\" \"*.config.mjs\" package.json project.json nx.json knip.json oxlint.json tsconfig.json stryker.config.json .oxfmtrc.json pnpm-workspace.yaml"
+      }
+    },
+    "dev": { "executor": "nx:run-commands", "options": { "command": "next dev" } },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxfmt --write \"{app,src,test,e2e}/**/*.{ts,tsx}\" \"*.config.ts\" \"*.config.mjs\" package.json project.json nx.json knip.json oxlint.json tsconfig.json stryker.config.json .oxfmtrc.json pnpm-workspace.yaml"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxlint -c oxlint.json app src test e2e next.config.ts vitest.config.ts playwright.config.ts postcss.config.mjs"
+      }
+    },
+    "preview": {
+      "dependsOn": ["build"],
+      "executor": "nx:run-commands",
+      "options": { "command": "serve -l tcp://127.0.0.1:4322 out" }
+    },
+    "setup": {
+      "executor": "nx:run-commands",
+      "options": { "commands": ["pnpm install", "playwright install chromium"], "parallel": false }
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "executor": "nx:run-commands",
+      "options": { "command": "pnpm run test" }
+    },
+    "test-e2e": {
+      "dependsOn": ["build"],
+      "executor": "nx:run-commands",
+      "options": { "command": "playwright test" }
+    },
+    "test-mutation": { "executor": "nx:run-commands", "options": { "command": "pnpm run mutate" } },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "tsc -p tsconfig.json --noEmit" }
+    }
   }
 }

@@ -13,17 +13,26 @@ This code was migrated from `wikinder/data-test`, where shogi was one of eight d
 
 ## Development
 
-```sh
-pnpm install
-pnpm dev
-```
+The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <target> shogigod.github.io`).
 
-Verification (format check, typecheck, lint, knip, static build, tests):
+- `pnpm exec nx setup shogigod.github.io`
+  Installs the NPM dependencies and the Playwright Chromium browser.
+- `pnpm exec nx dev shogigod.github.io`
+  Runs the Next.js development server.
+- `pnpm exec nx check shogigod.github.io`
+  Runs the format, type, lint and unused-export checks, builds the static site, and runs the tests.
+- `pnpm exec nx run shogigod.github.io:format`
+  Formats the source and configuration files with Oxfmt.
+  (`nx format` without `run …:` is Nx's built-in Prettier command and does not run this target.)
+- `pnpm exec nx test shogigod.github.io`
+  Builds the static site and runs the unit and product tests.
+  - `… test-e2e shogigod.github.io`
+    Runs the Playwright tests against the built static export served locally.
+  - `… test-mutation shogigod.github.io`
+    Runs Stryker mutation testing. Periodic only; not part of `check` and not run frequently.
+- `pnpm exec nx preview shogigod.github.io`
+  Builds the static site and serves `out/` locally.
 
-```sh
-pnpm check
-```
-
-Tooling: pnpm, Nx targets (`pnpm exec nx check shogigod.github.io`), TypeScript 7, oxlint, oxfmt, knip, Vitest, fast-check, Stryker (`pnpm mutation`, not part of `check` and not run frequently), Playwright (`pnpm e2e`, against the built static export served locally), Zod at the query boundary, XState for the input box, and Tailwind CSS.
+Tooling: pnpm, Nx, TypeScript 7, oxlint, oxfmt, knip, Vitest, fast-check, Stryker, Playwright, Zod at the query boundary, XState for the input box, and Tailwind CSS.
 
 Tests live in `test/` and include a product test against the built static site: the product of this repository is the static site itself, hosting is arbitrary, and the suite is locally complete — it serves the static export (`out/`) itself rather than fetching any named host. Fully static export; no server runtime is required. `.github/workflows/pages.yml` deploys to GitHub Pages on pushes to main that can change the site output.

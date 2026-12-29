@@ -1,9 +1,59 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
-  "namedInputs": { "default": ["{projectRoot}/**/*", "sharedGlobals"], "sharedGlobals": [] },
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "e2eTest": [
+      "{projectRoot}/app/**/*",
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/e2e/**/*",
+      "sharedGlobals"
+    ],
+    "sharedGlobals": [
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/pnpm-lock.yaml",
+      "{workspaceRoot}/pnpm-workspace.yaml",
+      "{workspaceRoot}/nx.json",
+      "{workspaceRoot}/project.json",
+      "{workspaceRoot}/oxlint.json",
+      "{workspaceRoot}/knip.json",
+      "{workspaceRoot}/.oxfmtrc.json",
+      "{workspaceRoot}/tsconfig.json",
+      "{workspaceRoot}/next.config.ts",
+      "{workspaceRoot}/vitest.config.ts",
+      "{workspaceRoot}/playwright.config.ts",
+      "{workspaceRoot}/postcss.config.mjs",
+      "{workspaceRoot}/stryker.config.json"
+    ],
+    "site": [
+      "{projectRoot}/app/**/*",
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/public/**/*",
+      "{projectRoot}/next.config.ts",
+      "{projectRoot}/postcss.config.mjs",
+      "{projectRoot}/tsconfig.json",
+      "{projectRoot}/package.json",
+      "{projectRoot}/pnpm-lock.yaml"
+    ],
+    "unitTest": [
+      "{projectRoot}/app/**/*",
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/test/**/*",
+      "{projectRoot}/README.md",
+      "{projectRoot}/.github/workflows/pages.yml",
+      "sharedGlobals"
+    ]
+  },
   "targetDefaults": {
-    "build": { "cache": true, "outputs": ["{projectRoot}/out"] },
-    "check": { "cache": true },
-    "test": { "cache": true }
+    "build": { "cache": true, "inputs": ["site"], "outputs": ["{projectRoot}/out"] },
+    "check-exports": { "cache": true, "inputs": ["default"] },
+    "check-format": { "cache": true, "inputs": ["default"] },
+    "lint": { "cache": true, "inputs": ["default"] },
+    "test": { "cache": true, "inputs": ["unitTest"] },
+    "test-e2e": {
+      "cache": true,
+      "inputs": ["e2eTest"],
+      "outputs": ["{projectRoot}/test-results", "{projectRoot}/playwright-report"]
+    },
+    "typecheck": { "cache": true, "inputs": ["default"] }
   }
 }

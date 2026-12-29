@@ -41,11 +41,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
+      - run: pnpm exec nx test shogigod.github.io
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: pnpm build
+      - run: pnpm exec nx build shogigod.github.io
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out
