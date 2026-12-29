@@ -18,10 +18,10 @@ pnpm install
 pnpm dev
 ```
 
-Verification (typecheck, tests, lint, static build):
+Verification (typecheck, lint, static build, tests):
 
 ```sh
 pnpm check
 ```
 
-Tests live in `test/` and include a product test against the live GitHub Pages site: the product of this repository is the Pages site itself, so the suite depends on its operation. Fully static export; no server runtime is required. `.github/workflows/pages.yml` deploys to GitHub Pages on pushes to main that can change the site output.
+Tests live in `test/` and include a product test against the built static site: the product of this repository is the static site itself, hosting is arbitrary, and the suite is locally complete — it serves the static export (`out/`) itself rather than fetching any named host. Fully static export; no server runtime is required. `.github/workflows/pages.yml` deploys to GitHub Pages on pushes to main that can change the site output.
