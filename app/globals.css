@@ -101,8 +101,7 @@ li {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  min-height: 0;
-  overflow-y: auto;
+  flex: none;
   gap: 0.35rem;
   padding: 0;
   list-style: none;

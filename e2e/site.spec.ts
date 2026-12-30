@@ -15,7 +15,6 @@ test("moves permalink shows position and input value", async ({ page }) => {
   await page.goto(CANONICAL_MOVES_URL);
   await expect(page.getByRole("heading", { name: "Shogigod" })).toBeVisible();
   await expect(page.getByLabel("position")).toHaveValue("P-76 P-34");
-  await expect(page.getByRole("heading", { name: /^\d+$/ })).toBeVisible();
   await expect(page).toHaveTitle("P-76 P-34 | Shogigod");
 });
 
@@ -84,7 +83,10 @@ test("top page is the initial position without a redirect", async ({ page }) => 
     () => document.documentElement.scrollHeight <= window.innerHeight,
   );
   expect(fits).toBe(true);
-  await expect(page.getByRole("heading", { name: "30" })).toBeVisible();
+  // The legal move list is fully visible, never squeezed away.
+  const movesBox = await page.locator("ul.moves").boundingBox();
+  expect(movesBox).not.toBeNull();
+  expect(movesBox!.height).toBeGreaterThan(100);
   await expect(page.getByRole("link", { name: "Shogigod" })).toHaveAttribute("href", "/");
   await expect(page.getByText("Gote hand: none")).toBeVisible();
   await expect(page.getByText("Sente hand: none")).toBeVisible();

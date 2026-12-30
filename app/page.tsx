@@ -2,7 +2,7 @@
 
 // Shogi position page: the top page is the initial position, and
 // ?sfen= / ?moves= permalinks show any position. The board, the legal
-// move list and its count are the whole display.
+// move list is the whole display.
 
 import { Suspense, useEffect, useRef, type FormEvent, type ReactNode, type RefObject } from "react";
 import { useMachine } from "@xstate/react";
@@ -49,8 +49,10 @@ function useBoardFit(mainRef: RefObject<HTMLElement | null>): void {
         if (child.classList.contains("board")) continue;
         const rect = child.getBoundingClientRect();
         const childStyles = getComputedStyle(child);
-        chrome +=
-          rect.height + parseFloat(childStyles.marginTop) + parseFloat(childStyles.marginBottom);
+        // The move list must reserve its natural height, never the
+        // squeezed height a too-large board would leave it.
+        const height = child.classList.contains("moves") ? child.scrollHeight : rect.height;
+        chrome += height + parseFloat(childStyles.marginTop) + parseFloat(childStyles.marginBottom);
       }
       const available = main.clientHeight - padV - chrome;
       const size = Math.max(110, Math.min(main.clientWidth - padH, available));
@@ -247,7 +249,6 @@ function Board({ data: d }: { data: ShogiData }) {
 function LegalMoves({ data: d, movesBase }: { data: ShogiData; movesBase: string | null }) {
   return (
     <>
-      <h2>{d.legalMoveCount}</h2>
       <ul className="moves">
         {d.legalMoveSuccessors.map((move) => (
           <li key={move.move}>
