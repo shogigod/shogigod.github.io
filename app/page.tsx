@@ -72,13 +72,7 @@ function useBoardFit(mainRef: RefObject<HTMLElement | null>): void {
 
 export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <Shell>
-          <h1>Shogi</h1>
-        </Shell>
-      }
-    >
+    <Suspense fallback={null}>
       <ShogiPage />
     </Suspense>
   );
