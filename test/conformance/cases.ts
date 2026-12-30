@@ -2212,10 +2212,29 @@ export const positionCases: readonly PositionCase[] = [
     checkingSet: [],
     capturingSet: [],
   },
+  {
+    // Fifteen tokins and three pawns in hand make the full
+    // eighteen pawns, the legal boundary. P*5二 would mate:
+    // the tokins on 7二 and 3二 cover 6一 and 4一, the rank-3
+    // tokins cover 4二, 6二 and the capture square, so the
+    // mating pawn drop is uchifuzume and absent.
+    name: "fifteen tokins and three pawns in hand is the boundary",
+    sfen: "4k4/+P+P+P3+P+P+P/+P+P+P+P+P+P+P+P+P/9/9/9/9/9/4K4 b 3P",
+    status: "normal",
+    legalExcludes: ["P*5b"],
+    handCounts: [3, 0],
+    promotedOnBoard: 15,
+  },
 ];
 
 // Positions no legal game reaches.
 export const illegalPositionCases: readonly IllegalPositionCase[] = [
+  {
+    // Fifteen tokins plus four pawns in hand is nineteen
+    // pawns, one beyond the set.
+    name: "fifteen tokins and four pawns in hand exceed the set",
+    sfen: "4k4/+P+P+P3+P+P+P/+P+P+P+P+P+P+P+P+P/9/9/9/9/9/4K4 b 4P",
+  },
   {
     // The gold on 5二 checks the gote king, so sente cannot be
     // the side to move.
@@ -2502,6 +2521,9 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   // on 7三 and moves toward the 9 rank.
   { name: "kifu gote pawn reaches an unreachable square", input: "P-76 P-34 P-75 P-75" },
   { name: "Japanese kifu gote pawn captures backward", input: "☗7六歩☖7六歩" },
+  // Declining an available promotion in Japanese must write
+  // 不成; the bare capture on 2二 is illegal.
+  { name: "Japanese kifu bare bishop capture declines promotion", input: "☗7六歩☖3四歩☗2二角" },
 ];
 
 // Accepted spellings and the canonical forms they redirect to.
