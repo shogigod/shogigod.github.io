@@ -73,6 +73,13 @@ li {
   aspect-ratio: var(--koma-ratio, 1);
   pointer-events: none;
 }
+/* Whole-cell graphics carry transparent margin and shadow around
+   the piece body; scale the rendered image so the body fills the
+   square, without moving the board layout. Relative piece sizes
+   stay in the graphics. */
+.board .koma {
+  transform: scale(1.16);
+}
 .hand .koma,
 .dialog-actions .koma {
   display: inline-block;
