@@ -97,7 +97,6 @@ li {
 
 .board td.target {
   background: color-mix(in srgb, currentColor 12%, transparent);
-  box-shadow: inset 0 0 0 2px currentColor;
 }
 
 .hand button {
