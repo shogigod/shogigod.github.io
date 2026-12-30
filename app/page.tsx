@@ -161,7 +161,7 @@ function ShogiPage() {
 function Board({ data: d }: { data: ShogiData }) {
   return (
     <>
-      <p>Gote hand: {d.handsText.gote === "なし" ? "none" : d.handsText.gote}</p>
+      <p className="hand gote">{d.handsText.gote === "なし" ? "" : d.handsText.gote}</p>
       <table className="board" aria-label="Shogi board">
         <tbody>
           {d.board.map((row, y) => (
@@ -175,7 +175,7 @@ function Board({ data: d }: { data: ShogiData }) {
           ))}
         </tbody>
       </table>
-      <p>Sente hand: {d.handsText.sente === "なし" ? "none" : d.handsText.sente}</p>
+      <p className="hand">{d.handsText.sente === "なし" ? "" : d.handsText.sente}</p>
     </>
   );
 }

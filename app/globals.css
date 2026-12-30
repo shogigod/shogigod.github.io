@@ -67,6 +67,25 @@ li {
   transform: rotate(180deg);
 }
 
+/* Piece stands: boxed, exactly the board width, no labels. */
+.hand {
+  width: var(--board-size, min(36rem, calc(100vw - 2rem)));
+  min-height: 2.2rem;
+  margin: 0 auto;
+  border: 1px solid currentColor;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.hand.gote {
+  transform: rotate(180deg);
+}
+
 .moves {
   flex: none;
   padding: 0;

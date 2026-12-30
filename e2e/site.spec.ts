@@ -77,8 +77,11 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   const movesBox = await page.locator("ul.moves").boundingBox();
   expect(movesBox).not.toBeNull();
   expect(movesBox!.height).toBeGreaterThan(100);
-  await expect(page.getByText("Gote hand: none")).toBeVisible();
-  await expect(page.getByText("Sente hand: none")).toBeVisible();
+  // Both piece stands are boxed at exactly the board width.
+  const boardWidth = (await page.getByLabel("Shogi board").boundingBox())!.width;
+  for (const hand of await page.locator(".hand").all()) {
+    expect(Math.abs((await hand.boundingBox())!.width - boardWidth)).toBeLessThan(1);
+  }
   await expect(page.getByRole("link", { name: "P-76" })).toHaveAttribute("href", "/?kifu=P76");
 });
 
