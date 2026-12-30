@@ -70,6 +70,7 @@ li {
   display: block;
   margin: 0 auto;
   height: calc(var(--board-size, 36rem) / 9 * 0.92 * var(--koma-scale, 1));
+  aspect-ratio: var(--koma-ratio, 1);
   pointer-events: none;
 }
 .hand .koma,
@@ -148,8 +149,6 @@ li {
 .moves li {
   display: inline;
   margin: 0;
-  /* A move never breaks across lines. */
-  white-space: nowrap;
 }
 
 .moves li + li::before {
@@ -158,6 +157,8 @@ li {
 
 .moves a {
   padding: 0.2rem 0.1rem;
+  /* A move never breaks across lines. */
+  white-space: nowrap;
 }
 
 

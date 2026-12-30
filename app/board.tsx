@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 
-import { KOMA_SCALE } from "./koma";
+import { GLYPHS, KOMA_RATIO, KOMA_SCALE } from "./koma";
 import { LegalMoves } from "./moves";
 import { encodeQueryValue, type ShogiData } from "../src/shogi";
 
@@ -72,7 +72,12 @@ function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
       src={`/koma/${file}.svg`}
       alt={glyph}
       draggable={false}
-      style={{ "--koma-scale": KOMA_SCALE[file] ?? 1 } as React.CSSProperties}
+      style={
+        {
+          "--koma-scale": KOMA_SCALE[file] ?? 1,
+          "--koma-ratio": KOMA_RATIO[file] ?? 1,
+        } as React.CSSProperties
+      }
     />
   );
 }
@@ -181,17 +186,6 @@ function Board({ data: d, movesBase, lang, navigate }: BoardProps) {
     </>
   );
 }
-
-// Piece glyphs by letter, base and promoted.
-const GLYPHS: Readonly<Record<string, readonly [string, string]>> = {
-  R: ["飛", "竜"],
-  B: ["角", "馬"],
-  G: ["金", "金"],
-  S: ["銀", "全"],
-  N: ["桂", "圭"],
-  L: ["香", "杏"],
-  P: ["歩", "と"],
-};
 
 // Promotion dialog, when both promotion and decline are legal.
 function PromotionChoice({
