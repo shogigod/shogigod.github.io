@@ -188,7 +188,7 @@ function BoardTable({
                 <td
                   key={x}
                   className={classes === "" ? undefined : classes}
-                  onClick={() => onClick(x, y)}
+                  onPointerDown={() => onClick(x, y)}
                 >
                   {cell?.glyph ?? ""}
                 </td>

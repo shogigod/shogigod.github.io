@@ -91,6 +91,8 @@ li {
 
 .board td {
   cursor: pointer;
+  user-select: none;
+  touch-action: none;
 }
 
 .board td.selected,
