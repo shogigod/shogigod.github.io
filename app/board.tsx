@@ -13,12 +13,14 @@ export function urlKifu(kifu: string): string {
 type Successor = ShogiData["legalMoveSuccessors"][number];
 
 // Successor permalink: kifu when reached by moves, else SFEN.
-function successorHref(move: Successor, movesBase: string | null): string {
-  return movesBase === null
-    ? `/?sfen=${encodeQueryValue(move.canonical)}`
-    : `/?kifu=${encodeQueryValue(
-        urlKifu(movesBase === "" ? move.token : `${movesBase} ${move.token}`),
-      )}`;
+function successorHref(move: Successor, movesBase: string | null, lang: string): string {
+  const base =
+    movesBase === null
+      ? `/?sfen=${encodeQueryValue(move.canonical)}`
+      : `/?kifu=${encodeQueryValue(
+          urlKifu(movesBase === "" ? move.token : `${movesBase} ${move.token}`),
+        )}`;
+  return lang === "ja" ? `${base}&lang=ja` : base;
 }
 
 // USI move split: origin square or drop type, destination square.
@@ -77,10 +79,11 @@ function HandStand({
 type BoardProps = {
   data: ShogiData;
   movesBase: string | null;
+  lang: string;
   navigate: (href: string) => void;
 };
 
-function Board({ data: d, movesBase, navigate }: BoardProps) {
+function Board({ data: d, movesBase, lang, navigate }: BoardProps) {
   const [selection, setSelection] = useState<Selection>(null);
   const [promotion, setPromotion] = useState<readonly Successor[] | null>(null);
   const selectedMoves =
@@ -93,7 +96,7 @@ function Board({ data: d, movesBase, navigate }: BoardProps) {
     const square = squareName(x, y);
     if (selection !== null && targets.has(square)) {
       const moves = selectedMoves.filter((move) => moveSquares(move).to === square);
-      if (moves.length === 1) navigate(successorHref(moves[0]!, movesBase));
+      if (moves.length === 1) navigate(successorHref(moves[0]!, movesBase, lang));
       else setPromotion(moves);
       return;
     }
@@ -124,7 +127,12 @@ function Board({ data: d, movesBase, navigate }: BoardProps) {
         selection={selection}
         onSelect={selectHand}
       />
-      <PromotionChoice promotion={promotion} movesBase={movesBase} navigate={navigate} />
+      <PromotionChoice
+        promotion={promotion}
+        movesBase={movesBase}
+        lang={lang}
+        navigate={navigate}
+      />
     </>
   );
 }
@@ -144,10 +152,12 @@ const GLYPHS: Readonly<Record<string, readonly [string, string]>> = {
 function PromotionChoice({
   promotion,
   movesBase,
+  lang,
   navigate,
 }: {
   promotion: readonly Successor[] | null;
   movesBase: string | null;
+  lang: string;
   navigate: (href: string) => void;
 }) {
   if (promotion === null || promotion.length === 0) return null;
@@ -164,7 +174,7 @@ function PromotionChoice({
                 key={move.move}
                 type="button"
                 aria-label={promote ? "Promote" : "Do not promote"}
-                onClick={() => navigate(successorHref(move, movesBase))}
+                onClick={() => navigate(successorHref(move, movesBase, lang))}
               >
                 {promote ? glyphs[1] : glyphs[0]}
               </button>
@@ -223,10 +233,12 @@ function BoardTable({
 function LegalMoves({
   data: d,
   movesBase,
+  lang,
   navigate,
 }: {
   data: ShogiData;
   movesBase: string | null;
+  lang: string;
   navigate: (href: string) => void;
 }) {
   return (
@@ -234,14 +246,14 @@ function LegalMoves({
       {d.legalMoveSuccessors.map((move) => (
         <li key={move.move}>
           <a
-            href={successorHref(move, movesBase)}
+            href={successorHref(move, movesBase, lang)}
             title={move.move}
             onClick={(event) => {
               event.preventDefault();
-              navigate(successorHref(move, movesBase));
+              navigate(successorHref(move, movesBase, lang));
             }}
           >
-            {urlKifu(move.token)}
+            {lang === "ja" ? move.japanese : urlKifu(move.token)}
           </a>
         </li>
       ))}
@@ -253,10 +265,12 @@ function LegalMoves({
 export function PositionView({
   data: d,
   movesBase,
+  lang,
   navigate,
 }: {
   data: ShogiData;
   movesBase: string | null;
+  lang: string;
   navigate: (href: string) => void;
 }) {
   return (
@@ -265,9 +279,10 @@ export function PositionView({
         key={`${movesBase ?? ""}|${d.canonical}`}
         data={d}
         movesBase={movesBase}
+        lang={lang}
         navigate={navigate}
       />
-      <LegalMoves data={d} movesBase={movesBase} navigate={navigate} />
+      <LegalMoves data={d} movesBase={movesBase} lang={lang} navigate={navigate} />
     </>
   );
 }

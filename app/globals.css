@@ -173,3 +173,15 @@ li {
   padding: 0.5rem 1rem;
   cursor: pointer;
 }
+
+/* Language switcher at the top. */
+.lang-switcher {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+.lang-switcher a[aria-current="true"] {
+  font-weight: bold;
+  text-decoration: none;
+  color: inherit;
+}

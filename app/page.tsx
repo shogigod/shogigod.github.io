@@ -44,12 +44,18 @@ function usePositionQuery(search: string) {
   // the "kifu" parameter, hyphenless and without "=" in the URL only
   // ("?kifu=P76+P34"); spaces as "+" in the query string. The top
   // page itself never redirects.
+  const lang = searchParams.get("lang") === "ja" ? "ja" : "en";
+  const langSuffix = lang === "ja" ? "&lang=ja" : "";
   const canonicalSearch =
     result.ok && (query.sfen !== null || query.moves !== null)
       ? query.sfen !== null
-        ? `?sfen=${encodeQueryValue(result.value.canonical)}`
-        : `?kifu=${encodeQueryValue(urlKifu(result.value.kifu ?? ""))}`
-      : null;
+        ? `?sfen=${encodeQueryValue(result.value.canonical)}${langSuffix}`
+        : `?kifu=${encodeQueryValue(urlKifu(result.value.kifu ?? ""))}${langSuffix}`
+      : lang === "ja"
+        ? "?lang=ja"
+        : searchParams.has("lang")
+          ? ""
+          : null;
   // Successors of a moves position (and of the initial position on
   // the top page) are moves permalinks, never SFEN.
   const movesBase =
@@ -58,7 +64,7 @@ function usePositionQuery(search: string) {
       : query.sfen === null && query.moves === null
         ? ""
         : null;
-  return { result, canonicalSearch, movesBase };
+  return { result, canonicalSearch, movesBase, lang };
 }
 
 // Canonical permalink redirect and document title.
@@ -105,14 +111,36 @@ function ShogiPage() {
     window.history.pushState(null, "", href);
     setSearch(new URL(href, window.location.href).search);
   }
-  const { result, canonicalSearch, movesBase } = usePositionQuery(search);
+  const { result, canonicalSearch, movesBase, lang } = usePositionQuery(search);
   usePositionEffects(canonicalSearch, result, setSearch);
+  function langHref(next: string): string {
+    const params = new URLSearchParams(search);
+    if (next === "ja") params.set("lang", "ja");
+    else params.delete("lang");
+    const query = params.toString();
+    return query === "" ? "/" : `/?${query}`;
+  }
   return (
     <Shell>
+      <nav className="lang-switcher">
+        {["en", "ja"].map((code) => (
+          <a
+            key={code}
+            href={langHref(code)}
+            aria-current={lang === code ? "true" : undefined}
+            onClick={(event) => {
+              event.preventDefault();
+              navigate(langHref(code));
+            }}
+          >
+            {code.toUpperCase()}
+          </a>
+        ))}
+      </nav>
       {!result.ok ? (
         <p role="alert">{result.error}</p>
       ) : (
-        <PositionView data={result.value} movesBase={movesBase} navigate={navigate} />
+        <PositionView data={result.value} movesBase={movesBase} lang={lang} navigate={navigate} />
       )}
     </Shell>
   );
