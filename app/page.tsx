@@ -1,13 +1,11 @@
 "use client";
 
 // Shogi position page: the top page is the initial position, and
-// ?sfen= / ?moves= permalinks show any position. The board, the legal
+// ?sfen= / ?kifu= permalinks show any position. The board, the legal
 // move list is the whole display.
 
-import { Suspense, useEffect, useRef, type FormEvent, type ReactNode, type RefObject } from "react";
-import { useMachine } from "@xstate/react";
+import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { z } from "zod";
-import { inputMachine } from "./input-machine";
 import { useSearchParams } from "next/navigation";
 import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
@@ -93,14 +91,6 @@ function usePositionQuery() {
     });
   const input = query.sfen ?? query.moves ?? INITIAL_SFEN;
   const result = parseShogi(input);
-  // The input box holds the actual input position as its value, in
-  // canonical form; no placeholder.
-  const inputValue =
-    result.ok && query.moves !== null
-      ? (result.value.kifu ?? input)
-      : result.ok
-        ? result.value.canonical
-        : input;
   // Canonical permalink: SFEN without the trailing ply; kifu under
   // the "kifu" parameter, hyphenless and without "=" in the URL only
   // ("?kifu=P76+P34"); spaces as "+" in the query string. The top
@@ -119,7 +109,7 @@ function usePositionQuery() {
       : query.sfen === null && query.moves === null
         ? ""
         : null;
-  return { result, inputValue, canonicalSearch, movesBase };
+  return { result, canonicalSearch, movesBase };
 }
 
 // Canonical permalink redirect and document title.
@@ -150,53 +140,9 @@ function urlKifu(kifu: string): string {
   return kifu.replaceAll("-", "").replaceAll("=", "");
 }
 
-// Submitted draft to its canonical permalink.
-function submitDraft(draft: string, markSubmitted: () => void): void {
-  const value = draft.trim();
-  if (value === "") return;
-  markSubmitted();
-  const parsed = parseShogi(value);
-  const param = parsed.ok && parsed.value.inputKind !== "sfen" ? "kifu" : "sfen";
-  const canonical = !parsed.ok
-    ? value
-    : parsed.value.inputKind === "sfen"
-      ? parsed.value.canonical
-      : urlKifu(parsed.value.kifu ?? value);
-  window.location.search = `?${param}=${encodeQueryValue(canonical)}`;
-}
-
-// One input window: SFEN, moves, or Japanese kifu.
-function InputForm({
-  draft,
-  onChange,
-  onSubmit,
-}: {
-  draft: string;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
-}) {
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    onSubmit();
-  }
-  return (
-    <form onSubmit={handleSubmit}>
-      <div>
-        <input
-          id="shogi-input"
-          aria-label="position"
-          value={draft}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      </div>
-    </form>
-  );
-}
-
 // Position page body.
 function ShogiPage() {
-  const { result, inputValue, canonicalSearch, movesBase } = usePositionQuery();
-  const [state, send] = useMachine(inputMachine, { input: { draft: inputValue } });
+  const { result, canonicalSearch, movesBase } = usePositionQuery();
   const mainRef = useRef<HTMLElement>(null);
   usePositionEffects(canonicalSearch, result);
   useBoardFit(mainRef);
@@ -207,11 +153,6 @@ function ShogiPage() {
       ) : (
         <PositionView data={result.value} movesBase={movesBase} />
       )}
-      <InputForm
-        draft={state.context.draft}
-        onChange={(value) => send({ type: "CHANGE", value })}
-        onSubmit={() => submitDraft(state.context.draft, () => send({ type: "SUBMIT" }))}
-      />
     </Shell>
   );
 }

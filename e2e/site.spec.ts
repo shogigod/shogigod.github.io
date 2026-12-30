@@ -1,5 +1,5 @@
 // Browser checks: canonical permalinks, redirects from every
-// accepted spelling, and the input box holding the actual position.
+// accepted spelling.
 
 import { expect, test } from "@playwright/test";
 
@@ -11,9 +11,8 @@ function encodeQueryValue(value: string): string {
   return encodeURIComponent(value).replaceAll("%20", "+");
 }
 
-test("moves permalink shows position and input value", async ({ page }) => {
+test("moves permalink shows position", async ({ page }) => {
   await page.goto(CANONICAL_MOVES_URL);
-  await expect(page.getByLabel("position")).toHaveValue("P-76 P-34");
   await expect(page).toHaveTitle("P-76 P-34 | Shogi");
 });
 
@@ -43,11 +42,6 @@ for (const { name, from, to } of redirectCases) {
   });
 }
 
-test("SFEN permalink shows the canonical SFEN as the input value", async ({ page }) => {
-  await page.goto(`/?sfen=${encodeQueryValue(INITIAL_SFEN)}`);
-  await expect(page.getByLabel("position")).toHaveValue(INITIAL_SFEN);
-});
-
 test("illegal input shows an alert and does not redirect", async ({ page }) => {
   await page.goto("/?kifu=P75");
   await expect(page.locator('p[role="alert"]')).toBeVisible();
@@ -64,9 +58,6 @@ test("legal move links from a moves position are moves permalinks", async ({ pag
 test("top page is the initial position without a redirect", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/);
-  const input = page.getByLabel("position");
-  await expect(input).toHaveValue(INITIAL_SFEN);
-  await expect(input).not.toHaveAttribute("placeholder", /.*/);
   await expect(page.getByLabel("Shogi board")).toBeVisible();
   // The board is square with equal rows; empty ranks do not collapse.
   const boardBox = await page.getByLabel("Shogi board").boundingBox();
@@ -98,13 +89,11 @@ test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) =
   await expect(page).toHaveURL(
     new RegExp(`\\?sfen=${encodeQueryValue(canonical).replace(/[?+]/g, "\\$&")}$`),
   );
-  await expect(page.getByLabel("position")).toHaveValue(canonical);
 });
 
 test("capture without x redirects to the x form", async ({ page }) => {
   await page.goto("/?kifu=P76+P34+B22%2B+S22");
   await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B\+Sx22$/);
-  await expect(page.getByLabel("position")).toHaveValue("P-76 P-34 Bx22+ Sx22");
 });
 
 test("illegal SFEN shows an alert and does not redirect", async ({ page }) => {

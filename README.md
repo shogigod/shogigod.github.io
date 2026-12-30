@@ -35,6 +35,6 @@ The tasks are Nx targets in `project.json`; run them through Nx (`pnpm exec nx <
 - `pnpm exec nx preview`
   Builds the static site and serves `out/` locally.
 
-Tooling: pnpm, Nx, TypeScript 7, oxlint, oxfmt, knip, Vitest, fast-check, Stryker, Playwright, Zod at the query boundary, XState for the input box, and Tailwind CSS.
+Tooling: pnpm, Nx, TypeScript 7, oxlint, oxfmt, knip, Vitest, fast-check, Stryker, Playwright, Zod at the query boundary, XState, and Tailwind CSS.
 
 Tests live in `test/` and include a product test against the built static site: the product of this repository is the static site itself, hosting is arbitrary, and the suite is locally complete — it serves the static export (`out/`) itself rather than fetching any named host. Fully static export; no server runtime is required. `.github/workflows/pages.yml` deploys to GitHub Pages on pushes to main that can change the site output.
