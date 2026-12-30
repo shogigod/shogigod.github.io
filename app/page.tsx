@@ -324,7 +324,12 @@ function PositionView({
 }) {
   return (
     <>
-      <Board data={d} movesBase={movesBase} navigate={navigate} />
+      <Board
+        key={`${movesBase ?? ""}|${d.canonical}`}
+        data={d}
+        movesBase={movesBase}
+        navigate={navigate}
+      />
       <LegalMoves data={d} movesBase={movesBase} navigate={navigate} />
     </>
   );
