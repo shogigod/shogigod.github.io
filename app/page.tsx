@@ -183,7 +183,6 @@ function InputForm({
           value={draft}
           onChange={(event) => onChange(event.target.value)}
         />
-        <button type="submit">Go</button>
       </div>
     </form>
   );
