@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "vitest";
 import * as shogi from "../src/shogi";
+import { positionCases } from "./conformance/cases";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -32,6 +33,13 @@ test("no conformance data file exceeds 300 lines", () => {
     const lines = fs.readFileSync(file, "utf8").split("\n").length;
     assert.ok(lines <= 300, `${file}: ${lines} lines`);
   }
+});
+
+// Variants of one rule are not test expansion. The position case
+// count is capped; raising it needs a new rule or dimension, argued
+// in the commit, not silent accumulation.
+test("conformance position cases stay under the variant cap", () => {
+  assert.ok(positionCases.length <= 100, `${positionCases.length} position cases`);
 });
 
 test("no test files live under src/", () => {
