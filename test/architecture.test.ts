@@ -27,10 +27,10 @@ test("src/ imports neither app/ nor Next nor React", () => {
   }
 });
 
-test("no test file exceeds 1000 lines", () => {
-  for (const file of collect(path.join(repoRoot, "test"))) {
+test("no conformance data file exceeds 300 lines", () => {
+  for (const file of collect(path.join(repoRoot, "test", "conformance"))) {
     const lines = fs.readFileSync(file, "utf8").split("\n").length;
-    assert.ok(lines <= 1000, `${file}: ${lines} lines`);
+    assert.ok(lines <= 300, `${file}: ${lines} lines`);
   }
 });
 
