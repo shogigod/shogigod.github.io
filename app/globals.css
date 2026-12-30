@@ -67,10 +67,15 @@ li {
 }
 
 .koma {
+  display: block;
+  margin: 0 auto;
   height: 92%;
   max-height: 3.5rem;
-  vertical-align: middle;
   pointer-events: none;
+}
+.hand .koma,
+.dialog-actions .koma {
+  display: inline-block;
 }
 .koma.gote {
   transform: rotate(180deg);
