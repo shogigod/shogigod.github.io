@@ -3,6 +3,8 @@
 // Board, piece stands, and legal move list.
 
 import { useState } from "react";
+
+import { KOMA_SCALE } from "./koma";
 import { LegalMoves } from "./moves";
 import { encodeQueryValue, type ShogiData } from "../src/shogi";
 
@@ -65,7 +67,13 @@ function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
   if (file === undefined) return <>{glyph}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="koma" src={`/koma/${file}.svg`} alt={glyph} draggable={false} />
+    <img
+      className="koma"
+      src={`/koma/${file}.svg`}
+      alt={glyph}
+      draggable={false}
+      style={{ "--koma-scale": KOMA_SCALE[file] ?? 1 } as React.CSSProperties}
+    />
   );
 }
 

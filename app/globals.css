@@ -69,7 +69,7 @@ li {
 .koma {
   display: block;
   margin: 0 auto;
-  height: calc(var(--board-size, 36rem) / 9 * 0.92);
+  height: calc(var(--board-size, 36rem) / 9 * 0.92 * var(--koma-scale, 1));
   pointer-events: none;
 }
 .hand .koma,
@@ -77,10 +77,10 @@ li {
   display: inline-block;
 }
 .hand .koma {
-  height: 2rem;
+  height: calc(2rem * var(--koma-scale, 1));
 }
 .dialog-actions .koma {
-  height: 3.5rem;
+  height: calc(3.5rem * var(--koma-scale, 1));
   /* Reserve the box before the image loads: no layout shift. */
   width: auto;
 }
