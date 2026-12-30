@@ -42,6 +42,11 @@ export interface ShogiData {
   } | null)[])[];
   /** Hand pieces as display text per side, or "なし" when empty. */
   readonly handsText: { readonly sente: string; readonly gote: string };
+  /** Hand pieces per side for the piece stands, RBGSNLP order. */
+  readonly handPieces: {
+    readonly sente: readonly { type: string; glyph: string; count: number }[];
+    readonly gote: readonly { type: string; glyph: string; count: number }[];
+  };
   readonly status: "normal" | "check" | "checkmate";
   /** Board+hands symmetry under 180-degree rotation with sides swapped. */
   readonly rotationSymmetric: boolean;

@@ -158,6 +158,20 @@ function boardCells(board: ShogiBoard): ShogiData["board"] {
   );
 }
 
+// Hand pieces of one side for the piece stand, RBGSNLP order.
+function handPieces(
+  handCounts: HandCounts,
+  sente: boolean,
+): { type: string; glyph: string; count: number }[] {
+  const pieces: { type: string; glyph: string; count: number }[] = [];
+  for (const type of "RBGSNLP") {
+    const counts = handCounts.get(type);
+    const count = counts === undefined ? 0 : sente ? counts.sente : counts.gote;
+    if (count > 0) pieces.push({ type, glyph: SHOGI_GLYPHS[type] ?? type, count });
+  }
+  return pieces;
+}
+
 // Position data assembled from the validated position.
 export function positionData(context: PositionContext): ShogiData {
   const sorted = sortedMoves(context.moves);
@@ -186,6 +200,10 @@ export function positionData(context: PositionContext): ShogiData {
     handsText: {
       sente: handText(context.handCounts, true),
       gote: handText(context.handCounts, false),
+    },
+    handPieces: {
+      sente: handPieces(context.handCounts, true),
+      gote: handPieces(context.handCounts, false),
     },
     status: context.moves.length === 0 ? "checkmate" : sideInCheck ? "check" : "normal",
     positionHash: shogiHash(context.board, context.handCounts, context.senteToMove),

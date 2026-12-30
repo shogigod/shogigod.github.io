@@ -107,3 +107,21 @@ test("illegal SFEN shows an alert and does not redirect", async ({ page }) => {
     new RegExp(`\\?sfen=${encodeQueryValue(illegal).replace(/[?+]/g, "\\$&")}$`),
   );
 });
+
+test("clicking a piece and its destination moves there", async ({ page }) => {
+  await page.goto("/");
+  const cells = page.locator("table.board td");
+  await cells.nth(6 * 9 + 2).click();
+  await cells.nth(5 * 9 + 2).click();
+  await expect(page).toHaveURL(/\?kifu=P76$/);
+});
+
+test("promotion choice offers both moves", async ({ page }) => {
+  await page.goto("/?kifu=P76+P34");
+  const cells = page.locator("table.board td");
+  await cells.nth(7 * 9 + 1).click();
+  await cells.nth(1 * 9 + 7).click();
+  await expect(page.locator(".promotion a")).toHaveCount(2);
+  await page.locator(".promotion a", { hasText: "Bx22+" }).click();
+  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B$/);
+});
