@@ -14,8 +14,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         {/* Hide the static initial position until the query position renders. */}
         <script
           dangerouslySetInnerHTML={{
-            __html:
-              "if(location.search)document.body.style.visibility='hidden'",
+            __html: "if(location.search)document.body.style.visibility='hidden'",
           }}
         />
         {children}

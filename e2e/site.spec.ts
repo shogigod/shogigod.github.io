@@ -123,8 +123,8 @@ test("promotion choice offers both moves", async ({ page }) => {
   const cells = page.locator("table.board td");
   await cells.nth(7 * 9 + 1).click();
   await cells.nth(1 * 9 + 7).click();
-  await expect(page.locator(".promotion a")).toHaveCount(2);
-  await page.locator(".promotion a", { hasText: "Bx22+" }).click();
+  await expect(page.locator(".dialog button")).toHaveCount(2);
+  await page.getByRole("button", { name: "Promote", exact: true }).click();
   await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B$/);
 });
 

@@ -129,7 +129,18 @@ function Board({ data: d, movesBase, navigate }: BoardProps) {
   );
 }
 
-// Promotion or decline, when both are legal.
+// Piece glyphs by letter, base and promoted.
+const GLYPHS: Readonly<Record<string, readonly [string, string]>> = {
+  R: ["飛", "竜"],
+  B: ["角", "馬"],
+  G: ["金", "金"],
+  S: ["銀", "全"],
+  N: ["桂", "圭"],
+  L: ["香", "杏"],
+  P: ["歩", "と"],
+};
+
+// Promotion dialog, when both promotion and decline are legal.
 function PromotionChoice({
   promotion,
   movesBase,
@@ -140,21 +151,29 @@ function PromotionChoice({
   navigate: (href: string) => void;
 }) {
   if (promotion === null) return null;
+  const letter = promotion[0].token.replace("+", "").charAt(0);
+  const glyphs = GLYPHS[letter] ?? [letter, letter];
   return (
-    <p className="promotion">
-      {promotion.map((move) => (
-        <a
-          key={move.move}
-          href={successorHref(move, movesBase)}
-          onClick={(event) => {
-            event.preventDefault();
-            navigate(successorHref(move, movesBase));
-          }}
-        >
-          {move.token}
-        </a>
-      ))}
-    </p>
+    <div className="dialog-backdrop">
+      <div className="dialog" role="dialog" aria-label="Promote?">
+        <p>Promote?</p>
+        <div className="dialog-actions">
+          {promotion.map((move) => {
+            const promote = move.token.endsWith("+");
+            return (
+              <button
+                key={move.move}
+                type="button"
+                aria-label={promote ? "Promote" : "Do not promote"}
+                onClick={() => navigate(successorHref(move, movesBase))}
+              >
+                {promote ? glyphs[1] : glyphs[0]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
