@@ -241,7 +241,7 @@ function LegalMoves({
               navigate(successorHref(move, movesBase));
             }}
           >
-            {move.token}
+            {urlKifu(move.token)}
           </a>
         </li>
       ))}
