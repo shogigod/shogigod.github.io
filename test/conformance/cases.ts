@@ -1099,13 +1099,6 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   { name: "kifu with a one-digit origin", input: "P-766" },
   // Gote has no pawn that can move to 7六 on the second move.
   { name: "kifu repeats the opening move for gote", input: "P-76 P-76" },
-  // After the bishop exchange sente holds a silver, and the board
-  // silver on 3九 can also move to 4八: the drop needs 打, so the
-  // bare form is ambiguous and rejected.
-  {
-    name: "Japanese silver drop without 打 where a board silver can move there",
-    input: "☗7六歩☖3四歩☗2二角成☖同銀☗4八銀",
-  },
   // "=" declines an available promotion; on 7六 no promotion was
   // available, so the mark itself is illegal.
   { name: "kifu declines a promotion that was never available", input: "P-76=" },
@@ -1334,23 +1327,28 @@ export const kifuCases: readonly KifuCase[] = [
     kifuJapanese: "☗7六歩☖3四歩☗2二角不成",
   },
   {
-    // Gote silver steps 3一-2二, then the bishop captures on the
-    // same square promoting: 同角成.
+    // The 3三 pawn steps to 3四, the knight jumps 2一-3三, and
+    // the bishop captures on the same square promoting: 同角成.
     name: "同 capture with promotion",
     inputKind: "japanese-kifu",
-    input: "☗7六歩☖2二銀☗同角成",
-    kifu: "P-76 S-22 Bx22+",
-    kifuJapanese: "☗7六歩☖2二銀☗同角成",
+    input: "☗7六歩☖3四歩☗2六歩☖3三桂☗同角成",
+    kifu: "P-76 P-34 P-26 N-33 Bx33+",
+    kifuJapanese: "☗7六歩☖3四歩☗2六歩☖3三桂☗同角成",
   },
   {
-    // After the bishop exchange sente holds the captured silver;
-    // the board silver on 3九 could also move to 4八, so the
-    // drop carries 打 in Japanese and "*" in the canonical form.
-    name: "silver drop carries 打 where a board silver can move there",
+    // The silver walks 7九-6八-7七-8六-7五-8四, captures the
+    // 7三 pawn promoting, then captures the rook on 8二. Sente
+    // holds that rook while the board rook on 2八 could also
+    // move to 3八, so the drop carries 打 in Japanese and "*"
+    // in the canonical form; the bare 3八飛 would be the board
+    // rook's move.
+    name: "rook drop carries 打 where the board rook can move there",
     inputKind: "japanese-kifu",
-    input: "☗7六歩☖3四歩☗2二角成☖同銀☗4八銀打",
-    kifu: "P-76 P-34 Bx22+ Sx22 S*48",
-    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀☗4八銀打",
+    input:
+      "☗7六歩☖3四歩☗6八銀☖4四歩☗7七銀☖5四歩☗8六銀☖6四歩☗7五銀☖9四歩☗8四銀☖1四歩☗7三銀成☖2四歩☗8二全☖1五歩☗3八飛打",
+    kifu: "P-76 P-34 S-68 P-44 S-77 P-54 S-86 P-64 S-75 P-94 S-84 P-14 Sx73+ P-24 +Sx82 P-15 R*38",
+    kifuJapanese:
+      "☗7六歩☖3四歩☗6八銀☖4四歩☗7七銀☖5四歩☗8六銀☖6四歩☗7五銀☖9四歩☗8四銀☖1四歩☗7三銀成☖2四歩☗8二全☖1五歩☗3八飛打",
   },
   {
     // The dragon of the earlier case captures the 3四 pawn up the
