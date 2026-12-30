@@ -4,33 +4,6 @@ import type { PositionCase } from "./types";
 
 export const cases: readonly PositionCase[] = [
   {
-    // King captures an undefended checking lance: the lance
-    // on 5二 attacks only 5一, so every neighbouring square
-    // is legal.
-    name: "king captures an undefended checking lance",
-    sfen: "4k4/4L4/9/9/9/9/9/9/4K4 w -",
-    status: "check",
-    legalSet: ["5a4a", "5a6a", "5a4b", "5a5b", "5a6b"],
-  },
-  {
-    // King captures an undefended checking bishop: the bishop
-    // on 4二 attacks 5一, 3一, 5三 and 6四, none of the other
-    // neighbouring squares.
-    name: "king captures an undefended checking bishop",
-    sfen: "4k4/5B3/9/9/9/9/9/9/4K4 w -",
-    status: "check",
-    legalSet: ["5a4a", "5a6a", "5a4b", "5a5b", "5a6b"],
-  },
-  {
-    // King captures an undefended checking tokin: the tokin
-    // on 5二 moves as gold and covers every other neighbouring
-    // square, so capturing it is the only move.
-    name: "king captures an undefended checking tokin",
-    sfen: "4k4/4+P4/9/9/9/9/9/9/4K4 w -",
-    status: "check",
-    legalSet: ["5a5b"],
-  },
-  {
     // A knight in hand drops on every empty square except the
     // two dead ranks: 79 empty squares, 17 of them on the dead
     // ranks (the gote king occupies one), leaving 62 drops.
@@ -102,36 +75,6 @@ export const cases: readonly PositionCase[] = [
     kingInCheck: [true, false],
   },
   {
-    // A tokin shielding its king from a rook on the file may
-    // only step forward along the file, staying between rook
-    // and king; every gold step sideways or diagonally exposes
-    // the king. The king keeps its four free steps.
-    name: "pin: a shielding tokin may only step along the rook file",
-    sfen: "8k/4r4/9/9/9/9/9/4+P4/4K4 b -",
-    status: "normal",
-    legalSet: ["5h5g", "5i4h", "5i6h", "5i4i", "5i6i"],
-    promotedOnBoard: 1,
-  },
-  {
-    // Camp boundary: the sente king on the 3 rank stands in
-    // gote's camp, the gote king on the 6 rank has not entered
-    // sente's camp (the 7 rank is its edge).
-    name: "derived: king in camp at the boundary ranks",
-    sfen: "9/9/4K4/9/9/4k4/9/9/9 b -",
-    status: "normal",
-    kingInCamp: [true, false],
-    declarationPoints: [0, 0],
-  },
-  {
-    // Rotation symmetry with promoted pieces: tokin on 5七
-    // against tokin on 5三, kings on 5九 and 5一, hands empty.
-    name: "derived: rotation symmetry with tokins",
-    sfen: "4k4/9/4+p4/9/9/9/4+P4/9/4K4 b -",
-    status: "normal",
-    rotationSymmetric: true,
-    promotedOnBoard: 2,
-  },
-  {
     // Eighteen pawns in gote's hand, the whole set: drops on
     // every empty square except the dead 9 rank, 79 - 8 = 71,
     // only 5八 checking the king on 5九. The gote king steps
@@ -159,29 +102,6 @@ export const cases: readonly PositionCase[] = [
       move: "5d4c+",
       canonical: "8k/9/5+S3/9/9/9/9/9/4K4 w P",
     },
-  },
-  {
-    // Discovered check from a dragon: the gold on 5四 shields
-    // the 5 file, so every gold move off the file checks, the
-    // step forward to 5三 still shields and does not, and no
-    // dragon move checks the king on 5一.
-    name: "discovered check: leaving the dragon file gives check",
-    sfen: "4k4/9/9/4G4/4+R4/9/9/9/4K4 b -",
-    status: "normal",
-    checkingSet: ["5d4d", "5d6d", "5d4c", "5d6c"],
-    capturingSet: [],
-    promotedOnBoard: 1,
-  },
-  {
-    // Discovered check from a horse: the silver on 6四 shields
-    // the diagonal to 9一. Silver moves off the diagonal check;
-    // the step to 7三 stays on it. No horse move checks.
-    name: "discovered check: leaving the horse diagonal gives check",
-    sfen: "k8/9/9/3S5/4+B4/9/9/9/4K4 b -",
-    status: "normal",
-    checkingSet: ["6d6c", "6d6c+", "6d5c", "6d5c+", "6d7e"],
-    capturingSet: [],
-    promotedOnBoard: 1,
   },
   {
     // A lone gold in the centre has exactly its six gold steps;

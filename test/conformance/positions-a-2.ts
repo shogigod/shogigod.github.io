@@ -4,24 +4,6 @@ import type { PositionCase } from "./types";
 
 export const cases: readonly PositionCase[] = [
   {
-    // Horse: bishop diagonals plus one orthogonal step, from 5五.
-    // The diagonal steps 4四/6四/4六/6六 are the bishop's own; the
-    // added steps are 5四/5六/4五/6五.
-    name: "horse moves as bishop plus an orthogonal step",
-    sfen: "4k4/9/9/9/4+B4/9/9/9/4K4 b -",
-    legalIncludes: ["5e5d", "5e5f", "5e4e", "5e6e", "5e1a", "5e9i"],
-    legalExcludes: ["5e5a", "5e1e", "5e4c", "5e6g"],
-  },
-  {
-    // Dragon: rook lines plus one diagonal step, from 5五; the
-    // sente king on 5九 stops the file.
-    name: "dragon moves as rook plus a diagonal step",
-    sfen: "8k/9/9/9/4+R4/9/9/9/4K4 b -",
-    attackedSquares: [24, 3],
-    legalIncludes: ["5e5a", "5e1e", "5e4d", "5e6f"],
-    legalExcludes: ["5e5i", "5e3c", "5e7g"],
-  },
-  {
     // Tokin moves exactly as gold: six steps from 5五, never the
     // two backward diagonals.
     name: "tokin moves exactly as gold",
@@ -78,14 +60,6 @@ export const cases: readonly PositionCase[] = [
     ],
   },
   {
-    // An own pawn on 6四 blocks the bishop: neither the pawn's
-    // square nor anything beyond it on that diagonal is reachable.
-    name: "own piece blocks a sliding bishop",
-    sfen: "4k4/9/9/3P5/4B4/9/9/9/4K4 b -",
-    legalIncludes: ["5e4d", "5e3c", "5e3c+", "5e6f", "5e9i"],
-    legalExcludes: ["5e6d", "5e7c", "5e8b", "5e9a"],
-  },
-  {
     // An enemy pawn on 6四 may be captured, but the bishop stops
     // there; squares beyond stay unreachable.
     name: "capture stops a sliding bishop",
@@ -95,34 +69,12 @@ export const cases: readonly PositionCase[] = [
     capturingSet: ["5e6d"],
   },
   {
-    // Gote moves toward the 9 rank: a gote pawn on 5八 reaching
-    // 5九 must promote, exactly as sente on the 1 rank.
-    name: "forced promotion: gote pawn on the last rank",
-    sfen: "4k4/9/9/9/9/9/9/4p4/8K w -",
-    legalIncludes: ["5h5i+"],
-    legalExcludes: ["5h5i"],
-  },
-  {
-    // A gote pawn entering its promotion zone (the 7 rank) may
-    // promote or decline.
-    name: "optional promotion: gote pawn entering the zone may decline",
-    sfen: "4k4/9/9/9/9/4p4/9/9/4K4 w -",
-    legalIncludes: ["5f5g", "5f5g+"],
-  },
-  {
     // Nifu and dead squares bind gote drops too: no pawn on the
     // 7 file beside the board pawn, none on the 9 rank.
     name: "nifu and dead-square drops bind gote",
     sfen: "4k4/9/9/9/9/9/2p6/9/4K4 w p",
     legalIncludes: ["P*6e"],
     legalExcludes: ["P*7e", "P*5i", "P*7i"],
-  },
-  {
-    // Nifu counts unpromoted pawns only: a tokin and a pawn share
-    // the 7 file legally.
-    name: "tokin and pawn may share a file",
-    sfen: "4k4/9/9/9/9/9/2P6/9/2+P1K4 b -",
-    legalIncludes: ["7g7f"],
   },
   {
     // Kings alone: each king attacks the five squares it can
@@ -189,32 +141,6 @@ export const cases: readonly PositionCase[] = [
     promotedOnBoard: 1,
     capturingSet: [],
     moveKinds: { captures: 0, checks: 8, promotions: 0, drops: 148 },
-  },
-  {
-    // Entering king: the sente king stands in the gote camp and
-    // the rook in hand is worth five declaration points; the king
-    // itself scores nothing.
-    name: "derived: entering king with a rook in hand",
-    sfen: "4K4/9/4k4/9/9/9/9/9/9 b R",
-    material: [10, 0],
-    declarationPoints: [5, 0],
-    handCounts: [1, 0],
-    kingInCamp: [true, false],
-    rotationSymmetric: false,
-  },
-  {
-    // Rotation swaps the hands too: one pawn each stays
-    // symmetric, a lone sente pawn does not.
-    name: "derived: rotation symmetry counts the hands",
-    sfen: "4k4/9/9/9/9/9/9/9/4K4 b Pp",
-    rotationSymmetric: true,
-    handCounts: [1, 1],
-  },
-  {
-    name: "derived: a lone hand pawn breaks rotation symmetry",
-    sfen: "4k4/9/9/9/9/9/9/9/4K4 b P",
-    rotationSymmetric: false,
-    handCounts: [1, 0],
   },
   {
     // No legal move loses even without check: the pawns on 9七

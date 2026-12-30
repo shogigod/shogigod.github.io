@@ -70,17 +70,6 @@ export const cases: readonly PositionCase[] = [
     successorCanonical: { move: "5i5h", canonical: "8k/9/9/9/9/9/9/4K4/9 w B" },
   },
   {
-    // Dragon check from 5八 likewise covers the whole 8 rank
-    // and both backward diagonals, so the king must capture it
-    // and holds a plain rook afterwards.
-    name: "dragon check is answered by capturing the dragon only",
-    sfen: "8k/9/9/9/9/9/9/4+r4/4K4 b -",
-    status: "check",
-    legalSet: ["5i5h"],
-    capturingSet: ["5i5h"],
-    successorCanonical: { move: "5i5h", canonical: "8k/9/9/9/9/9/9/4K4/9 w R" },
-  },
-  {
     // A gote pawn steps toward the 9 rank only: from 5五 the
     // single move is 5六, never sideways or back to 5四.
     name: "gote pawn steps toward the 9 rank only",

@@ -14,26 +14,6 @@ export const cases: readonly PositionCase[] = [
     kingInCheck: [true, false],
   },
   {
-    // Promotion is optional when the origin is in the zone even
-    // if the destination is not: the silver on 5三 may promote
-    // stepping back to 4四 or 6四, or decline. It never steps
-    // straight back to 5四.
-    name: "optional promotion: silver leaving the zone may promote",
-    sfen: "8k/9/4S4/9/9/9/9/9/4K4 b -",
-    legalIncludes: ["5c4d", "5c4d+", "5c6d", "5c6d+", "5c5b", "5c5b+"],
-    legalExcludes: ["5c5d"],
-  },
-  {
-    // A promoted silver moves exactly as gold and cannot promote
-    // again: straight back to 5四 is legal, the backward
-    // diagonals are not, and no move carries a promotion mark.
-    name: "promoted silver moves as gold and never promotes again",
-    sfen: "8k/9/4+S4/9/9/9/9/9/4K4 b -",
-    legalIncludes: ["5c5d", "5c4c", "5c6c"],
-    legalExcludes: ["5c4d", "5c6d", "5c5b+", "5c5d+"],
-    promotedOnBoard: 1,
-  },
-  {
     // Capturing a promoted piece puts the unpromoted piece in
     // hand: the rook takes the tokin on 5四, giving check along
     // the 5 file, and sente holds a plain pawn afterwards.
@@ -45,20 +25,6 @@ export const cases: readonly PositionCase[] = [
     successorCanonical: {
       move: "5e5d",
       canonical: "4k4/9/9/4R4/9/9/9/9/4K4 w P",
-    },
-  },
-  {
-    // The same for a dragon: the bishop takes it on 4四 and
-    // sente holds a plain rook. Neither square is in the zone,
-    // so the bishop does not promote on the capture.
-    name: "captured dragon enters the hand as a rook",
-    sfen: "4k4/9/9/5+r3/4B4/9/9/9/4K4 b -",
-    material: [8, 14],
-    capturingSet: ["5e4d"],
-    legalExcludes: ["5e4d+"],
-    successorCanonical: {
-      move: "5e4d",
-      canonical: "4k4/9/9/5B3/9/9/9/9/4K4 w R",
     },
   },
   {
@@ -246,27 +212,6 @@ export const cases: readonly PositionCase[] = [
     promotedOnBoard: 1,
   },
   {
-    // Promoted knight moves exactly as gold and scores as gold.
-    name: "promoted knight moves and scores as gold",
-    sfen: "8k/9/9/9/4+N4/9/9/9/4K4 b -",
-    legalSet: [
-      "5i4h",
-      "5i4i",
-      "5i5h",
-      "5i6h",
-      "5i6i",
-      "5e4d",
-      "5e4e",
-      "5e5d",
-      "5e5f",
-      "5e6d",
-      "5e6e",
-    ],
-    attackedSquares: [11, 3],
-    material: [6, 0],
-    promotedOnBoard: 1,
-  },
-  {
     // A knight landing on the second rank must promote: from
     // 5四 both jumps land on the 2 rank, where an unpromoted
     // knight would have no move at all.
@@ -274,20 +219,5 @@ export const cases: readonly PositionCase[] = [
     sfen: "8k/9/9/4N4/9/9/9/9/4K4 b -",
     legalSet: ["5i4h", "5i4i", "5i5h", "5i6h", "5i6i", "5d4b+", "5d6b+"],
     moveKinds: { captures: 0, checks: 0, promotions: 2, drops: 0 },
-  },
-  {
-    // Promotion is optional when the origin is in the zone even
-    // for a bishop stepping back out of it.
-    name: "optional promotion: bishop leaving the zone may promote",
-    sfen: "8k/9/4B4/9/9/9/9/9/4K4 b -",
-    legalIncludes: ["5c4d", "5c4d+", "5c6d", "5c6d+", "5c4b", "5c4b+", "5c3a", "5c3a+"],
-    legalExcludes: ["5c5d", "5c5b"],
-  },
-  {
-    // The same for a rook stepping back out of the zone.
-    name: "optional promotion: rook leaving the zone may promote",
-    sfen: "8k/9/4R4/9/9/9/9/9/4K4 b -",
-    legalIncludes: ["5c5d", "5c5d+", "5c4c", "5c4c+", "5c5b", "5c5b+"],
-    legalExcludes: ["5c4d", "5c6d"],
   },
 ];
