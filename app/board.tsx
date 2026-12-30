@@ -58,10 +58,10 @@ const KOMA: Readonly<Record<string, string>> = {
 };
 
 function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
-  // Gote pieces have their own graphics (lowercase SFEN names, the
+  // Gote pieces have their own graphics (SFEN name plus "1", the
   // king as 王); text stays 玉 for both kings. No rotation.
   const base = KOMA[glyph];
-  const file = base === undefined ? undefined : gote === true ? base.toLowerCase() : base;
+  const file = base === undefined ? undefined : gote === true ? `${base}1` : base;
   if (file === undefined) return <>{glyph}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
