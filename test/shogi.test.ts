@@ -401,6 +401,11 @@ describe("canonical permalink forms", () => {
     // Drop after the bishop exchange.
     const drop = parseShogi("P-76 P-34 Bx22+ Sx22 B*45");
     expect(drop.ok && drop.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
+    // Legal move labels: destination plus 同 on the previous square.
+    const sameSquare = parseShogi("P-76 P-34 B-33+");
+    expect(
+      sameSquare.ok && sameSquare.value.legalMoveSuccessors.some((m) => m.japanese === "3三同角"),
+    ).toBe(true);
     const dropSquare = parseShogi("P7f P3d Bx2b+ Sx2b B*4e");
     expect(dropSquare.ok && dropSquare.value.kifu).toBe("P-76 P-34 Bx22+ Sx22 B*45");
     // Declining an available promotion is canonically "="; omitting

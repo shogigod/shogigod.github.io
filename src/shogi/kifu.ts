@@ -148,8 +148,24 @@ export function parseShogiKifu(input: string): Result<ShogiData> {
   const sfen = `${normalizeSfen(state.board, state.sente ? "b" : "w", handCounts)} ${state.played.length + 1}`;
   const result = parseSfen(sfen);
   if (!result.ok) return result;
+  // Legal move labels keep the destination and add 同 where the
+  // move lands on the previous move's square: 3三同角.
+  const legalMoveSuccessors = result.value.legalMoveSuccessors.map((successor) => {
+    const dest = successor.move.includes("*") ? null : successor.move.slice(2, 4);
+    const prev =
+      state.previousTo === null
+        ? null
+        : `${9 - (state.previousTo % 9)}${"abcdefghi"[Math.floor(state.previousTo / 9)]}`;
+    return dest !== null && dest === prev
+      ? {
+          ...successor,
+          japanese: `${successor.japanese.slice(0, 2)}同${successor.japanese.slice(2)}`,
+        }
+      : successor;
+  });
   return ok({
     ...result.value,
+    legalMoveSuccessors,
     inputKind: isJapanese ? "japanese-kifu" : isCompact ? "kif" : "usi-kifu",
     movesApplied: state.played.length,
     kifu: state.played.join(" "),
