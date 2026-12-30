@@ -64,6 +64,9 @@ export interface RejectedInputCase {
 // One accepted kifu spelling and its canonical forms.
 export interface KifuCase {
   readonly name: string;
+  // How the input spelling is classified: compact piece-destination
+  // form, USI, or Japanese notation.
+  readonly inputKind: "kif" | "usi-kifu" | "japanese-kifu";
   readonly input: string;
   readonly kifu: string;
   readonly kifuJapanese: string;
@@ -893,6 +896,83 @@ export const positionCases: readonly PositionCase[] = [
     kingInCamp: [false, true],
     rotationSymmetric: false,
   },
+  {
+    // Uchifuzume binds gote too: the pawn drop on 5八 would mate
+    // (both golds defend it, the knight on 5七 covers 4九 and
+    // 6九), so it is illegal while pawn drops elsewhere stand.
+    name: "uchifuzume: a mating gote pawn drop is illegal",
+    sfen: "4K4/9/9/9/9/9/3gng3/9/4k4 w p",
+    status: "normal",
+    legalIncludes: ["P*5e"],
+    legalExcludes: ["P*5h"],
+  },
+  {
+    // Kings two ranks apart: the sente king may not step onto
+    // the rank between them, where the gote king attacks every
+    // square, so only the five sideways and backward steps stand.
+    name: "king may not step next to the opposing king",
+    sfen: "9/9/4k4/9/4K4/9/9/9/9 b -",
+    status: "normal",
+    legalSet: ["5e4e", "5e6e", "5e4f", "5e5f", "5e6f"],
+  },
+  {
+    // A pinned rook keeps the pin line: it slides along the
+    // 5 file, captures the pinning rook on 5一 giving check
+    // along the rank, and the king steps anywhere off the
+    // occupied 5九, including 5八 behind its own rook.
+    name: "pin: a shielding rook captures the pinning rook",
+    sfen: "4r2k1/9/9/9/4R4/9/9/9/4K4 b -",
+    status: "normal",
+    legalSet: [
+      "5e5a",
+      "5e5b",
+      "5e5c",
+      "5e5d",
+      "5e5f",
+      "5e5g",
+      "5e5h",
+      "5i4h",
+      "5i5h",
+      "5i6h",
+      "5i4i",
+      "5i6i",
+    ],
+    checkingIncludes: ["5e5a"],
+    capturingSet: ["5e5a"],
+    successorCanonical: { move: "5e5a", canonical: "4R2k1/9/9/9/9/9/9/9/4K4 w R" },
+  },
+  {
+    // A pinned silver has exactly one move of its own: capturing
+    // the pinning bishop on 3七. Every other silver step leaves
+    // the diagonal to the king open.
+    name: "pin: a shielding silver captures the pinning bishop",
+    sfen: "k8/9/9/9/9/9/6b2/5S3/4K4 b -",
+    status: "normal",
+    legalSet: ["4h3g", "5i4i", "5i5h", "5i6h", "5i6i"],
+    capturingSet: ["4h3g"],
+    checkingSet: [],
+    successorCanonical: { move: "4h3g", canonical: "k8/9/9/9/9/9/6S2/9/4K4 w B" },
+  },
+  {
+    // Double check from rook and knight: no block or capture
+    // answers both, so the king steps off the 5 file to a square
+    // neither attacker covers.
+    name: "double check by rook and knight is answered by a king step only",
+    sfen: "k3r4/9/9/9/9/9/5n3/9/4K4 b -",
+    status: "check",
+    legalSet: ["5i4h", "5i6h", "5i4i", "5i6i"],
+  },
+  {
+    // A pawn capturing on the last rank promotes, and the
+    // captured silver enters the hand unpromoted.
+    name: "promotion capture puts the captured piece in hand",
+    sfen: "2s1k4/2P6/9/9/9/9/9/9/4K4 b -",
+    status: "normal",
+    legalIncludes: ["7b7a+"],
+    legalExcludes: ["7b7a"],
+    capturingSet: ["7b7a+"],
+    successorCanonical: { move: "7b7a+", canonical: "2+P1k4/9/9/9/9/9/9/9/4K4 w S" },
+  },
 ];
 
 // Positions no legal game reaches.
@@ -1004,36 +1084,52 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   { name: "USI drop with a promotion mark", input: "P*5e+" },
   // 同 needs a previous destination to refer to.
   { name: "Japanese kifu opens with 同", input: "同歩" },
+  // Hand counts are positive without leading zeros, as in the
+  // ply field; a zero or padded count is no SFEN at all.
+  { name: "SFEN hand count zero", input: "4k4/9/9/9/9/9/9/9/4K4 b 0P" },
+  { name: "SFEN hand count with leading zero", input: "4k4/9/9/9/9/9/9/9/4K4 b 01P" },
+  // The king is never dropped, in any spelling.
+  { name: "USI king drop", input: "K*5e" },
+  // A full origin is two digits; a one-digit origin is neither
+  // the plain nor the disambiguated form.
+  { name: "kifu with a one-digit origin", input: "P-766" },
+  // Gote has no pawn that can move to 7六 on the second move.
+  { name: "kifu repeats the opening move for gote", input: "P-76 P-76" },
 ];
 
 // Accepted spellings and the canonical forms they redirect to.
 export const kifuCases: readonly KifuCase[] = [
   {
     name: "canonical hyphenated form is a fixed point",
+    inputKind: "kif",
     input: "P-76 P-34",
     kifu: "P-76 P-34",
     kifuJapanese: "☗7六歩☖3四歩",
   },
   {
     name: "hyphenless form gains the hyphen",
+    inputKind: "kif",
     input: "P76 P34",
     kifu: "P-76 P-34",
     kifuJapanese: "☗7六歩☖3四歩",
   },
   {
     name: "piece-square form becomes piece-destination digits",
+    inputKind: "kif",
     input: "P7f P3d",
     kifu: "P-76 P-34",
     kifuJapanese: "☗7六歩☖3四歩",
   },
   {
     name: "USI form becomes piece-destination digits",
+    inputKind: "usi-kifu",
     input: "7g7f 3c3d",
     kifu: "P-76 P-34",
     kifuJapanese: "☗7六歩☖3四歩",
   },
   {
     name: "Japanese form with fullwidth digits and triangle markers",
+    inputKind: "japanese-kifu",
     input: "▲７六歩△３四歩",
     kifu: "P-76 P-34",
     kifuJapanese: "☗7六歩☖3四歩",
@@ -1042,6 +1138,7 @@ export const kifuCases: readonly KifuCase[] = [
     // A promoted piece moving on keeps its leading "+" in the
     // canonical form and its promoted name in Japanese.
     name: "promoted bishop keeps its mark",
+    inputKind: "kif",
     input: "P-76 P-34 Bx22+ P-54 +B-33",
     kifu: "P-76 P-34 Bx22+ P-54 +B-33",
     kifuJapanese: "☗7六歩☖3四歩☗2二角成☖5四歩☗3三馬",
@@ -1050,6 +1147,7 @@ export const kifuCases: readonly KifuCase[] = [
     // Transposition, first order: the same position as the next
     // case, reached by independent pawn moves in the other order.
     name: "transposition order one",
+    inputKind: "kif",
     input: "P-76 P-34 P-26 P-84",
     kifu: "P-76 P-34 P-26 P-84",
     kifuJapanese: "☗7六歩☖3四歩☗2六歩☖8四歩",
@@ -1057,6 +1155,7 @@ export const kifuCases: readonly KifuCase[] = [
   },
   {
     name: "transposition order two",
+    inputKind: "kif",
     input: "P-26 P-84 P-76 P-34",
     kifu: "P-26 P-84 P-76 P-34",
     kifuJapanese: "☗2六歩☖8四歩☗7六歩☖3四歩",
@@ -1065,6 +1164,7 @@ export const kifuCases: readonly KifuCase[] = [
   {
     // One move only: gote to move at move number 2.
     name: "single canonical move",
+    inputKind: "kif",
     input: "P-76",
     kifu: "P-76",
     kifuJapanese: "☗7六歩",
@@ -1074,6 +1174,7 @@ export const kifuCases: readonly KifuCase[] = [
     // canonical form writes the full origin and the Japanese
     // form the natural 左 mark.
     name: "ambiguous gold writes its full origin",
+    inputKind: "usi-kifu",
     input: "6i5h",
     kifu: "G-5869",
     kifuJapanese: "☗5八金左",
@@ -1082,6 +1183,7 @@ export const kifuCases: readonly KifuCase[] = [
     // Declining the bishop promotion is canonically "=" in the
     // hyphenated form and 不成 in Japanese, from either input.
     name: "declined bishop promotion from Japanese input",
+    inputKind: "japanese-kifu",
     input: "☗7六歩☖3四歩☗2二角不成",
     kifu: "P-76 P-34 Bx22=",
     kifuJapanese: "☗7六歩☖3四歩☗2二角不成",
@@ -1089,6 +1191,7 @@ export const kifuCases: readonly KifuCase[] = [
   {
     // Concatenated USI needs no separators at all.
     name: "concatenated USI form",
+    inputKind: "usi-kifu",
     input: "7g7f3c3d8h2b+3a2b",
     kifu: "P-76 P-34 Bx22+ Sx22",
     kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
@@ -1096,6 +1199,7 @@ export const kifuCases: readonly KifuCase[] = [
   {
     // Slash-separated USI is kifu, not SFEN.
     name: "slash-separated USI form",
+    inputKind: "usi-kifu",
     input: "7g7f/3c3d/8h2b+/3a2b",
     kifu: "P-76 P-34 Bx22+ Sx22",
     kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
@@ -1103,6 +1207,7 @@ export const kifuCases: readonly KifuCase[] = [
   {
     // Underscore-separated USI likewise.
     name: "underscore-separated USI form",
+    inputKind: "usi-kifu",
     input: "7g7f_3c3d_8h2b+_3a2b",
     kifu: "P-76 P-34 Bx22+ Sx22",
     kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
@@ -1110,6 +1215,7 @@ export const kifuCases: readonly KifuCase[] = [
   {
     // Japanese without side markers, halfwidth file digits.
     name: "Japanese form without side markers",
+    inputKind: "japanese-kifu",
     input: "7六歩3四歩2二角成同銀",
     kifu: "P-76 P-34 Bx22+ Sx22",
     kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀",
@@ -1121,8 +1227,29 @@ export const kifuCases: readonly KifuCase[] = [
     // input is canonically 竜; captures on the previous square
     // are 同歩 and 同飛.
     name: "dragon move, 龍 input canonicalises to 竜",
+    inputKind: "japanese-kifu",
     input: "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二龍",
     kifu: "P-76 P-34 P-26 P-84 P-25 P-85 P-24 Px24 Rx24 G-32 Rx22+ G-42 +R-32",
     kifuJapanese: "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二竜",
+  },
+  {
+    // The king steps to 5八 between its golds; only the king
+    // moves there as 玉, so no disambiguation appears.
+    name: "king step from USI input",
+    inputKind: "usi-kifu",
+    input: "5i5h",
+    kifu: "K-58",
+    kifuJapanese: "☗5八玉",
+    canonical: "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B2K2R1/LNSG1GSNL w -",
+  },
+  {
+    // After the bishop exchange sente pushes the 2 pawn and
+    // gote drops the captured bishop on 4五. No gote bishop
+    // stands on the board, so the Japanese form carries no 打.
+    name: "gote bishop drop after the exchange",
+    inputKind: "kif",
+    input: "P-76 P-34 Bx22+ Sx22 P-26 B*45",
+    kifu: "P-76 P-34 Bx22+ Sx22 P-26 B*45",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀☗2六歩☖4五角",
   },
 ];

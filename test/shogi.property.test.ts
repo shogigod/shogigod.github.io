@@ -58,6 +58,23 @@ function expectPositionInvariants(data: ShogiData): void {
   }
   expect(data.moveKinds.checks).toBe(data.checkingMoves.length);
   expect(data.moveKinds.captures).toBe(data.capturingMoves.length);
+  // Drops and promotions are read off the USI notation itself:
+  // "*" marks a drop and a trailing "+" marks promotion.
+  expect(data.moveKinds.drops).toBe(data.legalMoves.filter((m) => m.includes("*")).length);
+  expect(data.moveKinds.promotions).toBe(data.legalMoves.filter((m) => m.endsWith("+")).length);
+  // No two legal moves share a Japanese label or a canonical
+  // token; the disambiguation rules exist to keep names unique.
+  expect(new Set(data.legalMoveSuccessors.map((m) => m.japanese)).size).toBe(data.legalMoveCount);
+  expect(new Set(data.legalMoveSuccessors.map((m) => m.token)).size).toBe(data.legalMoveCount);
+  for (const successor of data.legalMoveSuccessors) {
+    expect(successor.token).toMatch(/^\+?[PLNSGBRK](?:-|\*|x)[1-9][1-9](?:[1-9][1-9])?[+=]?$/);
+    // A drop token drops the piece its USI move drops, on the
+    // same square; a capture token carries x, others never do.
+    if (successor.move.includes("*")) {
+      expect(successor.token.startsWith(`${successor.move[0]}*`)).toBe(true);
+    }
+    expect(successor.token.includes("x")).toBe(data.capturingMoves.includes(successor.move));
+  }
   // Material balance is the difference of the two scores.
   expect(data.materialBalance).toBe(data.materialSente - data.materialGote);
   // Hash is always 16 lowercase hex digits.

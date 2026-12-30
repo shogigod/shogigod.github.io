@@ -191,3 +191,27 @@ test("test, mutation and browser configs stay in their lanes", () => {
   assert.match(playwright, /127\.0\.0\.1:4322/);
   assert.doesNotMatch(playwright, /github\.io/);
 });
+
+// Import boundary: tests reach the core only through its public
+// window, never through src/shogi/* internals, so the suite
+// measures the permalink surface a reader of the site gets. The
+// one app import is the input machine, a unit in its own right.
+test("tests import the core only through the public window", () => {
+  for (const file of collect(path.join(repoRoot, "test"))) {
+    const source = fs.readFileSync(file, "utf8");
+    for (const match of source.matchAll(/from\s+"(\.[^"]+)"/g)) {
+      const specifier = match[1]!;
+      assert.ok(
+        specifier === "../src/shogi" ||
+          specifier === "../app/input-machine" ||
+          specifier.startsWith("./conformance/"),
+        `${file}: ${specifier}`,
+      );
+    }
+  }
+  // Browser tests drive the served site, not the core.
+  for (const file of collect(path.join(repoRoot, "e2e"))) {
+    const source = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /from\s+"\.\./, file);
+  }
+});

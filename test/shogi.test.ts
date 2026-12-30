@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeQueryValue, parseShogi } from "../src/shogi";
+import { encodeQueryValue, normalizeSfen, parseShogi } from "../src/shogi";
 
 describe("shogi positions (position only)", () => {
   it("start position has 30 legal moves", () => {
@@ -450,5 +450,60 @@ describe("canonical permalink forms", () => {
     expect(encodeQueryValue("")).toBe("");
     // ☗ is U+2617, UTF-8 E2 98 97, percent-encoded byte by byte.
     expect(encodeQueryValue("☗7六歩")).toBe("%E2%98%977%E5%85%AD%E6%AD%A9");
+  });
+});
+
+describe("normalizeSfen", () => {
+  // Board fixture built by square: index 0 is 9一, files run
+  // 9 to 1 across a rank, ranks run 一 to 九.
+  function boardWith(
+    pieces: readonly { square: string; type: string; promoted: boolean; sente: boolean }[],
+  ) {
+    const board: ({ type: string; promoted: boolean; sente: boolean } | null)[] = Array.from(
+      { length: 81 },
+      () => null,
+    );
+    for (const piece of pieces) {
+      const file = Number(piece.square[0]);
+      const rank = Number(piece.square[1]);
+      board[(rank - 1) * 9 + (9 - file)] = {
+        type: piece.type,
+        promoted: piece.promoted,
+        sente: piece.sente,
+      };
+    }
+    return board;
+  }
+
+  it("writes maximal empty runs, promotion marks and side case", () => {
+    const board = boardWith([
+      { square: "51", type: "K", promoted: false, sente: false },
+      { square: "55", type: "B", promoted: true, sente: true },
+      { square: "59", type: "K", promoted: false, sente: true },
+      { square: "91", type: "L", promoted: false, sente: false },
+      { square: "19", type: "L", promoted: true, sente: true },
+    ]);
+    // Hands come out RBGSNLP, sente before gote, however the map
+    // was built; a count of one carries no digit and a zero
+    // count is omitted entirely.
+    const hands = new Map([
+      ["P", { sente: 2, gote: 1 }],
+      ["R", { sente: 0, gote: 1 }],
+      ["G", { sente: 1, gote: 0 }],
+    ]);
+    expect(normalizeSfen(board, "b", hands)).toBe("l3k4/9/9/9/4+B4/9/9/9/4K3+L b G2Prp");
+  });
+
+  it("writes an empty board and empty hands in full", () => {
+    expect(normalizeSfen(boardWith([]), "w", new Map())).toBe("9/9/9/9/9/9/9/9/9 w -");
+    // A hand map holding only zeros is still empty hands.
+    expect(normalizeSfen(boardWith([]), "b", new Map([["P", { sente: 0, gote: 0 }]]))).toBe(
+      "9/9/9/9/9/9/9/9/9 b -",
+    );
+  });
+
+  it("keeps two-digit hand counts", () => {
+    const hands = new Map([["P", { sente: 18, gote: 10 }]]);
+    expect(normalizeSfen(boardWith([]), "b", hands)).toBe("9/9/9/9/9/9/9/9/9 b 18P10p");
   });
 });
