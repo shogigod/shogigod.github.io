@@ -115,7 +115,15 @@ function usePositionQuery() {
         ? `?sfen=${encodeQueryValue(result.value.canonical)}`
         : `?moves=${encodeQueryValue(result.value.kifu ?? "")}`
       : null;
-  return { result, inputValue, canonicalSearch };
+  // Successors of a moves position (and of the initial position on
+  // the top page) are moves permalinks, never SFEN.
+  const movesBase =
+    result.ok && query.moves !== null
+      ? (result.value.kifu ?? "")
+      : query.sfen === null && query.moves === null
+        ? ""
+        : null;
+  return { result, inputValue, canonicalSearch, movesBase };
 }
 
 // Canonical permalink redirect and document title.
@@ -134,9 +142,10 @@ function usePositionEffects(
   }, [canonicalSearch]);
 
   useEffect(() => {
-    document.title = result.ok
-      ? `Shogi: ${result.value.sideToMove} to move, ${result.value.status} | Shogigod`
-      : "Shogigod";
+    document.title =
+      result.ok && result.value.kifu !== null && result.value.kifu !== ""
+        ? `${result.value.kifu} | Shogigod`
+        : "Shogigod";
   }, [result]);
 }
 
@@ -186,7 +195,7 @@ function InputForm({
 
 // Position page body.
 function ShogiPage() {
-  const { result, inputValue, canonicalSearch } = usePositionQuery();
+  const { result, inputValue, canonicalSearch, movesBase } = usePositionQuery();
   const [state, send] = useMachine(inputMachine, { input: { draft: inputValue } });
   const mainRef = useRef<HTMLElement>(null);
   usePositionEffects(canonicalSearch, result);
@@ -196,7 +205,11 @@ function ShogiPage() {
       <h1>
         <a href="/">Shogigod</a>
       </h1>
-      {!result.ok ? <p role="alert">{result.error}</p> : <PositionView data={result.value} />}
+      {!result.ok ? (
+        <p role="alert">{result.error}</p>
+      ) : (
+        <PositionView data={result.value} movesBase={movesBase} />
+      )}
       <InputForm
         draft={state.context.draft}
         onChange={(value) => send({ type: "CHANGE", value })}
@@ -229,15 +242,25 @@ function Board({ data: d }: { data: ShogiData }) {
   );
 }
 
-// Legal moves link to the resulting position permalink.
-function LegalMoves({ data: d }: { data: ShogiData }) {
+// Legal moves link to the resulting position: a moves permalink
+// when the current position is reached by moves, else SFEN.
+function LegalMoves({ data: d, movesBase }: { data: ShogiData; movesBase: string | null }) {
   return (
     <>
       <h2>{d.legalMoveCount}</h2>
       <ul className="moves">
         {d.legalMoveSuccessors.map((move) => (
           <li key={move.move}>
-            <a href={`/?sfen=${encodeQueryValue(move.canonical)}`} title={move.move}>
+            <a
+              href={
+                movesBase === null
+                  ? `/?sfen=${encodeQueryValue(move.canonical)}`
+                  : `/?moves=${encodeQueryValue(
+                      movesBase === "" ? move.token : `${movesBase} ${move.token}`,
+                    )}`
+              }
+              title={move.move}
+            >
               {move.japanese}
             </a>
           </li>
@@ -248,11 +271,11 @@ function LegalMoves({ data: d }: { data: ShogiData }) {
 }
 
 // Board and legal moves; nothing else.
-function PositionView({ data: d }: { data: ShogiData }) {
+function PositionView({ data: d, movesBase }: { data: ShogiData; movesBase: string | null }) {
   return (
     <>
       <Board data={d} />
-      <LegalMoves data={d} />
+      <LegalMoves data={d} movesBase={movesBase} />
     </>
   );
 }

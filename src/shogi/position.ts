@@ -10,6 +10,7 @@ import {
 import { normalizeSfen } from "./canonical";
 import type { ShogiData } from "./data";
 import { shogiJapaneseNotation } from "./japanese";
+import { canonicalKifuToken } from "./notation";
 import { shogiAttackedCount, shogiKingAttacked, type ShogiMove } from "./moves";
 import {
   SHOGI_GLYPHS,
@@ -135,6 +136,7 @@ function legalMoveSuccessors(
   return sorted.map((move) => ({
     move: move.notation,
     japanese: shogiJapaneseNotation(move, context.moves, context.senteToMove),
+    token: canonicalKifuToken(move, context.moves, !move.drop && context.board[move.to] !== null),
     canonical: normalizeSfen(
       move.board,
       context.senteToMove ? "w" : "b",

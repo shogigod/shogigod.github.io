@@ -16,6 +16,7 @@ test("moves permalink shows position and input value", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Shogigod" })).toBeVisible();
   await expect(page.getByLabel("position")).toHaveValue("P-76 P-34");
   await expect(page.getByRole("heading", { name: /^\d+$/ })).toBeVisible();
+  await expect(page).toHaveTitle("P-76 P-34 | Shogigod");
 });
 
 // Every non-canonical spelling redirects to the canonical permalink.
@@ -55,13 +56,11 @@ test("illegal input shows an alert and does not redirect", async ({ page }) => {
   await expect(page).toHaveURL(/\?moves=P-75$/);
 });
 
-test("legal move links are canonical SFEN permalinks without %20", async ({ page }) => {
+test("legal move links from a moves position are moves permalinks", async ({ page }) => {
   await page.goto("/?moves=P-76");
   const link = page.getByRole("link", { name: "3四歩" });
   await expect(link).toBeVisible();
-  const href = await link.getAttribute("href");
-  expect(href).toMatch(/^\/?\?sfen=/);
-  expect(href).not.toContain("%20");
+  await expect(link).toHaveAttribute("href", "/?moves=P-76+P-34");
 });
 
 test("top page is the initial position without a redirect", async ({ page }) => {
@@ -89,6 +88,7 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   await expect(page.getByRole("link", { name: "Shogigod" })).toHaveAttribute("href", "/");
   await expect(page.getByText("Gote hand: none")).toBeVisible();
   await expect(page.getByText("Sente hand: none")).toBeVisible();
+  await expect(page.getByRole("link", { name: "7六歩" })).toHaveAttribute("href", "/?moves=P-76");
 });
 
 test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) => {

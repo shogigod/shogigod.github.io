@@ -31,6 +31,8 @@ export interface ShogiData {
     readonly canonical: string;
     /** Natural Japanese notation, e.g. 7六歩, 5八金左, 2二角不成. */
     readonly japanese: string;
+    /** Canonical compact kifu token, e.g. P-76, Bx22+, B*45. */
+    readonly token: string;
   }[];
   readonly boardDiagram: string;
   /** Board cells by rank (一 to 九), files 9 to 1; glyph is the kanji. */
