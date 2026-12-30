@@ -225,6 +225,26 @@ describe("successor order and display data", () => {
   });
 });
 
+describe("successor token round-trip", () => {
+  it("appending a successor token reaches exactly that successor", () => {
+    for (const base of ["", "P-76", "P-76 P-34", "P-76 P-34 Bx22+ Sx22"]) {
+      const r = parseShogi(
+        base === "" ? "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -" : base,
+      );
+      expect(r.ok, base).toBe(true);
+      if (!r.ok) continue;
+      for (const successor of r.value.legalMoveSuccessors) {
+        const kifu = base === "" ? successor.token : `${base} ${successor.token}`;
+        const next = parseShogi(kifu);
+        expect(next.ok, kifu).toBe(true);
+        if (!next.ok) continue;
+        expect(next.value.canonical, kifu).toBe(successor.canonical);
+        expect(next.value.kifu, kifu).toBe(kifu);
+      }
+    }
+  });
+});
+
 describe("shogi BOD board", () => {
   it("renders BOD with both hands and move number", () => {
     const r = parseShogi("▲７六歩 △３四歩 ▲２二角成 △同銀");
