@@ -91,6 +91,41 @@ function usePositionEffects(
   });
 }
 
+// Home button at the left, language dropdown at the right.
+function TopBar({
+  lang,
+  navigate,
+  langHref,
+}: {
+  lang: string;
+  navigate: (href: string) => void;
+  langHref: (next: string) => string;
+}) {
+  const home = lang === "ja" ? "/?lang=ja" : "/";
+  return (
+    <nav className="lang-switcher">
+      <a
+        href={home}
+        aria-label="Home"
+        onClick={(event) => {
+          event.preventDefault();
+          navigate(home);
+        }}
+      >
+        ⌂
+      </a>
+      <select
+        aria-label="Language"
+        value={lang}
+        onChange={(event) => navigate(langHref(event.target.value))}
+      >
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+    </nav>
+  );
+}
+
 // Position page body.
 function ShogiPage() {
   // SPA navigation: the search string is state, history is pushed,
@@ -120,16 +155,7 @@ function ShogiPage() {
   }
   return (
     <Shell>
-      <nav className="lang-switcher">
-        <select
-          aria-label="Language"
-          value={lang}
-          onChange={(event) => navigate(langHref(event.target.value))}
-        >
-          <option value="en">English</option>
-          <option value="ja">日本語</option>
-        </select>
-      </nav>
+      <TopBar lang={lang} navigate={navigate} langHref={langHref} />
       {!result.ok ? (
         <p role="alert">{result.error}</p>
       ) : (
