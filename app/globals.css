@@ -93,7 +93,7 @@ li {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -204,4 +204,9 @@ li {
   font-weight: bold;
   text-decoration: none;
   color: inherit;
+}
+
+/* Gote stand: left from gote's seat is right on screen. */
+.hand.gote {
+  justify-content: flex-end;
 }
