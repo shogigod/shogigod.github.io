@@ -126,7 +126,7 @@ li {
   margin: 0 auto;
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   padding: 0;
   list-style: none;
   text-align: center;
@@ -177,8 +177,18 @@ li {
 /* Language switcher at the top. */
 .lang-switcher {
   display: flex;
-  gap: 1rem;
-  justify-content: center;
+  justify-content: flex-end;
+}
+/* Every component defaults to the board width. */
+.shell {
+  width: var(--board-size, min(36rem, calc(100vw - 2rem)));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100dvh;
+  padding: 1rem 0;
+  text-align: center;
 }
 .lang-switcher a[aria-current="true"] {
   font-weight: bold;

@@ -3,6 +3,7 @@
 // Board, piece stands, and legal move list.
 
 import { useState } from "react";
+import { LegalMoves } from "./moves";
 import { encodeQueryValue, type ShogiData } from "../src/shogi";
 
 // URL form of canonical kifu: hyphens and "=" dropped, URL only.
@@ -10,10 +11,10 @@ export function urlKifu(kifu: string): string {
   return kifu.replaceAll("-", "").replaceAll("=", "");
 }
 
-type Successor = ShogiData["legalMoveSuccessors"][number];
+export type Successor = ShogiData["legalMoveSuccessors"][number];
 
 // Successor permalink: kifu when reached by moves, else SFEN.
-function successorHref(move: Successor, movesBase: string | null, lang: string): string {
+export function successorHref(move: Successor, movesBase: string | null, lang: string): string {
   const base =
     movesBase === null
       ? `/?sfen=${encodeQueryValue(move.canonical)}`
@@ -226,38 +227,6 @@ function BoardTable({
         ))}
       </tbody>
     </table>
-  );
-}
-
-// Legal moves link to the resulting position.
-function LegalMoves({
-  data: d,
-  movesBase,
-  lang,
-  navigate,
-}: {
-  data: ShogiData;
-  movesBase: string | null;
-  lang: string;
-  navigate: (href: string) => void;
-}) {
-  return (
-    <ul className="moves">
-      {d.legalMoveSuccessors.map((move) => (
-        <li key={move.move}>
-          <a
-            href={successorHref(move, movesBase, lang)}
-            title={move.move}
-            onClick={(event) => {
-              event.preventDefault();
-              navigate(successorHref(move, movesBase, lang));
-            }}
-          >
-            {lang === "ja" ? move.japanese : move.token}
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 

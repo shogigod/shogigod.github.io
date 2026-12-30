@@ -14,11 +14,7 @@ const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL 
 // Page shell: centred narrow column filling the viewport height, so
 // the page fits vertically without a scrollbar in principle.
 function Shell({ children }: { children: ReactNode }) {
-  return (
-    <main className="mx-auto flex h-dvh w-[min(36rem,calc(100%-2rem))] flex-col gap-3 py-4 text-center max-sm:w-[calc(100%-1.5rem)]">
-      {children}
-    </main>
-  );
+  return <main className="shell">{children}</main>;
 }
 
 export default function Page() {
