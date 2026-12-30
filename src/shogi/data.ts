@@ -65,7 +65,7 @@ export interface ShogiData {
    * marks a drop ("B*55"), an "x" a capture ("Bx22+", "Bx22=" declining
    * promotion), a leading "+" a
    * promoted piece ("+P-76"), a trailing "+" promotion, and a full
-   * origin written out after the destination ("G-5869") appears only
+   * origin written out before the hyphen ("G69-58") appears only
    * where the move would otherwise be ambiguous. No move token
    * contains a space, so spaces separate moves.
    */

@@ -2245,7 +2245,7 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   },
   // Gold and king never promote, even with the origin written
   // out; a drop never declines a promotion either.
-  { name: "kifu gold promotes", input: "G-5869+" },
+  { name: "kifu gold promotes", input: "G69-58+" },
   { name: "kifu king promotes", input: "K-58+" },
   {
     name: "kifu drop declines a promotion",
@@ -2284,7 +2284,7 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   // A leading "+" names a promoted piece: the pawn that opens
   // the game is unpromoted, and a gold is never promoted.
   { name: "kifu promoted mark on an unpromoted pawn", input: "+P-76" },
-  { name: "kifu promoted mark on a gold", input: "+G-5869" },
+  { name: "kifu promoted mark on a gold", input: "+G69-58" },
   // "x" marks a capture: 7六 is empty, so the opening pawn
   // move captures nothing and may not carry the mark.
   { name: "kifu capture mark on a non-capture", input: "Px76" },
@@ -2388,7 +2388,7 @@ export const kifuCases: readonly KifuCase[] = [
     name: "ambiguous gold writes its full origin",
     inputKind: "usi-kifu",
     input: "6i5h",
-    kifu: "G-5869",
+    kifu: "G69-58",
     kifuJapanese: "☗5八金左",
   },
   {
@@ -2511,7 +2511,7 @@ export const kifuCases: readonly KifuCase[] = [
     name: "ambiguous gold from the right writes its full origin",
     inputKind: "usi-kifu",
     input: "4i5h",
-    kifu: "G-5849",
+    kifu: "G49-58",
     kifuJapanese: "☗5八金右",
   },
   {
@@ -2607,14 +2607,14 @@ export const kifuCases: readonly KifuCase[] = [
     name: "ambiguous silver from the left writes its full origin",
     inputKind: "usi-kifu",
     input: "5g5f 3c3d 7i6h 4c4d 3i4h 5c5d 6h5g",
-    kifu: "P-56 P-34 S-68 P-44 S-48 P-54 S-5768",
+    kifu: "P-56 P-34 S-68 P-44 S-48 P-54 S68-57",
     kifuJapanese: "☗5六歩☖3四歩☗6八銀☖4四歩☗4八銀☖5四歩☗5七銀左",
   },
   {
     name: "ambiguous silver from the right writes its full origin",
     inputKind: "usi-kifu",
     input: "5g5f 3c3d 7i6h 4c4d 3i4h 5c5d 4h5g",
-    kifu: "P-56 P-34 S-68 P-44 S-48 P-54 S-5748",
+    kifu: "P-56 P-34 S-68 P-44 S-48 P-54 S48-57",
     kifuJapanese: "☗5六歩☖3四歩☗6八銀☖4四歩☗4八銀☖5四歩☗5七銀右",
   },
   {
@@ -2625,14 +2625,14 @@ export const kifuCases: readonly KifuCase[] = [
     name: "ambiguous gote gold from the left writes its full origin",
     inputKind: "usi-kifu",
     input: "5i5h 4a5b",
-    kifu: "K-58 G-5241",
+    kifu: "K-58 G41-52",
     kifuJapanese: "☗5八玉☖5二金左",
   },
   {
     name: "ambiguous gote gold from the right writes its full origin",
     inputKind: "usi-kifu",
     input: "5i5h 6a5b",
-    kifu: "K-58 G-5261",
+    kifu: "K-58 G61-52",
     kifuJapanese: "☗5八玉☖5二金右",
   },
   {
@@ -2643,8 +2643,8 @@ export const kifuCases: readonly KifuCase[] = [
     // promotion on the 3 rank.
     name: "ambiguous knight capture writes its full origin",
     inputKind: "kif",
-    input: "P-76 P-34 P-36 P-84 N-77 P-85 N-65 P-44 N-37 P-64 N-45 P-74 Nx5365=",
-    kifu: "P-76 P-34 P-36 P-84 N-77 P-85 N-65 P-44 N-37 P-64 N-45 P-74 Nx5365=",
+    input: "P-76 P-34 P-36 P-84 N-77 P-85 N-65 P-44 N-37 P-64 N-45 P-74 N65x53=",
+    kifu: "P-76 P-34 P-36 P-84 N-77 P-85 N-65 P-44 N-37 P-64 N-45 P-74 N65x53=",
     kifuJapanese:
       "☗7六歩☖3四歩☗3六歩☖8四歩☗7七桂☖8五歩☗6五桂☖4四歩☗3七桂☖6四歩☗4五桂☖7四歩☗5三桂左不成",
   },

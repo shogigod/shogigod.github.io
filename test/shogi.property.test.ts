@@ -85,7 +85,7 @@ function expectPositionInvariants(data: ShogiData): void {
   expect(new Set(data.legalMoveSuccessors.map((m) => m.japanese)).size).toBe(data.legalMoveCount);
   expect(new Set(data.legalMoveSuccessors.map((m) => m.token)).size).toBe(data.legalMoveCount);
   for (const successor of data.legalMoveSuccessors) {
-    expect(successor.token).toMatch(/^\+?[PLNSGBRK](?:-|\*|x)[1-9][1-9](?:[1-9][1-9])?[+=]?$/);
+    expect(successor.token).toMatch(/^\+?[PLNSGBRK](?:[1-9][1-9])?(?:-|\*|x)[1-9][1-9][+=]?$/);
     // A drop token drops the piece its USI move drops, on the
     // same square; a capture token carries x, others never do.
     if (successor.move.includes("*")) {
@@ -498,7 +498,7 @@ describe("shogi property tests", () => {
         const kifu = byUsi.kifu!;
         expect(kifu.split(" ")).toHaveLength(usiMoves.length);
         for (const token of kifu.split(" ")) {
-          expect(token).toMatch(/^\+?[PLNSGBRK](?:-|\*|x)[1-9][1-9](?:[1-9][1-9])?[+=]?$/);
+          expect(token).toMatch(/^\+?[PLNSGBRK](?:[1-9][1-9])?(?:-|\*|x)[1-9][1-9][+=]?$/);
         }
         const byKifu = mustParse(kifu);
         expect(byKifu.canonical).toBe(data.canonical);

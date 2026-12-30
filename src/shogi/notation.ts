@@ -63,7 +63,7 @@ export interface JapaneseMoveSpec {
  * a promoted piece, a
  * trailing "+" promotion, a trailing "=" declining an available
  * promotion (canonical; omitting it redirects), and a full origin
- * written out after the destination ("G-5869") disambiguates.
+ * written out before the hyphen ("G69-58") disambiguates.
  * No parentheses.
  */
 // File/rank text to board index.
@@ -74,13 +74,19 @@ function squareIndex(file: string, rank: string): number {
 }
 
 export function parseCompactMove(token: string): JapaneseMoveSpec | null {
-  const match = token.match(/^(\+)?([PLNSGBRK])([x*-])?([1-9])([1-9a-i])([1-9][1-9a-i])?([+=])?$/);
+  const match = token.match(
+    /^(\+)?([PLNSGBRK])(?:([1-9][1-9a-i])([x-])?|([x*-]))?([1-9][1-9a-i])([+=])?$/,
+  );
   if (match === null) return null;
-  const [, promotedMark, pieceType, kindMark, fileText, rankText, originText, suffix] =
+  const [, promotedMark, pieceType, originText, originMark, kindMark, destText, suffix] =
     match as unknown as (string | undefined)[];
+  // Origin, when written, precedes the hyphen: "G69-58".
+  const mark = originMark ?? kindMark;
+  const fileText = destText![0];
+  const rankText = destText![1];
   const wasPromoted = promotedMark === "+";
-  const drop = kindMark === "*";
-  const capture = kindMark === "x" ? true : null;
+  const drop = mark === "*";
+  const capture = mark === "x" ? true : null;
   if (wasPromoted && !"PLNSBR".includes(pieceType!)) return null;
   if (drop && (wasPromoted || suffix !== undefined || originText !== undefined)) return null;
   if (suffix !== undefined && (wasPromoted || !"PLNSBR".includes(pieceType!))) return null;
@@ -129,5 +135,5 @@ export function canonicalKifuToken(
       ? `${shogiFileOf(move.from)}${shogiRankOf(move.from)}`
       : "";
   const suffix = move.promote ? "+" : promotionChoice(move, legal) ? "=" : "";
-  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${move.drop ? "*" : capture ? "x" : "-"}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${origin}${suffix}`;
+  return `${move.wasPromoted ? "+" : ""}${move.pieceType}${origin}${move.drop ? "*" : capture ? "x" : "-"}${shogiFileOf(move.to)}${shogiRankOf(move.to)}${suffix}`;
 }

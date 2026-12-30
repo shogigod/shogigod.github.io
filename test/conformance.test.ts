@@ -383,8 +383,8 @@ function expectDerivedFacts(data: ReturnType<typeof mustParse>): void {
   // Token and Japanese label definitions, per successor: the
   // token names the moving piece (leading "+" when promoted),
   // "-" for a plain move, "*" for a drop, "x" exactly on a
-  // capture, the destination digits, an origin suffix only as
-  // the true origin, trailing "+" exactly on promotion and
+  // capture, an origin prefix only as the true origin, the
+  // destination digits, trailing "+" exactly on promotion and
   // "=" exactly on declining one. The Japanese label starts
   // with the destination, names the piece by its glyph, ends
   // 成 on promotion, 不成 on declining, and carries 打 exactly
@@ -397,8 +397,8 @@ function expectDerivedFacts(data: ReturnType<typeof mustParse>): void {
     const origin = drop ? null : cells[usi.charCodeAt(1) - 97]![9 - Number(usi[0])]!;
     const piece = drop ? usi[0]! : origin!.type;
     const tokenPattern = new RegExp(
-      `^${origin?.promoted ? "\\+" : ""}${piece}${drop ? "\\*" : data.capturingMoves.includes(usi) ? "x" : "-"}` +
-        `${destFile}${destRank}(?:${drop ? "" : `${usi[0]}${usi.charCodeAt(1) - 96}`})?` +
+      `^${origin?.promoted ? "\\+" : ""}${piece}(?:${drop ? "" : `${usi[0]}${usi.charCodeAt(1) - 96}`})?` +
+        `${drop ? "\\*" : data.capturingMoves.includes(usi) ? "x" : "-"}${destFile}${destRank}` +
         `${usi.endsWith("+") ? "\\+" : "(?:=)?"}$`,
     );
     expect(successor.token, usi).toMatch(tokenPattern);

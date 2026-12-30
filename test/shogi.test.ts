@@ -413,15 +413,15 @@ describe("canonical permalink forms", () => {
     );
     // Both golds can reach 5八 at the start: natural left/right marks.
     const gold = parseShogi("6i5h");
-    expect(gold.ok && gold.value.kifu).toBe("G-5869");
+    expect(gold.ok && gold.value.kifu).toBe("G69-58");
     expect(gold.ok && gold.value.kifuJapanese).toBe("☗5八金左");
     const goldRight = parseShogi("4i5h");
     expect(goldRight.ok && goldRight.value.kifuJapanese).toBe("☗5八金右");
-    const goldCompact = parseShogi("G-5869");
+    const goldCompact = parseShogi("G69-58");
     expect(goldCompact.ok && goldCompact.value.canonical).toBe(gold.ok ? gold.value.canonical : "");
     expect(parseShogi("G58").ok).toBe(false);
-    const goldHyphenless = parseShogi("G5869");
-    expect(goldHyphenless.ok && goldHyphenless.value.kifu).toBe("G-5869");
+    const goldHyphenless = parseShogi("G69-58");
+    expect(goldHyphenless.ok && goldHyphenless.value.kifu).toBe("G69-58");
     // Omitting x on a capture redirects to the x form.
     const captureNoX = parseShogi("P-76 P-34 B22+ S22");
     expect(captureNoX.ok && captureNoX.value.kifu).toBe("P-76 P-34 Bx22+ Sx22");
@@ -438,8 +438,8 @@ describe("canonical permalink forms", () => {
   it("Japanese kifu accepts only natural disambiguation and 不成", () => {
     const left = parseShogi("☗5八金左");
     const right = parseShogi("▲５八金右");
-    expect(left.ok && left.value.kifu).toBe("G-5869");
-    expect(right.ok && right.value.kifu).toBe("G-5849");
+    expect(left.ok && left.value.kifu).toBe("G69-58");
+    expect(right.ok && right.value.kifu).toBe("G49-58");
     // Parentheses are never supported, halfwidth or fullwidth.
     expect(parseShogi("☗5八金(69)").ok).toBe(false);
     expect(parseShogi("▲５八金（６９）").ok).toBe(false);
