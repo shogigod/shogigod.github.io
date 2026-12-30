@@ -148,6 +148,8 @@ li {
 .moves li {
   display: inline;
   margin: 0;
+  /* A move never breaks across lines. */
+  white-space: nowrap;
 }
 
 .moves li + li::before {
