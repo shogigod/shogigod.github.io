@@ -155,8 +155,7 @@ function PromotionChoice({
   const glyphs = GLYPHS[letter] ?? [letter, letter];
   return (
     <div className="dialog-backdrop">
-      <div className="dialog" role="dialog" aria-label="Promote?">
-        <p>Promote?</p>
+      <div className="dialog" role="dialog" aria-label="Promotion">
         <div className="dialog-actions">
           {promotion.map((move) => {
             const promote = move.token.endsWith("+");
