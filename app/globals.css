@@ -51,6 +51,7 @@ form div {
 }
 
 input {
+  border: 1px solid currentColor;
   min-width: 0;
   min-height: 2.75rem;
   flex: 1;
