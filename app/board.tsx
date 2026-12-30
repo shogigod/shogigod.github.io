@@ -38,6 +38,39 @@ function squareName(x: number, y: number): string {
 
 type Selection = { readonly from: string } | null;
 
+// Piece image file by glyph; gote pieces render rotated 180 degrees.
+const KOMA: Readonly<Record<string, string>> = {
+  歩: "P",
+  と: "+P",
+  香: "L",
+  杏: "+L",
+  桂: "N",
+  圭: "+N",
+  銀: "S",
+  全: "+S",
+  金: "G",
+  角: "B",
+  馬: "+B",
+  飛: "R",
+  竜: "+R",
+  玉: "K",
+  王: "K",
+};
+
+function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
+  const file = KOMA[glyph];
+  if (file === undefined) return <>{glyph}</>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={gote ? "koma gote" : "koma"}
+      src={`/koma/${file}.png`}
+      alt={glyph}
+      draggable={false}
+    />
+  );
+}
+
 // One piece stand; the side to move can select a drop.
 function HandStand({
   pieces,
@@ -56,7 +89,12 @@ function HandStand({
     <p className={gote ? "hand gote" : "hand"}>
       {pieces.map((piece) => {
         const from = `${piece.type}*`;
-        const label = piece.count > 1 ? `${piece.glyph}${piece.count}` : piece.glyph;
+        const label = (
+          <>
+            <Koma glyph={piece.glyph} />
+            {piece.count > 1 ? piece.count : null}
+          </>
+        );
         return selectable ? (
           <button
             key={piece.type}
@@ -177,7 +215,7 @@ function PromotionChoice({
                 aria-label={promote ? "Promote" : "Do not promote"}
                 onClick={() => navigate(successorHref(move, movesBase, lang))}
               >
-                {promote ? glyphs[1] : glyphs[0]}
+                <Koma glyph={promote ? glyphs[1]! : glyphs[0]!} />
               </button>
             );
           })}
@@ -207,7 +245,6 @@ function BoardTable({
             {row.map((cell, x) => {
               const square = squareName(x, y);
               const classes = [
-                cell !== null && !cell.sente ? "gote" : "",
                 selection?.from === square ? "selected" : "",
                 targets.has(square) ? "target" : "",
               ]
@@ -219,7 +256,7 @@ function BoardTable({
                   className={classes === "" ? undefined : classes}
                   onPointerDown={() => onClick(x, y)}
                 >
-                  {cell?.glyph ?? ""}
+                  {cell === null ? "" : <Koma glyph={cell.glyph} gote={!cell.sente} />}
                 </td>
               );
             })}
