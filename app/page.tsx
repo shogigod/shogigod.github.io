@@ -197,9 +197,9 @@ function ShogiPage() {
   useBoardFit(mainRef);
   return (
     <Shell mainRef={mainRef}>
-      <h1>
-        <a href="/">Shogi</a>
-      </h1>
+      <p>
+        <a href="/">Home</a>
+      </p>
       {!result.ok ? (
         <p role="alert">{result.error}</p>
       ) : (
