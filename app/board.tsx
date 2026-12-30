@@ -150,8 +150,8 @@ function PromotionChoice({
   movesBase: string | null;
   navigate: (href: string) => void;
 }) {
-  if (promotion === null) return null;
-  const letter = promotion[0].token.replace("+", "").charAt(0);
+  if (promotion === null || promotion.length === 0) return null;
+  const letter = promotion[0]!.token.replace("+", "").charAt(0);
   const glyphs = GLYPHS[letter] ?? [letter, letter];
   return (
     <div className="dialog-backdrop">
