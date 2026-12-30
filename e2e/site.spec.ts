@@ -3,7 +3,7 @@
 
 import { expect, test } from "@playwright/test";
 
-const CANONICAL_MOVES_URL = "/?kifu=P76+P34";
+const CANONICAL_MOVES_URL = "/?kifu=P76+P34&lang=en";
 const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";
 
 // Query value encoding: spaces as "+", never "%20".
@@ -31,7 +31,7 @@ const redirectCases: readonly { name: string; from: string; to: string }[] = [
   {
     name: "SFEN with a trailing ply",
     from: `/?sfen=${encodeQueryValue(`${INITIAL_SFEN} 41`)}`,
-    to: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}`,
+    to: `/?sfen=${encodeQueryValue(INITIAL_SFEN)}&lang=en`,
   },
 ];
 
@@ -52,7 +52,7 @@ test("legal move links from a moves position are moves permalinks", async ({ pag
   await page.goto("/?kifu=P76");
   const link = page.getByRole("link", { name: "☖P-34" });
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute("href", "/?kifu=P76+P34");
+  await expect(link).toHaveAttribute("href", "/?kifu=P76+P34&lang=en");
 });
 
 test("top page is the initial position without a redirect", async ({ page }) => {
@@ -84,7 +84,10 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   }
   const movesWidth = (await page.locator("ul.moves").boundingBox())!.width;
   expect(Math.abs(movesWidth - boardWidth)).toBeLessThan(1);
-  await expect(page.getByRole("link", { name: "☗P-76" })).toHaveAttribute("href", "/?kifu=P76");
+  await expect(page.getByRole("link", { name: "☗P-76" })).toHaveAttribute(
+    "href",
+    "/?kifu=P76&lang=en",
+  );
 });
 
 test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) => {
@@ -92,13 +95,13 @@ test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) =
   const canonical = "4k4/9/9/9/9/9/9/9/4K4 b RBGSNLPrbgsnlp";
   await page.goto(`/?sfen=${encodeQueryValue(scrambled)}`);
   await expect(page).toHaveURL(
-    new RegExp(`\\?sfen=${encodeQueryValue(canonical).replace(/[?+]/g, "\\$&")}$`),
+    new RegExp(`\\?sfen=${encodeQueryValue(canonical).replace(/[?+]/g, "\\$&")}&lang=en$`),
   );
 });
 
 test("capture without x redirects to the x form", async ({ page }) => {
   await page.goto("/?kifu=P76+P34+B22%2B+S22");
-  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B\+Sx22$/);
+  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B\+Sx22&lang=en$/);
 });
 
 test("illegal SFEN shows an alert and does not redirect", async ({ page }) => {
@@ -115,7 +118,7 @@ test("clicking a piece and its destination moves there", async ({ page }) => {
   const cells = page.locator("table.board td");
   await cells.nth(6 * 9 + 2).click();
   await cells.nth(5 * 9 + 2).click();
-  await expect(page).toHaveURL(/\?kifu=P76$/);
+  await expect(page).toHaveURL(/\?kifu=P76&lang=en$/);
 });
 
 test("promotion choice offers both moves", async ({ page }) => {
@@ -125,7 +128,7 @@ test("promotion choice offers both moves", async ({ page }) => {
   await cells.nth(1 * 9 + 7).click();
   await expect(page.locator(".dialog button")).toHaveCount(2);
   await page.getByRole("button", { name: "Promote", exact: true }).click();
-  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B$/);
+  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B&lang=en$/);
 });
 
 test("moving does not reload the page", async ({ page }) => {
@@ -134,7 +137,7 @@ test("moving does not reload the page", async ({ page }) => {
     (window as unknown as { marker: number }).marker = 42;
   });
   await page.getByRole("link", { name: "☗P-76" }).click();
-  await expect(page).toHaveURL(/\?kifu=P76$/);
+  await expect(page).toHaveURL(/\?kifu=P76&lang=en$/);
   const marker = await page.evaluate(() => (window as unknown as { marker?: number }).marker);
   expect(marker).toBe(42);
   await page.goBack();
@@ -145,7 +148,7 @@ test("the board never moves when the legal move list changes", async ({ page }) 
   await page.goto("/");
   const before = await page.getByLabel("Shogi board").boundingBox();
   await page.getByRole("link", { name: "☗P-76" }).click();
-  await expect(page).toHaveURL(/\?kifu=P76$/);
+  await expect(page).toHaveURL(/\?kifu=P76&lang=en$/);
   const after = await page.getByLabel("Shogi board").boundingBox();
   expect(after).toEqual(before);
 });
@@ -177,7 +180,7 @@ test("language dropdown switches labels without reloading", async ({ page }) => 
   const marker = await page.evaluate(() => (window as unknown as { marker?: number }).marker);
   expect(marker).toBe(7);
   await page.getByLabel("Language").selectOption("en");
-  await expect(page).toHaveURL(/\?kifu=P76\+P34$/);
+  await expect(page).toHaveURL(/\?kifu=P76\+P34&lang=en$/);
   await expect(page.getByRole("link", { name: "Bx22+" })).toBeVisible();
 });
 
@@ -185,7 +188,7 @@ test("canonical redirect preserves lang=ja and drops other lang values", async (
   await page.goto("/?kifu=P-76+P-34&lang=ja");
   await expect(page).toHaveURL(/\?kifu=P76\+P34&lang=ja$/);
   await page.goto("/?kifu=P76+P34&lang=fr");
-  await expect(page).toHaveURL(/\?kifu=P76\+P34$/);
+  await expect(page).toHaveURL(/\?kifu=P76\+P34&lang=en$/);
   await page.goto("/?lang=en");
   await expect(page).toHaveURL(/\/$/);
 });

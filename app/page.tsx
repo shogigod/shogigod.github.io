@@ -41,7 +41,7 @@ function usePositionQuery(search: string) {
   // ("?kifu=P76+P34"); spaces as "+" in the query string. The top
   // page itself never redirects.
   const lang = searchParams.get("lang") === "ja" ? "ja" : "en";
-  const langSuffix = lang === "ja" ? "&lang=ja" : "";
+  const langSuffix = `&lang=${lang}`;
   const canonicalSearch =
     result.ok && (query.sfen !== null || query.moves !== null)
       ? query.sfen !== null

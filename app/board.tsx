@@ -21,7 +21,7 @@ export function successorHref(move: Successor, movesBase: string | null, lang: s
       : `/?kifu=${encodeQueryValue(
           urlKifu(movesBase === "" ? move.token : `${movesBase} ${move.token}`),
         )}`;
-  return lang === "ja" ? `${base}&lang=ja` : base;
+  return `${base}&lang=${lang}`;
 }
 
 // USI move split: origin square or drop type, destination square.
