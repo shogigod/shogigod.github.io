@@ -56,11 +56,17 @@ function destinationOrder(move: ShogiMove): number {
   return (9 - (move.to % 9)) * 10 + Math.floor(move.to / 9) + 1;
 }
 
-// Legal moves sorted by destination square.
+// Piece order for legal moves: pawn first, king last.
+const PIECE_ORDER = "PLNSGBRK";
+
+// Legal moves sorted by piece kind, then destination square.
 function sortedMoves(moves: readonly ShogiMove[]): ShogiMove[] {
-  // Destination order; promotion before declining promotion.
+  // Piece order, promoted after its base piece; destination order
+  // within a kind; promotion before declining promotion.
   return moves.toSorted(
     (a, b) =>
+      PIECE_ORDER.indexOf(a.pieceType) - PIECE_ORDER.indexOf(b.pieceType) ||
+      Number(a.wasPromoted) - Number(b.wasPromoted) ||
       destinationOrder(a) - destinationOrder(b) ||
       Number(b.promote) - Number(a.promote) ||
       (a.notation < b.notation ? -1 : 1),

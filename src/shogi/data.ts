@@ -23,7 +23,7 @@ export interface ShogiData {
   readonly senteKingInCheck: boolean;
   readonly goteKingInCheck: boolean;
   readonly legalMoveCount: number;
-  /** USI legal moves sorted by destination square: 11–19, 21–29, …, 91–99. */
+  /** USI legal moves sorted by piece kind (pawn first, king last), then destination square. */
   readonly legalMoves: readonly string[];
   /** Each legal move with the canonical SFEN of the resulting position. */
   readonly legalMoveSuccessors: readonly {

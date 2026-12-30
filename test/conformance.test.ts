@@ -348,18 +348,25 @@ function expectDerivedFacts(data: ReturnType<typeof mustParse>): void {
   ).toEqual(
     Object.fromEntries([...counts].map(([piece, entry]) => [piece, [entry.sente, entry.gote]])),
   );
-  // Legal move views agree, sort by destination square
-  // 11–19, 21–29, …, 99, and carry unique Japanese labels and
+  // Legal move views agree, sort by piece kind (pawn first,
+  // king last) then destination square, and carry unique
+  // Japanese labels and
   // unique canonical tokens: the notation rules leave no two
   // legal moves with the same name.
   expect(data.legalMoves).toEqual(data.legalMoveSuccessors.map((move) => move.move));
   expect(data.legalMoveCount).toBe(data.legalMoves.length);
-  const destination = (move: string): number => {
-    const square = move.includes("*") ? move.slice(2) : move.slice(2, 4);
-    return Number(square[0]) * 10 + (square.charCodeAt(1) - 96);
+  const orderKey = (successor: (typeof data.legalMoveSuccessors)[number]): number => {
+    const square = successor.move.includes("*")
+      ? successor.move.slice(2)
+      : successor.move.slice(2, 4);
+    const destination = Number(square[0]) * 10 + (square.charCodeAt(1) - 96);
+    const piece = successor.token.replace("+", "")[0]!;
+    return (
+      "PLNSGBRK".indexOf(piece) * 10000 + (successor.token.startsWith("+") ? 1000 : 0) + destination
+    );
   };
-  const destinations = data.legalMoves.map(destination);
-  expect(destinations).toEqual(destinations.toSorted((a, b) => a - b));
+  const keys = data.legalMoveSuccessors.map(orderKey);
+  expect(keys).toEqual(keys.toSorted((a, b) => a - b));
   expect(new Set(data.legalMoves).size).toBe(data.legalMoves.length);
   expect(new Set(data.legalMoveSuccessors.map((move) => move.japanese)).size).toBe(
     data.legalMoveCount,

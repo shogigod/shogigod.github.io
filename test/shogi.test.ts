@@ -141,15 +141,17 @@ describe("legal move successors", () => {
     const reply = r.value.legalMoveSuccessors.find((m) => m.move === "3c3d");
     expect(reply?.canonical.endsWith(" b -")).toBe(true);
   });
-  it("legal moves sort by destination square 11–19, 21–29, …, 91–99", () => {
+  it("legal moves sort by piece kind, pawn first, then destination", () => {
     const r = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -");
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    const destinations = r.value.legalMoveSuccessors.map(({ move }) => {
+    const keys = r.value.legalMoveSuccessors.map(({ move, token }) => {
       const square = move.includes("*") ? move.slice(2) : move.slice(2, 4);
-      return Number(square[0]) * 10 + (square.charCodeAt(1) - 96);
+      const destination = Number(square[0]) * 10 + (square.charCodeAt(1) - 96);
+      return "PLNSGBRK".indexOf(token.replace("+", "")[0]!) * 10000 + destination;
     });
-    expect(destinations).toEqual(destinations.toSorted((a, b) => a - b));
+    expect(keys).toEqual(keys.toSorted((a, b) => a - b));
+    expect(r.value.legalMoveSuccessors[0]?.token).toBe("P-16");
     expect(r.value.legalMoves).toEqual(r.value.legalMoveSuccessors.map((m) => m.move));
     expect(r.value.legalMoveSuccessors[0]?.japanese).toBe("1六歩");
   });

@@ -52,9 +52,14 @@ function expectPositionInvariants(data: ShogiData): void {
   expect(data.legalMoves).toEqual(data.legalMoveSuccessors.map((m) => m.move));
   expect(data.legalMoveCount).toBe(data.legalMoves.length);
   expect(new Set(data.legalMoves).size).toBe(data.legalMoves.length);
-  // Legal moves sort by destination square.
-  const destinations = data.legalMoves.map(destinationOf);
-  expect(destinations).toEqual(destinations.toSorted((a, b) => a - b));
+  // Legal moves sort by piece kind, pawn first, then destination.
+  const keys = data.legalMoveSuccessors.map(
+    (successor) =>
+      "PLNSGBRK".indexOf(successor.token.replace("+", "")[0]!) * 10000 +
+      (successor.token.startsWith("+") ? 1000 : 0) +
+      destinationOf(successor.move),
+  );
+  expect(keys).toEqual(keys.toSorted((a, b) => a - b));
   // Every successor carries a Japanese label; the chosen successor
   // is reparsed at each step of the game below.
   for (const successor of data.legalMoveSuccessors) {
