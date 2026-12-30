@@ -65,7 +65,7 @@ function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
   if (file === undefined) return <>{glyph}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="koma" src={`/koma/${file}.png`} alt={glyph} draggable={false} />
+    <img className="koma" src={`/koma/${file}.svg`} alt={glyph} draggable={false} />
   );
 }
 

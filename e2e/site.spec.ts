@@ -268,26 +268,26 @@ test("initial board renders forty piece images, gote with a 1 suffix", async ({ 
   const bySrc = new Map<string, number>();
   for (const fact of facts) bySrc.set(fact.src, (bySrc.get(fact.src) ?? 0) + 1);
   expect(Object.fromEntries(bySrc)).toEqual({
-    "/koma/P.png": 9,
-    "/koma/P1.png": 9,
-    "/koma/L.png": 2,
-    "/koma/L1.png": 2,
-    "/koma/N.png": 2,
-    "/koma/N1.png": 2,
-    "/koma/S.png": 2,
-    "/koma/S1.png": 2,
-    "/koma/G.png": 2,
-    "/koma/G1.png": 2,
-    "/koma/B.png": 1,
-    "/koma/B1.png": 1,
-    "/koma/R.png": 1,
-    "/koma/R1.png": 1,
-    "/koma/K.png": 1,
-    "/koma/K1.png": 1,
+    "/koma/P.svg": 9,
+    "/koma/P1.svg": 9,
+    "/koma/L.svg": 2,
+    "/koma/L1.svg": 2,
+    "/koma/N.svg": 2,
+    "/koma/N1.svg": 2,
+    "/koma/S.svg": 2,
+    "/koma/S1.svg": 2,
+    "/koma/G.svg": 2,
+    "/koma/G1.svg": 2,
+    "/koma/B.svg": 1,
+    "/koma/B1.svg": 1,
+    "/koma/R.svg": 1,
+    "/koma/R1.svg": 1,
+    "/koma/K.svg": 1,
+    "/koma/K1.svg": 1,
   });
   // Kings: gote on 5一 (first row), sente on 5九 (last row).
-  expect(facts[4]).toMatchObject({ src: "/koma/K1.png", alt: "玉" });
-  const senteKing = facts.filter((fact) => fact.src === "/koma/K.png");
+  expect(facts[4]).toMatchObject({ src: "/koma/K1.svg", alt: "玉" });
+  const senteKing = facts.filter((fact) => fact.src === "/koma/K.svg");
   expect(senteKing).toHaveLength(1);
   expect(senteKing[0]).toMatchObject({ alt: "玉" });
 });
@@ -313,8 +313,8 @@ test("promoted pieces render their promoted graphics", async ({ page }) => {
     ["+L", "杏"],
     ["+P", "と"],
   ] as const) {
-    const sente = facts.filter((fact) => fact.src === `/koma/${file}.png`);
-    const gote = facts.filter((fact) => fact.src === `/koma/${file}1.png`);
+    const sente = facts.filter((fact) => fact.src === `/koma/${file}.svg`);
+    const gote = facts.filter((fact) => fact.src === `/koma/${file}1.svg`);
     expect(sente, file).toHaveLength(1);
     expect(gote, file).toHaveLength(1);
     expect(sente[0]!.alt).toBe(glyph);
@@ -343,13 +343,13 @@ test("piece stands render hand graphics and counts", async ({ page }) => {
   // Gote stand first: one of each kind, 1-suffix graphics.
   expect(handFacts[0]!.transform).toBe("none");
   expect(handFacts[0]!.images.map((image) => image.src)).toEqual([
-    "/koma/R1.png",
-    "/koma/B1.png",
-    "/koma/G1.png",
-    "/koma/S1.png",
-    "/koma/N1.png",
-    "/koma/L1.png",
-    "/koma/P1.png",
+    "/koma/R1.svg",
+    "/koma/B1.svg",
+    "/koma/G1.svg",
+    "/koma/S1.svg",
+    "/koma/N1.svg",
+    "/koma/L1.svg",
+    "/koma/P1.svg",
   ]);
   // Sente stand: RBGSNLP order, four pawns shown as 歩 with a 4.
   expect(handFacts[1]!.transform).toBe("none");
@@ -374,9 +374,9 @@ test("promotion dialog graphics and declining promotion", async ({ page }) => {
   await cells.nth(1 * 9 + 7).click();
   const promote = page.getByRole("button", { name: "Promote", exact: true });
   const decline = page.getByRole("button", { name: "Do not promote", exact: true });
-  await expect(promote.locator("img.koma")).toHaveAttribute("src", "/koma/+B.png");
+  await expect(promote.locator("img.koma")).toHaveAttribute("src", "/koma/+B.svg");
   await expect(promote.locator("img.koma")).toHaveAttribute("alt", "馬");
-  await expect(decline.locator("img.koma")).toHaveAttribute("src", "/koma/B.png");
+  await expect(decline.locator("img.koma")).toHaveAttribute("src", "/koma/B.svg");
   await expect(decline.locator("img.koma")).toHaveAttribute("alt", "角");
   await decline.click();
   await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22&lang=en$/);

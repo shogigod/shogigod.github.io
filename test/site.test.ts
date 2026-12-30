@@ -68,38 +68,38 @@ test("the canonical permalink operates in the built static site", async () => {
       assert.equal(assetResponse.status, 200, asset);
       await assetResponse.arrayBuffer();
     }
-    // Every piece graphic operates too: one PNG per kind and
+    // Every piece graphic operates too: one SVG per kind and
     // promotion per side, sente uppercase and gote with a 1 suffix
     // (SFEN names, the gote king as k). No two share a graphic.
     const komaFiles = [
-      "+B.png",
-      "+B1.png",
-      "+L.png",
-      "+L1.png",
-      "+N.png",
-      "+N1.png",
-      "+P.png",
-      "+P1.png",
-      "+R.png",
-      "+R1.png",
-      "+S.png",
-      "+S1.png",
-      "B.png",
-      "B1.png",
-      "G.png",
-      "G1.png",
-      "K.png",
-      "K1.png",
-      "L.png",
-      "L1.png",
-      "N.png",
-      "N1.png",
-      "P.png",
-      "P1.png",
-      "R.png",
-      "R1.png",
-      "S.png",
-      "S1.png",
+      "+B.svg",
+      "+B1.svg",
+      "+L.svg",
+      "+L1.svg",
+      "+N.svg",
+      "+N1.svg",
+      "+P.svg",
+      "+P1.svg",
+      "+R.svg",
+      "+R1.svg",
+      "+S.svg",
+      "+S1.svg",
+      "B.svg",
+      "B1.svg",
+      "G.svg",
+      "G1.svg",
+      "K.svg",
+      "K1.svg",
+      "L.svg",
+      "L1.svg",
+      "N.svg",
+      "N1.svg",
+      "P.svg",
+      "P1.svg",
+      "R.svg",
+      "R1.svg",
+      "S.svg",
+      "S1.svg",
     ];
     assert.deepEqual(fs.readdirSync(path.join(outDir, "koma")).toSorted(), komaFiles);
     const hashes = new Set<string>();
@@ -107,12 +107,8 @@ test("the canonical permalink operates in the built static site", async () => {
       const komaResponse = await fetch(`${origin}/koma/${file}`);
       assert.equal(komaResponse.status, 200, file);
       const bytes = Buffer.from(await komaResponse.arrayBuffer());
-      // PNG signature.
-      assert.deepEqual(
-        [...bytes.subarray(0, 8)],
-        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
-        file,
-      );
+      // SVG document.
+      assert.ok(bytes.toString("utf8").includes("<svg"), file);
       hashes.add(crypto.createHash("sha256").update(bytes).digest("hex"));
     }
     assert.equal(hashes.size, komaFiles.length);
