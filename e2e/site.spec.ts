@@ -82,6 +82,8 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   for (const hand of await page.locator(".hand").all()) {
     expect(Math.abs((await hand.boundingBox())!.width - boardWidth)).toBeLessThan(1);
   }
+  const movesWidth = (await page.locator("ul.moves").boundingBox())!.width;
+  expect(Math.abs(movesWidth - boardWidth)).toBeLessThan(1);
   await expect(page.getByRole("link", { name: "P-76" })).toHaveAttribute("href", "/?kifu=P76");
 });
 
