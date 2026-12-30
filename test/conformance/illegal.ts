@@ -124,4 +124,13 @@ export const cases: readonly IllegalPositionCase[] = [
     name: "three bishops split between the hands exceed the set",
     sfen: "4k4/9/9/9/9/9/9/9/4K4 b 2Bb",
   },
+  // Board totals beyond the set, one kind at a time; in each
+  // position the gote king stands outside every attack, so
+  // the piece total alone makes it illegal.
+  { name: "three bishops on the board exceed the set", sfen: "4k4/9/9/9/9/9/9/9/BB2K3B b -" },
+  { name: "three rooks on the board exceed the set", sfen: "4k4/9/9/9/9/9/9/9/RR2K3R b -" },
+  { name: "five silvers on the board exceed the set", sfen: "4k4/9/9/9/9/9/9/9/SSSSSK3 b -" },
+  { name: "five golds on the board exceed the set", sfen: "4k4/9/9/9/9/9/9/9/GGGGGK3 b -" },
+  { name: "five knights on the board exceed the set", sfen: "4k4/9/9/9/9/9/9/9/NNNNNK3 b -" },
+  { name: "five lances on the board exceed the set", sfen: "4k4/9/9/9/9/9/9/9/LLLL1L2K b -" },
 ];

@@ -173,4 +173,18 @@ export const cases: readonly RejectedInputCase[] = [
   // Declining an available promotion in Japanese must write
   // 不成; the bare capture on 2二 is illegal.
   { name: "Japanese kifu bare bishop capture declines promotion", input: "☗7六歩☖3四歩☗2二角" },
+  // The gote silver recapturing on 2二 stands outside its
+  // promotion zone (ranks 七 to 九), so no spelling may
+  // promote it there.
+  { name: "kifu gote silver promotes outside the zone", input: "P-76 P-34 Bx22+ Sx22+" },
+  { name: "USI gote silver promotes outside the zone", input: "7g7f 3c3d 8h2b+ 3a2b+" },
+  {
+    name: "Japanese kifu gote silver promotes outside the zone",
+    input: "☗7六歩☖3四歩☗2二角成☖同銀成",
+  },
+  // A drop never promotes, and a promoted piece is never in
+  // hand to drop.
+  { name: "Japanese kifu bishop drop promotes", input: "☗7六歩☖3四歩☗2二角成☖同銀☗4五角成" },
+  { name: "Japanese kifu tokin drop", input: "☗5五と打" },
+  { name: "kifu promoted pawn drop", input: "+P*55" },
 ];

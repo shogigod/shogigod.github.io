@@ -14,6 +14,8 @@ import { cases as p5 } from "./positions-b-3";
 import { cases as p6 } from "./positions-c-1";
 import { cases as p7 } from "./positions-c-2";
 import { cases as p8 } from "./positions-c-3";
+import { cases as p9 } from "./positions-d-1";
+import { cases as p10 } from "./positions-d-2";
 import { cases as rejected } from "./rejected";
 import type { IllegalPositionCase, KifuCase, PositionCase, RejectedInputCase } from "./types";
 
@@ -29,6 +31,8 @@ export const positionCases: readonly PositionCase[] = [
   ...p6,
   ...p7,
   ...p8,
+  ...p9,
+  ...p10,
 ];
 export const illegalPositionCases: readonly IllegalPositionCase[] = illegal;
 export const rejectedInputCases: readonly RejectedInputCase[] = rejected;

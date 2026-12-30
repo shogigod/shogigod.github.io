@@ -208,4 +208,35 @@ export const cases: readonly KifuCase[] = [
     kifu: "P-76 P-34 N-77 P-84 N-65 P-85 Nx73+",
     kifuJapanese: "☗7六歩☖3四歩☗7七桂☖8四歩☗6五桂☖8五歩☗7三桂成",
   },
+  {
+    // The gote pawn marches down the 3 file, captures the
+    // silver on 3九 with forced promotion, and the tokin
+    // then captures the knight sideways on 2九.
+    name: "gote pawn promotes on the last rank and the tokin captures sideways",
+    inputKind: "kif",
+    input: "P-76 P-34 P-26 P-35 P-25 P-36 P-24 P-37 P-23 P-38 P-16 Px39+ P-15 +Px29",
+    kifu: "P-76 P-34 P-26 P-35 P-25 P-36 P-24 Px37= Px23= P-38= P-16 Px39+ P-15 +Px29",
+    kifuJapanese:
+      "☗7六歩☖3四歩☗2六歩☖3五歩☗2五歩☖3六歩☗2四歩☖3七歩不成☗2三歩不成☖3八歩不成☗1六歩☖3九歩成☗1五歩☖2九と",
+  },
+  {
+    // The gote bishop captures its counterpart on 8八 with
+    // promotion, and the horse then takes the gold that
+    // stepped to 7八 with its orthogonal step.
+    name: "gote bishop promotes on capture and the horse captures orthogonally",
+    inputKind: "kif",
+    input: "P-76 P-34 P-26 Bx88+ G-78 +Bx78",
+    kifu: "P-76 P-34 P-26 Bx88+ G-78 +Bx78",
+    kifuJapanese: "☗7六歩☖3四歩☗2六歩☖8八角成☗7八金☖同馬",
+  },
+  {
+    // The gote pawn marches down the 5 file to 5八, checking
+    // the king, and the king captures it undefended.
+    name: "king captures the checking pawn in front of it",
+    inputKind: "kif",
+    input: "P-76 P-54 P-75 P-55 P-74 P-56 Px73 P-57 P-72 P-58 Kx58",
+    kifu: "P-76 P-54 P-75 P-55 P-74 P-56 Px73= Px57= P-72= P-58= Kx58",
+    kifuJapanese:
+      "☗7六歩☖5四歩☗7五歩☖5五歩☗7四歩☖5六歩☗7三歩不成☖5七歩不成☗7二歩不成☖5八歩不成☗同玉",
+  },
 ];

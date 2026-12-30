@@ -254,6 +254,7 @@ export const cases: readonly PositionCase[] = [
     capturingSet: ["5e5c", "5e5c+"],
     successorCanonical: { move: "5e5c", canonical: "k8/9/4R4/9/9/9/9/9/4K4 w L" },
   },
+  {
     name: "captured promoted knight enters the hand as a knight",
     sfen: "k8/9/4+n4/9/4R4/9/9/9/4K4 b -",
     status: "normal",

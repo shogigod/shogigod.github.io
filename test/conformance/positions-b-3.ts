@@ -4,7 +4,6 @@ import type { PositionCase } from "./types";
 
 export const cases: readonly PositionCase[] = [
   {
-  {
     // The checking rook on 5八 covers the whole 8 rank, so the
     // king captures it or steps sideways on the 9 rank.
     name: "king captures an undefended checking rook",
