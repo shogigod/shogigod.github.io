@@ -75,7 +75,7 @@ export default function Page() {
     <Suspense
       fallback={
         <Shell>
-          <h1>Shogigod</h1>
+          <h1>Shogi</h1>
         </Shell>
       }
     >
@@ -146,8 +146,8 @@ function usePositionEffects(
   useEffect(() => {
     document.title =
       result.ok && result.value.kifu !== null && result.value.kifu !== ""
-        ? `${result.value.kifu} | Shogigod`
-        : "Shogigod";
+        ? `${result.value.kifu} | Shogi`
+        : "Shogi";
   }, [result]);
 }
 
@@ -205,7 +205,7 @@ function ShogiPage() {
   return (
     <Shell mainRef={mainRef}>
       <h1>
-        <a href="/">Shogigod</a>
+        <a href="/">Shogi</a>
       </h1>
       {!result.ok ? (
         <p role="alert">{result.error}</p>

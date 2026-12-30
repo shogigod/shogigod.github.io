@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Shogigod",
+  title: "Shogi",
   description: "Shogi board and legal moves for every position.",
 };
 

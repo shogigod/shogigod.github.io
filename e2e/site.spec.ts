@@ -13,9 +13,9 @@ function encodeQueryValue(value: string): string {
 
 test("moves permalink shows position and input value", async ({ page }) => {
   await page.goto(CANONICAL_MOVES_URL);
-  await expect(page.getByRole("heading", { name: "Shogigod" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Shogi" })).toBeVisible();
   await expect(page.getByLabel("position")).toHaveValue("P-76 P-34");
-  await expect(page).toHaveTitle("P-76 P-34 | Shogigod");
+  await expect(page).toHaveTitle("P-76 P-34 | Shogi");
 });
 
 // Every non-canonical spelling redirects to the canonical permalink.
@@ -87,7 +87,7 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   const movesBox = await page.locator("ul.moves").boundingBox();
   expect(movesBox).not.toBeNull();
   expect(movesBox!.height).toBeGreaterThan(100);
-  await expect(page.getByRole("link", { name: "Shogigod" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Shogi" })).toHaveAttribute("href", "/");
   await expect(page.getByText("Gote hand: none")).toBeVisible();
   await expect(page.getByText("Sente hand: none")).toBeVisible();
   await expect(page.getByRole("link", { name: "7六歩" })).toHaveAttribute("href", "/?moves=P-76");
