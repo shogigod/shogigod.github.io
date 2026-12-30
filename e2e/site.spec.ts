@@ -80,6 +80,11 @@ test("top page is the initial position without a redirect", async ({ page }) => 
     .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
   expect(rowHeights).toHaveLength(9);
   for (const height of rowHeights) expect(Math.abs(height - rowHeights[0]!)).toBeLessThan(2);
+  // The page fits the viewport height without scrolling.
+  const fits = await page.evaluate(
+    () => document.documentElement.scrollHeight <= window.innerHeight,
+  );
+  expect(fits).toBe(true);
   await expect(page.getByRole("heading", { name: "30" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Shogigod" })).toHaveAttribute("href", "/");
   await expect(page.getByText("Gote hand: none")).toBeVisible();

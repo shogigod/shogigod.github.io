@@ -71,17 +71,12 @@ li {
 
 /* The board as a plain table, centred; gote pieces upside down. */
 .board {
-  width: 100%;
-  height: min(36rem, calc(100vw - 2rem));
+  width: var(--board-size, min(36rem, calc(100vw - 2rem)));
+  height: var(--board-size, min(36rem, calc(100vw - 2rem)));
   margin: 0 auto;
   border-collapse: collapse;
   table-layout: fixed;
-}
-
-@media (max-width: 40rem) {
-  .board {
-    height: calc(100vw - 1.5rem);
-  }
+  flex: none;
 }
 
 .board tr {
@@ -106,6 +101,8 @@ li {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  min-height: 0;
+  overflow-y: auto;
   gap: 0.35rem;
   padding: 0;
   list-style: none;

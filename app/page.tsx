@@ -4,7 +4,7 @@
 // ?sfen= / ?moves= permalinks show any position. The board, the legal
 // move list and its count are the whole display.
 
-import { Suspense, useEffect, type FormEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, type FormEvent, type ReactNode, type RefObject } from "react";
 import { useMachine } from "@xstate/react";
 import { z } from "zod";
 import { inputMachine } from "./input-machine";
@@ -13,13 +13,59 @@ import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
 const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";
 
-// Page shell: centred column, mobile width.
-function Shell({ children }: { children: ReactNode }) {
+// Page shell: centred narrow column filling the viewport height, so
+// the page fits vertically without a scrollbar in principle.
+function Shell({
+  children,
+  mainRef,
+}: {
+  children: ReactNode;
+  mainRef?: RefObject<HTMLElement | null>;
+}) {
   return (
-    <main className="mx-auto w-[min(36rem,calc(100%-2rem))] py-8 pb-16 text-center max-sm:w-[calc(100%-1.5rem)] max-sm:py-5">
+    <main
+      ref={mainRef}
+      className="mx-auto flex h-dvh w-[min(36rem,calc(100%-2rem))] flex-col justify-center py-4 text-center max-sm:w-[calc(100%-1.5rem)]"
+    >
       {children}
     </main>
   );
+}
+
+// Board size from the remaining viewport height: measure every other
+// element in the column and give the board what is left, capped by
+// the column width. Expanding chrome shrinks the board instead of
+// scrolling.
+function useBoardFit(mainRef: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const main = mainRef.current;
+    if (main === null) return;
+    const update = () => {
+      const styles = getComputedStyle(main);
+      const padV = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      const padH = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+      let chrome = 0;
+      for (const child of main.children) {
+        if (child.classList.contains("board")) continue;
+        const rect = child.getBoundingClientRect();
+        const childStyles = getComputedStyle(child);
+        chrome +=
+          rect.height + parseFloat(childStyles.marginTop) + parseFloat(childStyles.marginBottom);
+      }
+      const available = main.clientHeight - padV - chrome;
+      const size = Math.max(110, Math.min(main.clientWidth - padH, available));
+      main.style.setProperty("--board-size", `${size}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(main);
+    for (const child of main.children) observer.observe(child);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  });
 }
 
 export default function Page() {
@@ -142,9 +188,11 @@ function InputForm({
 function ShogiPage() {
   const { result, inputValue, canonicalSearch } = usePositionQuery();
   const [state, send] = useMachine(inputMachine, { input: { draft: inputValue } });
+  const mainRef = useRef<HTMLElement>(null);
   usePositionEffects(canonicalSearch, result);
+  useBoardFit(mainRef);
   return (
-    <Shell>
+    <Shell mainRef={mainRef}>
       <h1>
         <a href="/">Shogigod</a>
       </h1>
