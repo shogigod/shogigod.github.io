@@ -174,6 +174,57 @@ describe("legal move successors", () => {
   });
 });
 
+describe("successor order and display data", () => {
+  it("promotion is listed before declining promotion", () => {
+    const r = parseShogi("P-76 P-34");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const tokens = r.value.legalMoveSuccessors.map((m) => m.token);
+    // The bishop can take 2二 with or without promoting; the
+    // promoting move comes first in the legal move list.
+    expect(tokens.indexOf("Bx22+")).toBeGreaterThanOrEqual(0);
+    expect(tokens.indexOf("Bx22+")).toBeLessThan(tokens.indexOf("Bx22="));
+    const moves = r.value.legalMoves;
+    expect(moves.indexOf("8h2b+")).toBeLessThan(moves.indexOf("8h2b"));
+  });
+  it("hand pieces are RBGSNLP order with counts, per side", () => {
+    const r = parseShogi("4k4/9/9/9/9/9/9/9/4K4 b 2PbpR");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.handPieces.sente).toEqual([
+      { type: "R", glyph: "飛", count: 1 },
+      { type: "P", glyph: "歩", count: 2 },
+    ]);
+    expect(r.value.handPieces.gote).toEqual([
+      { type: "B", glyph: "角", count: 1 },
+      { type: "P", glyph: "歩", count: 1 },
+    ]);
+    const initial = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -");
+    expect(initial.ok && initial.value.handPieces).toEqual({ sente: [], gote: [] });
+  });
+  it("board cells are ranks 一 to 九, files 9 to 1, with sides", () => {
+    const r = parseShogi("lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.board).toHaveLength(9);
+    expect(r.value.board[0]?.[0]).toEqual({ glyph: "香", sente: false });
+    expect(r.value.board[0]?.[4]).toEqual({ glyph: "玉", sente: false });
+    expect(r.value.board[8]?.[4]).toEqual({ glyph: "玉", sente: true });
+    expect(r.value.board[8]?.[8]).toEqual({ glyph: "香", sente: true });
+    expect(r.value.board[4]?.every((cell) => cell === null)).toBe(true);
+  });
+  it("successor tokens carry drop, capture, and origin marks", () => {
+    const drop = parseShogi("P-76 P-34 Bx22+ Sx22");
+    expect(drop.ok).toBe(true);
+    if (!drop.ok) return;
+    expect(drop.value.legalMoveSuccessors.map((m) => m.token)).toContain("B*45");
+    const capture = parseShogi("P-76 P-34");
+    expect(capture.ok).toBe(true);
+    if (!capture.ok) return;
+    expect(capture.value.legalMoveSuccessors.map((m) => m.token)).toContain("Bx22+");
+  });
+});
+
 describe("shogi BOD board", () => {
   it("renders BOD with both hands and move number", () => {
     const r = parseShogi("▲７六歩 △３四歩 ▲２二角成 △同銀");
