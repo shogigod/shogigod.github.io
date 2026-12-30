@@ -326,6 +326,9 @@ describe("shogi property tests", () => {
         const encoded = encodeQueryValue(value);
         expect(encoded).not.toContain("%20");
         expect(encoded).not.toContain(" ");
+        // A literal "+" in the value encodes as %2B, so every
+        // "+" in the output comes from a space, one for one.
+        expect(encoded.split("+").length - 1).toBe(value.split(" ").length - 1);
         // Only spaces encode as "+", so "+" decodes back to a space.
         expect(decodeURIComponent(encoded.replaceAll("+", "%20"))).toBe(value);
       }),

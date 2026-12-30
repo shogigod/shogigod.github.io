@@ -977,6 +977,94 @@ export const positionCases: readonly PositionCase[] = [
     capturingSet: ["7b7a+"],
     successorCanonical: { move: "7b7a+", canonical: "2+P1k4/9/9/9/9/9/9/9/4K4 w S" },
   },
+  {
+    // Uchifuzume exception: the pawn drop on 5二 would mate as
+    // in the first case, but the gote gold on 4二 can capture
+    // the dropped pawn, so the drop is legal and only checks.
+    name: "uchifuzume: a pawn drop the opponent can capture is legal",
+    sfen: "4k4/5g3/3GNG3/9/9/9/9/9/4K4 b P",
+    status: "normal",
+    legalIncludes: ["P*5b"],
+    checkingIncludes: ["P*5b"],
+    successorStatus: { move: "P*5b", status: "check" },
+  },
+  {
+    // Discovered check on a diagonal: the gold on 5五 shields
+    // the gote king on 9一 from the bishop on 1九. Every gold
+    // step except 6四, which stays on the diagonal, uncovers
+    // the bishop; the bishop itself stops at the gold.
+    name: "discovered check: leaving the bishop diagonal gives check",
+    sfen: "k8/9/9/9/4G4/9/9/9/4K3B b -",
+    status: "normal",
+    legalIncludes: ["5e6d", "1i4f"],
+    legalExcludes: ["1i5e"],
+    checkingSet: ["5e4d", "5e5d", "5e4e", "5e6e", "5e5f"],
+  },
+  {
+    // Bishop check along the diagonal 1五-5九 is answered only
+    // by interposing on 3七 or 4八, or by a king step; 4八 is
+    // on the diagonal, so the king may not step there.
+    name: "bishop check is answered by interposition or a king step only",
+    sfen: "k8/9/9/9/8b/9/5G3/9/4K4 b -",
+    status: "check",
+    legalSet: ["5i4i", "5i5h", "5i6h", "5i6i", "4g3g", "4g4h"],
+  },
+  {
+    // A lance pins like a rook along its file: the gold on 5八
+    // shields the king from the lance on 5一, so its only move
+    // is straight forward along the file.
+    name: "pin: a shielding gold may only move along the lance file",
+    sfen: "4l3k/9/9/9/9/9/9/4G4/4K4 b -",
+    status: "normal",
+    legalSet: ["5i4h", "5i6h", "5i4i", "5i6i", "5h5g"],
+  },
+  {
+    // Knight check cannot be blocked, but the checking knight
+    // on 4七 can be captured by the gold on 5八; every other
+    // answer is a king step.
+    name: "knight check is answered by capturing the knight or a king step",
+    sfen: "k8/9/9/9/9/9/5n3/4G4/4K4 b -",
+    status: "check",
+    legalSet: ["5i4h", "5i6h", "5i4i", "5i6i", "5h4g"],
+    capturingSet: ["5h4g"],
+    checkingSet: [],
+  },
+  {
+    // Gold never promotes: entering the promotion zone from 5四
+    // offers the six gold steps and no promotion variant.
+    name: "gold entering the zone never promotes",
+    sfen: "4k4/9/9/4G4/9/9/9/9/4K4 b -",
+    status: "normal",
+    legalMoveCount: 11,
+    legalIncludes: ["5d4c", "5d5c", "5d6c", "5d4d", "5d6d", "5d5e"],
+    legalExcludes: ["5d4c+", "5d5c+", "5d6c+"],
+    moveKinds: { captures: 0, checks: 0, promotions: 0, drops: 0 },
+  },
+  {
+    // A captured horse enters the hand as a bishop, unpromoted.
+    name: "captured horse enters the hand as a bishop",
+    sfen: "k8/9/4+b4/9/4R4/9/9/9/4K4 b -",
+    status: "normal",
+    legalIncludes: ["5e5c"],
+    capturingSet: ["5e5c"],
+    successorCanonical: { move: "5e5c", canonical: "k8/9/4R4/9/9/9/9/9/4K4 w B" },
+  },
+  {
+    // Boundary of the piece set: all eighteen pawns in hand is
+    // legal (nineteen is not). Pawn drops fill every square
+    // except the dead last rank and the sente king's square:
+    // 71 drops, of which only 5二 checks the gote king.
+    name: "eighteen pawns in hand is the legal boundary",
+    sfen: "4k4/9/9/9/9/9/9/9/4K4 b 18P",
+    status: "normal",
+    hands: "18P",
+    handCounts: [18, 0],
+    legalIncludes: ["P*5b"],
+    legalExcludes: ["P*5a"],
+    checkingIncludes: ["P*5b"],
+    moveKinds: { captures: 0, checks: 1, promotions: 0, drops: 71 },
+    successorStatus: { move: "P*5b", status: "check" },
+  },
 ];
 
 // Positions no legal game reaches.
@@ -1102,6 +1190,24 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   // "=" declines an available promotion; on 7六 no promotion was
   // available, so the mark itself is illegal.
   { name: "kifu declines a promotion that was never available", input: "P-76=" },
+  // A move must change the position: the king may not stay.
+  { name: "USI king stays in place", input: "5i5i" },
+  // The king is never dropped, in compact or Japanese form
+  // either (the USI form is covered above).
+  { name: "compact kifu king drop", input: "K*58" },
+  { name: "Japanese kifu king drop", input: "5八玉打" },
+  // The rook on 2八 may not capture its own pawn on 2七.
+  { name: "USI rook captures an own pawn", input: "2h2g" },
+  // Pawns move straight forward only: no pawn reaches 6七
+  // sideways from 7七, and 6七 already holds its own pawn.
+  { name: "kifu pawn moves sideways", input: "P-67" },
+  // 同 names the previous destination, but a drop onto the
+  // silver that just captured there is still onto an occupied
+  // square.
+  {
+    name: "Japanese kifu 同 drop onto the capturing piece",
+    input: "7六歩3四歩2二角成同銀同角",
+  },
 ];
 
 // Accepted spellings and the canonical forms they redirect to.
@@ -1360,5 +1466,16 @@ export const kifuCases: readonly KifuCase[] = [
     kifu: "P-76 P-34 P-26 P-84 P-25 P-85 P-24 Px24 Rx24 G-32 Rx22+ G-42 +R-32 P-74 +Rx34",
     kifuJapanese:
       "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二竜☖7四歩☗3四竜",
+  },
+  {
+    // The horse steps 2二-3三, gote pushes the 4 pawn, and the
+    // horse captures it on the same square: a promoted piece
+    // capturing is +Bx in the canonical form and 同馬 in
+    // Japanese.
+    name: "horse captures on the previous square, 同馬",
+    inputKind: "kif",
+    input: "P-76 P-34 Bx22+ P-54 +B-33 P-44 +Bx44",
+    kifu: "P-76 P-34 Bx22+ P-54 +B-33 P-44 +Bx44",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖5四歩☗3三馬☖4四歩☗同馬",
   },
 ];

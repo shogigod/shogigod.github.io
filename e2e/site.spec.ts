@@ -381,3 +381,45 @@ test("promotion dialog graphics and declining promotion", async ({ page }) => {
   await decline.click();
   await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22&lang=en$/);
 });
+
+// Hand pieces align to each player's own left: sente's stand
+// fills from the screen left, gote's from the screen right.
+test("hand pieces align to each player left", async ({ page }) => {
+  const sfen = "4k4/9/9/9/9/9/9/9/4K4 b Pp";
+  await page.goto(`/?sfen=${encodeQueryValue(sfen)}&lang=en`);
+  const gaps = await page.locator(".hand").evaluateAll((stands) =>
+    stands.map((stand) => {
+      const standBox = stand.getBoundingClientRect();
+      const pieceBox = stand.querySelector("img.koma")!.getBoundingClientRect();
+      return { left: pieceBox.left - standBox.left, right: standBox.right - pieceBox.right };
+    }),
+  );
+  // Gote stand first: the pawn hugs the right edge.
+  expect(gaps[0]!.right).toBeLessThan(20);
+  expect(gaps[0]!.left).toBeGreaterThan(100);
+  // Sente stand: the pawn hugs the left edge.
+  expect(gaps[1]!.left).toBeLessThan(20);
+  expect(gaps[1]!.right).toBeGreaterThan(100);
+});
+
+// Dropping from the stand: after the bishop exchange sente
+// holds a bishop; clicking it and then 4五 drops it there.
+test("clicking a hand piece and its destination drops it", async ({ page }) => {
+  await page.goto("/?kifu=P76+P34+Bx22%2B+Sx22&lang=en");
+  await page.locator(".hand").nth(1).locator("button").click();
+  const cells = page.locator("table.board td");
+  await cells.nth(4 * 9 + 5).click();
+  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B\+Sx22\+B\*45&lang=en$/);
+});
+
+// The language dropdown on the top page keeps an explicit lang
+// in both directions instead of dropping back to a bare "/".
+test("language dropdown on the top page keeps explicit lang", async ({ page }) => {
+  await page.goto("/?lang=ja");
+  await page.getByLabel("Language").selectOption("en");
+  await expect(page).toHaveURL(/\?lang=en$/);
+  await expect(page.getByRole("link", { name: "☗P-76" })).toBeVisible();
+  await page.getByLabel("Language").selectOption("ja");
+  await expect(page).toHaveURL(/\?lang=ja$/);
+  await expect(page.getByRole("link", { name: "☗7六歩" })).toBeVisible();
+});
