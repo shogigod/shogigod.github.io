@@ -69,37 +69,37 @@ test("the canonical permalink operates in the built static site", async () => {
       await assetResponse.arrayBuffer();
     }
     // Every piece graphic operates too: one PNG per kind and
-    // promotion per side, sente uppercase and gote lowercase
+    // promotion per side, sente uppercase and gote with a 1 suffix
     // (SFEN names, the gote king as k). No two share a graphic.
     const komaFiles = [
       "+B.png",
+      "+B1.png",
       "+L.png",
+      "+L1.png",
       "+N.png",
+      "+N1.png",
       "+P.png",
+      "+P1.png",
       "+R.png",
+      "+R1.png",
       "+S.png",
-      "+b.png",
-      "+l.png",
-      "+n.png",
-      "+p.png",
-      "+r.png",
-      "+s.png",
+      "+S1.png",
       "B.png",
+      "B1.png",
       "G.png",
+      "G1.png",
       "K.png",
+      "K1.png",
       "L.png",
+      "L1.png",
       "N.png",
+      "N1.png",
       "P.png",
+      "P1.png",
       "R.png",
+      "R1.png",
       "S.png",
-      "b.png",
-      "g.png",
-      "k.png",
-      "l.png",
-      "n.png",
-      "p.png",
-      "r.png",
-      "s.png",
+      "S1.png",
     ];
     assert.deepEqual(fs.readdirSync(path.join(outDir, "koma")).toSorted(), komaFiles);
     const hashes = new Set<string>();

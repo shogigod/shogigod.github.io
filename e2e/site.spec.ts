@@ -240,10 +240,10 @@ test("legal move list fits without scrolling", async ({ page }) => {
 });
 
 // Piece images: every board piece is its kind's graphic, sente
-// uppercase and gote lowercase (SFEN names), no rotation; the
+// uppercase and gote with a 1 suffix (SFEN names), no rotation; the
 // gote king's graphic is 王 (k) while its alt text stays 玉 like
 // the sente king's.
-test("initial board renders forty piece images, gote lowercase", async ({ page }) => {
+test("initial board renders forty piece images, gote with a 1 suffix", async ({ page }) => {
   await page.goto("/");
   const images = page.locator("table.board img.koma");
   await expect(images).toHaveCount(40);
@@ -269,31 +269,31 @@ test("initial board renders forty piece images, gote lowercase", async ({ page }
   for (const fact of facts) bySrc.set(fact.src, (bySrc.get(fact.src) ?? 0) + 1);
   expect(Object.fromEntries(bySrc)).toEqual({
     "/koma/P.png": 9,
-    "/koma/p.png": 9,
+    "/koma/P1.png": 9,
     "/koma/L.png": 2,
-    "/koma/l.png": 2,
+    "/koma/L1.png": 2,
     "/koma/N.png": 2,
-    "/koma/n.png": 2,
+    "/koma/N1.png": 2,
     "/koma/S.png": 2,
-    "/koma/s.png": 2,
+    "/koma/S1.png": 2,
     "/koma/G.png": 2,
-    "/koma/g.png": 2,
+    "/koma/G1.png": 2,
     "/koma/B.png": 1,
-    "/koma/b.png": 1,
+    "/koma/B1.png": 1,
     "/koma/R.png": 1,
-    "/koma/r.png": 1,
+    "/koma/R1.png": 1,
     "/koma/K.png": 1,
-    "/koma/k.png": 1,
+    "/koma/K1.png": 1,
   });
   // Kings: gote on 5一 (first row), sente on 5九 (last row).
-  expect(facts[4]).toMatchObject({ src: "/koma/k.png", alt: "玉" });
+  expect(facts[4]).toMatchObject({ src: "/koma/K1.png", alt: "玉" });
   const senteKing = facts.filter((fact) => fact.src === "/koma/K.png");
   expect(senteKing).toHaveLength(1);
   expect(senteKing[0]).toMatchObject({ alt: "玉" });
 });
 
 // Every promoted kind renders its "+" graphic on both sides, with
-// the promoted glyph as alt text; gote copies are lowercase.
+// the promoted glyph as alt text; gote copies carry the 1 suffix.
 test("promoted pieces render their promoted graphics", async ({ page }) => {
   const sfen = "4k4/+r+b+s+n+l+p3/9/9/9/9/9/+R+B+S+N+L+P3/4K4 b -";
   await page.goto(`/?sfen=${encodeQueryValue(sfen)}&lang=en`);
@@ -314,7 +314,7 @@ test("promoted pieces render their promoted graphics", async ({ page }) => {
     ["+P", "と"],
   ] as const) {
     const sente = facts.filter((fact) => fact.src === `/koma/${file}.png`);
-    const gote = facts.filter((fact) => fact.src === `/koma/${file.toLowerCase()}.png`);
+    const gote = facts.filter((fact) => fact.src === `/koma/${file}1.png`);
     expect(sente, file).toHaveLength(1);
     expect(gote, file).toHaveLength(1);
     expect(sente[0]!.alt).toBe(glyph);
@@ -323,7 +323,7 @@ test("promoted pieces render their promoted graphics", async ({ page }) => {
 });
 
 // Piece stands render hand graphics with a count above one, gote
-// lowercase and sente uppercase, neither stand rotated.
+// with a 1 suffix and sente plain, neither stand rotated.
 test("piece stands render hand graphics and counts", async ({ page }) => {
   const sfen = "4k4/9/9/9/9/9/9/9/4K4 b RBGSNL4Prbgsnlp";
   await page.goto(`/?sfen=${encodeQueryValue(sfen)}&lang=en`);
@@ -340,16 +340,16 @@ test("piece stands render hand graphics and counts", async ({ page }) => {
       text: stand.textContent,
     })),
   );
-  // Gote stand first: one of each kind, lowercase graphics.
+  // Gote stand first: one of each kind, 1-suffix graphics.
   expect(handFacts[0]!.transform).toBe("none");
   expect(handFacts[0]!.images.map((image) => image.src)).toEqual([
-    "/koma/r.png",
-    "/koma/b.png",
-    "/koma/g.png",
-    "/koma/s.png",
-    "/koma/n.png",
-    "/koma/l.png",
-    "/koma/p.png",
+    "/koma/R1.png",
+    "/koma/B1.png",
+    "/koma/G1.png",
+    "/koma/S1.png",
+    "/koma/N1.png",
+    "/koma/L1.png",
+    "/koma/P1.png",
   ]);
   // Sente stand: RBGSNLP order, four pawns shown as 歩 with a 4.
   expect(handFacts[1]!.transform).toBe("none");
