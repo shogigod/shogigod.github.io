@@ -49,7 +49,7 @@ export function LegalMoves({
               navigate(successorHref(move, movesBase, lang));
             }}
           >
-            {lang === "ja" ? move.japanese : move.token}
+            {`${d.sideToMove === "sente" ? "☗" : "☖"}${lang === "ja" ? move.japanese : move.token}`}
           </a>
         </li>
       ))}
