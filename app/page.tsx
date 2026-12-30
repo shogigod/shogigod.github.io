@@ -94,6 +94,7 @@ function ShogiPage() {
     typeof window === "undefined" ? "" : window.location.search,
   );
   useEffect(() => {
+    document.body.style.visibility = "";
     function onPop(): void {
       setSearch(window.location.search);
     }
