@@ -60,8 +60,11 @@ function parseHandsField(hands: string): Result<HandCounts> {
   if (hands === "-") return ok(handCounts);
   let count = "";
   for (const ch of hands) {
-    if (/\d/.test(ch)) count += ch;
-    else if (
+    if (/\d/.test(ch)) {
+      // Counts are positive and carry no leading zero.
+      if (count === "" && ch === "0") return err("SFEN hand count must not start with zero.");
+      count += ch;
+    } else if (
       SHOGI_PIECES.includes(ch.toUpperCase()) &&
       ch.toUpperCase() !== "K" &&
       /[A-Za-z]/.test(ch)
@@ -156,7 +159,6 @@ export function parseSfen(input: string): Result<ShogiData> {
     positionData({
       board,
       turn,
-      hands,
       moveNumber,
       handCounts,
       promotedOnBoard,

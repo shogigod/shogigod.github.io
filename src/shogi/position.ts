@@ -26,7 +26,6 @@ export type HandCounts = Map<string, { sente: number; gote: number }>;
 export interface PositionContext {
   readonly board: ShogiBoard;
   readonly turn: string;
-  readonly hands: string;
   readonly moveNumber: string;
   readonly handCounts: HandCounts;
   readonly promotedOnBoard: number;
@@ -165,11 +164,13 @@ export function positionData(context: PositionContext): ShogiData {
   const material = materialTotals(context.board, context.handCounts);
   const special = specialMoves(context);
   const sideInCheck = context.senteToMove ? context.senteInCheck : context.goteInCheck;
+  const canonical = normalizeSfen(context.board, context.turn, context.handCounts);
   return {
-    canonical: normalizeSfen(context.board, context.turn, context.handCounts),
+    canonical,
     sideToMove: context.senteToMove ? "sente" : "gote",
     moveNumber: Number(context.moveNumber),
-    hands: context.hands,
+    // The canonical hand field, whatever order the input used.
+    hands: canonical.split(" ")[2]!,
     pieceCounts: pieceCountsFor(context.board, context.handCounts),
     promotedOnBoard: context.promotedOnBoard,
     materialSente: material.sente,

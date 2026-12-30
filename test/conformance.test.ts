@@ -239,6 +239,110 @@ function expectDerivedFacts(data: ReturnType<typeof mustParse>): void {
   expect(data.goteKingInCamp).toBe(kingRank(false) >= 6);
   expect([data.handCountSente, data.handCountGote]).toEqual([handSente, handGote]);
   expect(data.promotedOnBoard).toBe(promoted);
+  // Attacked squares, from the movement rules alone: every
+  // square a board piece steps to, and every square along a
+  // sliding line up to and including the first occupied square.
+  // Defended own pieces count; drops do not attack.
+  const attackedSquares = (sente: boolean): Set<string> => {
+    const squares = new Set<string>();
+    const forward = sente ? -1 : 1;
+    cells.forEach((row, y) => {
+      row.forEach((cell, x) => {
+        if (cell === null || cell.sente !== sente) return;
+        const goldSteps: [number, number][] = [
+          [0, forward],
+          [-1, forward],
+          [1, forward],
+          [-1, 0],
+          [1, 0],
+          [0, -forward],
+        ];
+        let steps: [number, number][] = [];
+        let slides: [number, number][] = [];
+        if (cell.promoted && "PLNS".includes(cell.type)) steps = goldSteps;
+        else if (cell.type === "P") steps = [[0, forward]];
+        else if (cell.type === "L") slides = [[0, forward]];
+        else if (cell.type === "N")
+          steps = [
+            [-1, 2 * forward],
+            [1, 2 * forward],
+          ];
+        else if (cell.type === "S")
+          steps = [
+            [0, forward],
+            [-1, forward],
+            [1, forward],
+            [-1, -forward],
+            [1, -forward],
+          ];
+        else if (cell.type === "G") steps = goldSteps;
+        else if (cell.type === "B") {
+          slides = [
+            [-1, -1],
+            [1, -1],
+            [-1, 1],
+            [1, 1],
+          ];
+          if (cell.promoted)
+            steps = [
+              [0, -1],
+              [0, 1],
+              [-1, 0],
+              [1, 0],
+            ];
+        } else if (cell.type === "R") {
+          slides = [
+            [0, -1],
+            [0, 1],
+            [-1, 0],
+            [1, 0],
+          ];
+          if (cell.promoted)
+            steps = [
+              [-1, -1],
+              [1, -1],
+              [-1, 1],
+              [1, 1],
+            ];
+        } else if (cell.type === "K") {
+          for (const dx of [-1, 0, 1])
+            for (const dy of [-1, 0, 1]) if (dx !== 0 || dy !== 0) steps.push([dx, dy]);
+        }
+        for (const [dx, dy] of steps) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && nx <= 8 && ny >= 0 && ny <= 8) squares.add(`${nx},${ny}`);
+        }
+        for (const [dx, dy] of slides) {
+          let nx = x + dx;
+          let ny = y + dy;
+          while (nx >= 0 && nx <= 8 && ny >= 0 && ny <= 8) {
+            squares.add(`${nx},${ny}`);
+            if (cells[ny]![nx] !== null) break;
+            nx += dx;
+            ny += dy;
+          }
+        }
+      });
+    });
+    return squares;
+  };
+  const senteAttacks = attackedSquares(true);
+  const goteAttacks = attackedSquares(false);
+  expect([data.attackedSquaresSente, data.attackedSquaresGote]).toEqual([
+    senteAttacks.size,
+    goteAttacks.size,
+  ]);
+  // King in check is the attacked-square definition applied to
+  // the king's own square, for each side.
+  const kingSquare = (sente: boolean): string => {
+    for (let y = 0; y < 9; y += 1)
+      for (let x = 0; x < 9; x += 1)
+        if (cells[y]![x]?.type === "K" && cells[y]![x]?.sente === sente) return `${x},${y}`;
+    throw new Error("no king");
+  };
+  expect(data.senteKingInCheck).toBe(goteAttacks.has(kingSquare(true)));
+  expect(data.goteKingInCheck).toBe(senteAttacks.has(kingSquare(false)));
   expect(
     Object.fromEntries(data.pieceCounts.map((count) => [count.piece, [count.sente, count.gote]])),
   ).toEqual(
@@ -315,7 +419,10 @@ function expectDerivedFacts(data: ReturnType<typeof mustParse>): void {
         !other.move.includes("*") &&
         other.move[2] === usi[2] &&
         other.move[3] === usi[3] &&
-        cells[other.move.charCodeAt(1) - 97]![9 - Number(other.move[0])]?.type === piece,
+        cells[other.move.charCodeAt(1) - 97]![9 - Number(other.move[0])]?.type === piece &&
+        // A promoted piece of the same kind has its own name
+        // (と against 歩), so it never forces 打 on the drop.
+        cells[other.move.charCodeAt(1) - 97]![9 - Number(other.move[0])]?.promoted === false,
     );
     expect(successor.japanese.endsWith("打"), usi).toBe(drop && boardAlternative);
   }

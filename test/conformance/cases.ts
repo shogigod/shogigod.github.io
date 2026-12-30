@@ -901,7 +901,7 @@ export const positionCases: readonly PositionCase[] = [
     // (both golds defend it, the knight on 5七 covers 4九 and
     // 6九), so it is illegal while pawn drops elsewhere stand.
     name: "uchifuzume: a mating gote pawn drop is illegal",
-    sfen: "4K4/9/9/9/9/9/3gng3/9/4k4 w p",
+    sfen: "4k4/9/9/9/9/9/3gng3/9/4K4 w p",
     status: "normal",
     legalIncludes: ["P*5e"],
     legalExcludes: ["P*5h"],
@@ -917,16 +917,20 @@ export const positionCases: readonly PositionCase[] = [
   },
   {
     // A pinned rook keeps the pin line: it slides along the
-    // 5 file, captures the pinning rook on 5一 giving check
-    // along the rank, and the king steps anywhere off the
-    // occupied 5九, including 5八 behind its own rook.
+    // 5 file, promoting or not inside the zone, captures the
+    // pinning rook on 5一 giving check along the rank, and the
+    // king steps anywhere off the occupied 5九, including 5八
+    // behind its own rook.
     name: "pin: a shielding rook captures the pinning rook",
     sfen: "4r2k1/9/9/9/4R4/9/9/9/4K4 b -",
     status: "normal",
     legalSet: [
       "5e5a",
+      "5e5a+",
       "5e5b",
+      "5e5b+",
       "5e5c",
+      "5e5c+",
       "5e5d",
       "5e5f",
       "5e5g",
@@ -937,8 +941,8 @@ export const positionCases: readonly PositionCase[] = [
       "5i4i",
       "5i6i",
     ],
-    checkingIncludes: ["5e5a"],
-    capturingSet: ["5e5a"],
+    checkingIncludes: ["5e5a", "5e5a+"],
+    capturingSet: ["5e5a", "5e5a+"],
     successorCanonical: { move: "5e5a", canonical: "4R2k1/9/9/9/9/9/9/9/4K4 w R" },
   },
   {
