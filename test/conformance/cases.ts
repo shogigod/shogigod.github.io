@@ -1042,11 +1042,13 @@ export const positionCases: readonly PositionCase[] = [
   },
   {
     // A captured horse enters the hand as a bishop, unpromoted.
+    // The rook captures on 5三, inside the promotion zone, so
+    // promoting and declining are both captures.
     name: "captured horse enters the hand as a bishop",
     sfen: "k8/9/4+b4/9/4R4/9/9/9/4K4 b -",
     status: "normal",
-    legalIncludes: ["5e5c"],
-    capturingSet: ["5e5c"],
+    legalIncludes: ["5e5c", "5e5c+"],
+    capturingSet: ["5e5c", "5e5c+"],
     successorCanonical: { move: "5e5c", canonical: "k8/9/4R4/9/9/9/9/9/4K4 w B" },
   },
   {
@@ -1468,14 +1470,14 @@ export const kifuCases: readonly KifuCase[] = [
       "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二竜☖7四歩☗3四竜",
   },
   {
-    // The horse steps 2二-3三, gote pushes the 4 pawn, and the
-    // horse captures it on the same square: a promoted piece
-    // capturing is +Bx in the canonical form and 同馬 in
+    // Gote pushes the 5 pawn instead of recapturing, and the
+    // horse on 2二 captures the silver on 3一: a promoted
+    // piece capturing is +Bx in the canonical form and 馬 in
     // Japanese.
-    name: "horse captures on the previous square, 同馬",
+    name: "horse captures a silver with + and x",
     inputKind: "kif",
-    input: "P-76 P-34 Bx22+ P-54 +B-33 P-44 +Bx44",
-    kifu: "P-76 P-34 Bx22+ P-54 +B-33 P-44 +Bx44",
-    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖5四歩☗3三馬☖4四歩☗同馬",
+    input: "P-76 P-34 Bx22+ P-54 +Bx31",
+    kifu: "P-76 P-34 Bx22+ P-54 +Bx31",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖5四歩☗3一馬",
   },
 ];
