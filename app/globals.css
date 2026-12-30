@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  /* Fixed board size: never depends on the legal move list, so the
+     board never moves when the list changes. */
+  --board-size: min(36rem, calc(100vw - 2rem), calc(100dvh - 16rem));
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
@@ -120,6 +123,7 @@ li {
   width: var(--board-size, min(36rem, calc(100vw - 2rem)));
   margin: 0 auto;
   flex: none;
+  overflow: hidden;
   padding: 0;
   list-style: none;
   text-align: justify;

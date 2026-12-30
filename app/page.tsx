@@ -4,7 +4,7 @@
 // ?sfen= / ?kifu= permalinks show any position. The board, the legal
 // move list is the whole display.
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
@@ -12,60 +12,12 @@ const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL 
 
 // Page shell: centred narrow column filling the viewport height, so
 // the page fits vertically without a scrollbar in principle.
-function Shell({
-  children,
-  mainRef,
-}: {
-  children: ReactNode;
-  mainRef?: RefObject<HTMLElement | null>;
-}) {
+function Shell({ children }: { children: ReactNode }) {
   return (
-    <main
-      ref={mainRef}
-      className="mx-auto flex h-dvh w-[min(36rem,calc(100%-2rem))] flex-col justify-center gap-3 py-4 text-center max-sm:w-[calc(100%-1.5rem)]"
-    >
+    <main className="mx-auto flex h-dvh w-[min(36rem,calc(100%-2rem))] flex-col gap-3 py-4 text-center max-sm:w-[calc(100%-1.5rem)]">
       {children}
     </main>
   );
-}
-
-// Board size from the remaining viewport height: measure every other
-// element in the column and give the board what is left, capped by
-// the column width. Expanding chrome shrinks the board instead of
-// scrolling.
-function useBoardFit(mainRef: RefObject<HTMLElement | null>): void {
-  useEffect(() => {
-    const main = mainRef.current;
-    if (main === null) return;
-    const update = () => {
-      const styles = getComputedStyle(main);
-      const padV = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
-      const padH = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
-      let chrome = 0;
-      for (const child of main.children) {
-        if (child.classList.contains("board")) continue;
-        const rect = child.getBoundingClientRect();
-        const childStyles = getComputedStyle(child);
-        // The move list must reserve its natural height, never the
-        // squeezed height a too-large board would leave it.
-        const height = child.classList.contains("moves") ? child.scrollHeight : rect.height;
-        chrome += height + parseFloat(childStyles.marginTop) + parseFloat(childStyles.marginBottom);
-      }
-      const gaps = parseFloat(styles.rowGap) * Math.max(0, main.children.length - 1);
-      const available = main.clientHeight - padV - chrome - gaps;
-      const size = Math.max(110, Math.min(main.clientWidth - padH, available));
-      main.style.setProperty("--board-size", `${size}px`);
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(main);
-    for (const child of main.children) observer.observe(child);
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  });
 }
 
 export default function Page() {
@@ -155,11 +107,9 @@ function ShogiPage() {
     setSearch(new URL(href, window.location.href).search);
   };
   const { result, canonicalSearch, movesBase } = usePositionQuery(search);
-  const mainRef = useRef<HTMLElement>(null);
   usePositionEffects(canonicalSearch, result, setSearch);
-  useBoardFit(mainRef);
   return (
-    <Shell mainRef={mainRef}>
+    <Shell>
       {!result.ok ? (
         <p role="alert">{result.error}</p>
       ) : (

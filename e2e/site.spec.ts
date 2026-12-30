@@ -140,3 +140,12 @@ test("moving does not reload the page", async ({ page }) => {
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("the board never moves when the legal move list changes", async ({ page }) => {
+  await page.goto("/");
+  const before = await page.getByLabel("Shogi board").boundingBox();
+  await page.getByRole("link", { name: "P-76" }).click();
+  await expect(page).toHaveURL(/\?kifu=P76$/);
+  const after = await page.getByLabel("Shogi board").boundingBox();
+  expect(after).toEqual(before);
+});
