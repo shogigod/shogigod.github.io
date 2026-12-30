@@ -19,8 +19,10 @@ const config: PartialStrykerOptions = {
   testRunner: "vitest",
   coverageAnalysis: "perTest",
   incremental: true,
+  timeoutMS: 60000,
+  dryRunTimeoutMinutes: 10,
   vitest: {
-    configFile: "vitest.config.ts",
+    configFile: "vitest.stryker.config.ts",
     dir: ".",
     pool: "forks",
   },
@@ -37,6 +39,7 @@ const config: PartialStrykerOptions = {
     "!tsconfig.stryker.json",
     "!package.json",
     "!*.config.ts",
+    "!vitest.stryker.config.ts",
   ],
 };
 
