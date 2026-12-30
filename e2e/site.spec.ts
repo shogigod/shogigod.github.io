@@ -135,9 +135,7 @@ test("moving does not reload the page", async ({ page }) => {
   });
   await page.getByRole("link", { name: "P-76" }).click();
   await expect(page).toHaveURL(/\?kifu=P76$/);
-  const marker = await page.evaluate(
-    () => (window as unknown as { marker?: number }).marker,
-  );
+  const marker = await page.evaluate(() => (window as unknown as { marker?: number }).marker);
   expect(marker).toBe(42);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);

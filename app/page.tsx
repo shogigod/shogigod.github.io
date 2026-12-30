@@ -124,12 +124,13 @@ function usePositionEffects(
     }
   }, [canonicalSearch, setSearch]);
 
+  // Every render: the framework reapplies the static metadata title.
   useEffect(() => {
     document.title =
       result.ok && result.value.kifu !== null && result.value.kifu !== ""
         ? `${result.value.kifu} | Shogi`
         : "Shogi";
-  }, [result]);
+  });
 }
 
 // URL form of canonical kifu: hyphens and "=" dropped, URL only.
@@ -232,7 +233,15 @@ function HandStand({
 // The board as a plain table; gote pieces are upside down. Clicking
 // a piece of the side to move highlights its legal destinations;
 // clicking a destination moves there.
-function Board({ data: d, movesBase }: { data: ShogiData; movesBase: string | null }) {
+function Board({
+  data: d,
+  movesBase,
+  navigate,
+}: {
+  data: ShogiData;
+  movesBase: string | null;
+  navigate: (href: string) => void;
+}) {
   const [selection, setSelection] = useState<Selection>(null);
   const [promotion, setPromotion] = useState<readonly Successor[] | null>(null);
   const selectedMoves =

@@ -122,7 +122,8 @@ li {
   flex: none;
   padding: 0;
   list-style: none;
-  text-align: center;
+  text-align: justify;
+  text-align-last: justify;
   line-height: 1.9;
 }
 
