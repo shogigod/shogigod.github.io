@@ -321,6 +321,43 @@ describe("shogi property tests", () => {
     );
   });
 
+  it("arbitrary move-token sequences never throw and accepted kifu is a fixed point", () => {
+    // Tokens drawn from the compact/USI/Japanese alphabets, so
+    // many sequences parse partway before failing; none may throw,
+    // and any accepted sequence canonicalises to kifu that
+    // reparses to itself and to the same position.
+    const token = fc.constantFrom(
+      "P-76",
+      "P34",
+      "7g7f",
+      "Bx22+",
+      "B*45",
+      "G-58",
+      "☗7六歩",
+      "3四歩",
+      "同銀",
+      "5八金左",
+      "K-58",
+      "P-26",
+      "8h2b+",
+      "成香",
+      "9二成香",
+      "投了",
+    );
+    fc.assert(
+      fc.property(fc.array(token, { maxLength: 12 }), (tokens) => {
+        const result = parseShogi(tokens.join(" "));
+        if (result.ok && result.value.kifu !== null && result.value.kifu !== "") {
+          const again = mustParse(result.value.kifu);
+          expect(again.kifu).toBe(result.value.kifu);
+          expect(again.canonical).toBe(result.value.canonical);
+          expect(again.kifuJapanese).toBe(result.value.kifuJapanese);
+        }
+      }),
+      { numRuns: 300 },
+    );
+  });
+
   it("random legal games keep every position invariant", () => {
     fc.assert(
       fc.property(fc.array(fc.nat(), { maxLength: 60 }), (choices) => {
