@@ -47,11 +47,9 @@ function usePositionQuery(search: string) {
       ? query.sfen !== null
         ? `?sfen=${encodeQueryValue(result.value.canonical)}${langSuffix}`
         : `?kifu=${encodeQueryValue(urlKifu(result.value.kifu ?? ""))}${langSuffix}`
-      : lang === "ja"
-        ? "?lang=ja"
-        : searchParams.has("lang")
-          ? ""
-          : null;
+      : searchParams.has("lang")
+        ? `?lang=${lang}`
+        : null;
   // Successors of a moves position (and of the initial position on
   // the top page) are moves permalinks, never SFEN.
   const movesBase =
@@ -116,8 +114,7 @@ function ShogiPage() {
   usePositionEffects(canonicalSearch, result, lang, setSearch);
   function langHref(next: string): string {
     const params = new URLSearchParams(search);
-    if (next === "ja") params.set("lang", "ja");
-    else params.delete("lang");
+    params.set("lang", next);
     const query = params.toString();
     return query === "" ? "/" : `/?${query}`;
   }

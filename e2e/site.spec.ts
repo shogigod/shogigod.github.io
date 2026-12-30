@@ -190,7 +190,7 @@ test("canonical redirect preserves lang=ja and drops other lang values", async (
   await page.goto("/?kifu=P76+P34&lang=fr");
   await expect(page).toHaveURL(/\?kifu=P76\+P34&lang=en$/);
   await page.goto("/?lang=en");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\?lang=en$/);
 });
 
 // Titles follow the language: Japanese kifu and 将棋 under
