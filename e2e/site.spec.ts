@@ -86,7 +86,6 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   const movesBox = await page.locator("ul.moves").boundingBox();
   expect(movesBox).not.toBeNull();
   expect(movesBox!.height).toBeGreaterThan(100);
-  await expect(page.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
   await expect(page.getByText("Gote hand: none")).toBeVisible();
   await expect(page.getByText("Sente hand: none")).toBeVisible();
   await expect(page.getByRole("link", { name: "P-76" })).toHaveAttribute("href", "/?moves=P-76");
