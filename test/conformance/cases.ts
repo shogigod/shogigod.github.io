@@ -1336,6 +1336,233 @@ export const positionCases: readonly PositionCase[] = [
     capturingSet: ["5i5h"],
     successorCanonical: { move: "5i5h", canonical: "8k/9/9/9/9/9/9/4K4/9 w R" },
   },
+  {
+    // A gote pawn steps toward the 9 rank only: from 5五 the
+    // single move is 5六, never sideways or back to 5四.
+    name: "gote pawn steps toward the 9 rank only",
+    sfen: "8k/9/9/9/4p4/9/9/9/4K4 w -",
+    status: "normal",
+    legalSet: ["1a1b", "1a2a", "1a2b", "5e5f"],
+    checkingSet: [],
+    moveKinds: { captures: 0, checks: 0, promotions: 0, drops: 0 },
+  },
+  {
+    // A gote tokin moves exactly as a gote gold: forward is
+    // toward the 9 rank, so the backward diagonals 4四 and
+    // 6四 are never reached from 5五.
+    name: "gote tokin moves exactly as gote gold",
+    sfen: "8k/9/9/9/4+p4/9/9/9/4K4 w -",
+    status: "normal",
+    legalSet: ["1a1b", "1a2a", "1a2b", "5e4e", "5e4f", "5e5d", "5e5f", "5e6e", "5e6f"],
+    checkingSet: [],
+  },
+  {
+    // A gote horse on 5五 slides on every diagonal and steps
+    // orthogonally; its own king on 1一 blocks that diagonal
+    // at 2二. It checks only from 3七 and 7七, down the
+    // diagonals through 4八 and 6八 onto 5九.
+    name: "gote horse moves as bishop plus an orthogonal step",
+    sfen: "8k/9/9/9/4+b4/9/9/9/4K4 w -",
+    status: "normal",
+    legalSet: [
+      "1a1b",
+      "1a2a",
+      "1a2b",
+      "5e1i",
+      "5e2b",
+      "5e2h",
+      "5e3c",
+      "5e3g",
+      "5e4d",
+      "5e4e",
+      "5e4f",
+      "5e5d",
+      "5e5f",
+      "5e6d",
+      "5e6e",
+      "5e6f",
+      "5e7c",
+      "5e7g",
+      "5e8b",
+      "5e8h",
+      "5e9a",
+      "5e9i",
+    ],
+    checkingSet: ["5e3g", "5e7g"],
+    moveKinds: { captures: 0, checks: 2, promotions: 0, drops: 0 },
+  },
+  {
+    // A gote dragon on 5五 slides orthogonally and steps
+    // diagonally. It checks only by landing on the sente
+    // king's file (1五) or rank (5九).
+    name: "gote dragon moves as rook plus a diagonal step",
+    sfen: "k8/9/9/9/4+r4/9/9/9/8K w -",
+    status: "normal",
+    legalSet: [
+      "9a8a",
+      "9a8b",
+      "9a9b",
+      "5e1e",
+      "5e2e",
+      "5e3e",
+      "5e4d",
+      "5e4e",
+      "5e4f",
+      "5e5a",
+      "5e5b",
+      "5e5c",
+      "5e5d",
+      "5e5f",
+      "5e5g",
+      "5e5h",
+      "5e5i",
+      "5e6d",
+      "5e6e",
+      "5e6f",
+      "5e7e",
+      "5e8e",
+      "5e9e",
+    ],
+    checkingSet: ["5e1e", "5e5i"],
+    moveKinds: { captures: 0, checks: 2, promotions: 0, drops: 0 },
+  },
+  {
+    // A gote bishop already inside its promotion zone on 5七
+    // may promote or decline on every move, including the
+    // moves back out of the zone to the 6 rank and beyond.
+    // From 4六 it checks down the diagonal through 3七 and
+    // 2八 onto the king on 1九, promoted or not.
+    name: "optional promotion: gote bishop inside the zone may decline",
+    sfen: "k8/9/9/9/9/9/4b4/9/8K w -",
+    status: "normal",
+    legalSet: [
+      "9a8a",
+      "9a8b",
+      "9a9b",
+      "5g1c",
+      "5g1c+",
+      "5g2d",
+      "5g2d+",
+      "5g3e",
+      "5g3e+",
+      "5g3i",
+      "5g3i+",
+      "5g4f",
+      "5g4f+",
+      "5g4h",
+      "5g4h+",
+      "5g6f",
+      "5g6f+",
+      "5g6h",
+      "5g6h+",
+      "5g7e",
+      "5g7e+",
+      "5g7i",
+      "5g7i+",
+      "5g8d",
+      "5g8d+",
+      "5g9c",
+      "5g9c+",
+    ],
+    checkingSet: ["5g4f", "5g4f+"],
+    moveKinds: { captures: 0, checks: 2, promotions: 12, drops: 0 },
+  },
+  {
+    // A gote rook on 5六 promotes optionally only on entering
+    // the zone (5七 to 5九); along the 6 rank and back up the
+    // file it never promotes. It checks from 1六 down the
+    // king's file and from 5九 along the king's rank.
+    name: "optional promotion: gote rook entering the zone may decline",
+    sfen: "k8/9/9/9/9/4r4/9/9/8K w -",
+    status: "normal",
+    legalSet: [
+      "9a8a",
+      "9a8b",
+      "9a9b",
+      "5f1f",
+      "5f2f",
+      "5f3f",
+      "5f4f",
+      "5f5a",
+      "5f5b",
+      "5f5c",
+      "5f5d",
+      "5f5e",
+      "5f5g",
+      "5f5g+",
+      "5f5h",
+      "5f5h+",
+      "5f5i",
+      "5f5i+",
+      "5f6f",
+      "5f7f",
+      "5f8f",
+      "5f9f",
+    ],
+    checkingSet: ["5f1f", "5f5i", "5f5i+"],
+    moveKinds: { captures: 0, checks: 3, promotions: 3, drops: 0 },
+  },
+  {
+    // The gote pawn on 4八 attacks only 4九, so the king may
+    // capture it or step anywhere except 4九, and holds the
+    // pawn afterwards.
+    name: "king captures an undefended pawn that is not checking",
+    sfen: "8k/9/9/9/9/9/9/5p3/4K4 b -",
+    status: "normal",
+    legalSet: ["5i4h", "5i5h", "5i6h", "5i6i"],
+    capturingSet: ["5i4h"],
+    successorCanonical: { move: "5i4h", canonical: "8k/9/9/9/9/9/9/5K3/9 w P" },
+  },
+  {
+    // A pawn shielding its king from a rook on the same file
+    // may only step forward along the file; the king steps
+    // off the file.
+    name: "pin: a shielding pawn may only step along the rook file",
+    sfen: "4r3k/9/9/9/9/9/9/4P4/4K4 b -",
+    status: "normal",
+    legalSet: ["5i4h", "5i4i", "5i6h", "5i6i", "5h5g"],
+    checkingSet: [],
+  },
+  {
+    // A lance shielding its king from a rook slides up the
+    // file and captures the rook on the last rank, where
+    // promotion is forced; inside the zone it may decline.
+    // The king may also step to 5八, still behind the lance.
+    name: "pin: a shielding lance captures the pinning rook promoted",
+    sfen: "4r3k/9/9/9/4L4/9/9/9/4K4 b -",
+    status: "normal",
+    legalSet: [
+      "5i4h",
+      "5i4i",
+      "5i5h",
+      "5i6h",
+      "5i6i",
+      "5e5a+",
+      "5e5b",
+      "5e5b+",
+      "5e5c",
+      "5e5c+",
+      "5e5d",
+    ],
+    legalExcludes: ["5e5a", "5e5d+"],
+    capturingSet: ["5e5a+"],
+    checkingSet: [],
+  },
+  {
+    // A bishop shielding its king from a bishop moves only
+    // along the pinning diagonal, capturing the pinning
+    // bishop on 9五; leaving the diagonal uncovers check.
+    // Neither its origin nor any destination is in the
+    // promotion zone, so it never promotes on these moves.
+    // From 7七 it checks down the other diagonal to 1一.
+    name: "pin: a shielding bishop moves only along the bishop diagonal",
+    sfen: "8k/9/9/9/b8/9/9/3B5/4K4 b -",
+    status: "normal",
+    legalSet: ["5i4h", "5i4i", "5i5h", "5i6i", "6h7g", "6h8f", "6h9e"],
+    legalExcludes: ["6h5g", "6h7i", "6h9e+"],
+    capturingSet: ["6h9e"],
+    checkingSet: ["6h7g"],
+  },
 ];
 
 // Positions no legal game reaches.
@@ -1426,6 +1653,15 @@ export const illegalPositionCases: readonly IllegalPositionCase[] = [
   { name: "side not to move in lance check", sfen: "4k4/9/4L4/9/9/9/9/9/4K4 b -" },
   { name: "side not to move in silver check", sfen: "4k4/5S3/9/9/9/9/9/9/4K4 b -" },
   { name: "side not to move in pawn check", sfen: "4k4/4P4/9/9/9/9/9/9/4K4 b -" },
+  // Promoted pieces check the same way: the horse on 5二 and
+  // the tokin on 5二 step straight forward onto 5一, and the
+  // dragon on 4二 steps diagonally onto 5一.
+  { name: "side not to move in horse check", sfen: "4k4/4+B4/9/9/9/9/9/9/4K4 b -" },
+  { name: "side not to move in dragon check", sfen: "4k4/5+R3/9/9/9/9/9/9/4K4 b -" },
+  { name: "side not to move in tokin check", sfen: "4k4/4+P4/9/9/9/9/9/9/4K4 b -" },
+  // The mirror image: a gote gold on 5八 checks the sente
+  // king on 5九, so gote cannot be the side to move.
+  { name: "side not to move in gote gold check", sfen: "8k/9/9/9/9/9/9/4g4/4K4 w -" },
 ];
 
 // Inputs no reading accepts: malformed SFEN and illegal kifu.
@@ -1553,6 +1789,14 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   { name: "SFEN unknown piece letter", input: "4k4/9/9/9/4X4/9/9/9/4K4 b -" },
   { name: "SFEN promotion mark without a piece", input: "4k4/9/9/9/4+4/9/9/9/4K4 b -" },
   { name: "SFEN hand count without a piece", input: "4k4/9/9/9/9/9/9/9/4K4 b 2" },
+  // A pawn steps one square: 7六 to 7四 in one move is no
+  // pawn move, whatever the spelling.
+  { name: "kifu pawn moves two squares", input: "P-76 P-34 P-74" },
+  // Japanese input takes only natural disambiguation, never a
+  // parenthesised origin.
+  { name: "Japanese kifu parenthesised origin", input: "☗5八金(69)" },
+  // A signed ply is not a ply count.
+  { name: "SFEN ply with a plus sign", input: "4k4/9/9/9/9/9/9/9/4K4 b - +1" },
 ];
 
 // Accepted spellings and the canonical forms they redirect to.
@@ -1862,5 +2106,23 @@ export const kifuCases: readonly KifuCase[] = [
     input: "5g5f 3c3d 7i6h 4c4d 3i4h 5c5d 4h5g",
     kifu: "P-56 P-34 S-68 P-44 S-48 P-54 S-5748",
     kifuJapanese: "☗5六歩☖3四歩☗6八銀☖4四歩☗4八銀☖5四歩☗5七銀右",
+  },
+  {
+    // Both gote golds reach 5二 from the initial position.
+    // Left and right are from the mover's side: the gold from
+    // 4一 is gote's left gold, the gold from 6一 the right,
+    // the rotation of the sente golds reaching 5八.
+    name: "ambiguous gote gold from the left writes its full origin",
+    inputKind: "usi-kifu",
+    input: "5i5h 4a5b",
+    kifu: "K-58 G-5241",
+    kifuJapanese: "☗5八玉☖5二金左",
+  },
+  {
+    name: "ambiguous gote gold from the right writes its full origin",
+    inputKind: "usi-kifu",
+    input: "5i5h 6a5b",
+    kifu: "K-58 G-5261",
+    kifuJapanese: "☗5八玉☖5二金右",
   },
 ];

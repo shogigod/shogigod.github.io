@@ -422,6 +422,9 @@ describe("shogi property tests", () => {
       "8k/9/9/9/9/9/9/3Gs4/4K4 b -",
       "8k/9/9/9/b8/9/9/3R5/4K4 b -",
       "4k4/9/9/9/9/9/9/9/4K4 b 2G2g",
+      // Gote horse and dragon in the centre, gote to move.
+      "8k/9/9/9/4+b4/9/9/9/4K4 w -",
+      "k8/9/9/9/4+r4/9/9/9/8K w -",
     ]) {
       const data = mustParse(input);
       expectMirror(data);
