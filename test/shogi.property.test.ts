@@ -236,6 +236,30 @@ function rotateSfen(sfen: string): string {
   return `${serializeCells(rotated)} ${turn === "b" ? "w" : "b"} ${serializeHands(parseHands(hands!), true)}`;
 }
 
+// One USI square mirrored left-right: the file reverses, the
+// rank stays.
+function mirrorSquare(square: string): string {
+  return `${10 - Number(square[0])}${square[1]}`;
+}
+
+// One USI square rotated 180 degrees: file and rank reverse.
+function rotateSquare(square: string): string {
+  return `${10 - Number(square[0])}${String.fromCharCode(202 - square.charCodeAt(1))}`;
+}
+
+// One USI move under a square transform: a drop keeps its
+// piece, a board move transforms both squares, and a trailing
+// promotion mark stays.
+function transformMove(move: string, square: (square: string) => string): string {
+  if (move.includes("*")) return `${move[0]}*${square(move.slice(2))}`;
+  return `${square(move.slice(0, 2))}${square(move.slice(2, 4))}${move.slice(4)}`;
+}
+
+// A move set under a square transform, sorted for comparison.
+function transformMoves(moves: readonly string[], square: (square: string) => string): string[] {
+  return moves.map((move) => transformMove(move, square)).sort();
+}
+
 // Mirror image keeps every derived fact.
 function expectMirror(data: ShogiData): void {
   const mirrored = mustParse(mirrorSfen(data.canonical));
@@ -271,6 +295,15 @@ function expectMirror(data: ShogiData): void {
   expect(mirrored.promotedOnBoard).toBe(data.promotedOnBoard);
   expect(mirrored.rotationSymmetric).toBe(data.rotationSymmetric);
   expect(mirrored.pieceCounts).toEqual(data.pieceCounts);
+  // The legal, checking and capturing move sets are the mirror
+  // images of the original sets, move for move.
+  expect([...mirrored.legalMoves].sort()).toEqual(transformMoves(data.legalMoves, mirrorSquare));
+  expect([...mirrored.checkingMoves].sort()).toEqual(
+    transformMoves(data.checkingMoves, mirrorSquare),
+  );
+  expect([...mirrored.capturingMoves].sort()).toEqual(
+    transformMoves(data.capturingMoves, mirrorSquare),
+  );
 }
 
 // Rotation swaps every sente/gote fact.
@@ -314,6 +347,17 @@ function expectRotation(data: ShogiData): void {
       gote: count.sente,
     })),
   ).toEqual(data.pieceCounts);
+  // The legal, checking and capturing move sets are the
+  // rotations of the original sets, move for move: a drop
+  // keeps its piece letter, which USI writes uppercase for
+  // either side.
+  expect([...rotated.legalMoves].sort()).toEqual(transformMoves(data.legalMoves, rotateSquare));
+  expect([...rotated.checkingMoves].sort()).toEqual(
+    transformMoves(data.checkingMoves, rotateSquare),
+  );
+  expect([...rotated.capturingMoves].sort()).toEqual(
+    transformMoves(data.capturingMoves, rotateSquare),
+  );
   // Rotating twice returns the original position.
   expect(rotateSfen(rotated.canonical)).toBe(data.canonical);
   expect(mirrorSfen(mirrorSfen(data.canonical))).toBe(data.canonical);
@@ -464,6 +508,19 @@ describe("shogi property tests", () => {
         expect(byJapanese.canonical).toBe(data.canonical);
         expect(byJapanese.kifu).toBe(kifu);
         expect(byJapanese.kifuJapanese).toBe(byUsi.kifuJapanese);
+        // The hyphen may be omitted on input: the hyphenless
+        // spelling of the same game reaches the same position
+        // and canonicalises back to the hyphenated form.
+        const byHyphenless = mustParse(kifu.replaceAll("-", ""));
+        expect(byHyphenless.canonical).toBe(data.canonical);
+        expect(byHyphenless.kifu).toBe(kifu);
+        // USI needs no separators, and slash or underscore
+        // separators read as the same game.
+        for (const spelling of [usiMoves.join(""), usiMoves.join("/"), usiMoves.join("_")]) {
+          const bySpelling = mustParse(spelling);
+          expect(bySpelling.canonical).toBe(data.canonical);
+          expect(bySpelling.kifu).toBe(kifu);
+        }
         // The permalink query value decodes back to the canonical kifu.
         expect(decodeURIComponent(encodeQueryValue(kifu).replaceAll("+", "%20"))).toBe(kifu);
       }),
