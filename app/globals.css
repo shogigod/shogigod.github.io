@@ -81,6 +81,8 @@ li {
 }
 .dialog-actions .koma {
   height: 3.5rem;
+  /* Reserve the box before the image loads: no layout shift. */
+  aspect-ratio: 162 / 180;
 }
 
 /* Piece stands: boxed, exactly the board width, no labels. */
