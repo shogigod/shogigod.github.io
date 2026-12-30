@@ -3,7 +3,7 @@
 
 import { expect, test } from "@playwright/test";
 
-const CANONICAL_MOVES_URL = "/?moves=P-76+P-34";
+const CANONICAL_MOVES_URL = "/?kifu=P76+P34";
 const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";
 
 // Query value encoding: spaces as "+", never "%20".
@@ -19,7 +19,7 @@ test("moves permalink shows position and input value", async ({ page }) => {
 
 // Every non-canonical spelling redirects to the canonical permalink.
 const redirectCases: readonly { name: string; from: string; to: string }[] = [
-  { name: "hyphenless moves", from: "/?moves=P76+P34", to: CANONICAL_MOVES_URL },
+  { name: "hyphenated moves", from: "/?kifu=P76+P34", to: CANONICAL_MOVES_URL },
   { name: "piece-square moves", from: "/?moves=P7f+P3d", to: CANONICAL_MOVES_URL },
   { name: "USI moves", from: "/?moves=7g7f+3c3d", to: CANONICAL_MOVES_URL },
   { name: "old kif parameter", from: "/?kif=P-76+P-34", to: CANONICAL_MOVES_URL },
@@ -49,16 +49,16 @@ test("SFEN permalink shows the canonical SFEN as the input value", async ({ page
 });
 
 test("illegal input shows an alert and does not redirect", async ({ page }) => {
-  await page.goto("/?moves=P-75");
+  await page.goto("/?kifu=P75");
   await expect(page.locator('p[role="alert"]')).toBeVisible();
-  await expect(page).toHaveURL(/\?moves=P-75$/);
+  await expect(page).toHaveURL(/\?kifu=P75$/);
 });
 
 test("legal move links from a moves position are moves permalinks", async ({ page }) => {
-  await page.goto("/?moves=P-76");
+  await page.goto("/?kifu=P76");
   const link = page.getByRole("link", { name: "P-34" });
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute("href", "/?moves=P-76+P-34");
+  await expect(link).toHaveAttribute("href", "/?kifu=P76+P34");
 });
 
 test("top page is the initial position without a redirect", async ({ page }) => {
@@ -88,7 +88,7 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   expect(movesBox!.height).toBeGreaterThan(100);
   await expect(page.getByText("Gote hand: none")).toBeVisible();
   await expect(page.getByText("Sente hand: none")).toBeVisible();
-  await expect(page.getByRole("link", { name: "P-76" })).toHaveAttribute("href", "/?moves=P-76");
+  await expect(page.getByRole("link", { name: "P-76" })).toHaveAttribute("href", "/?kifu=P76");
 });
 
 test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) => {
@@ -102,8 +102,8 @@ test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) =
 });
 
 test("capture without x redirects to the x form", async ({ page }) => {
-  await page.goto("/?moves=P-76+P-34+B22%2B+S22");
-  await expect(page).toHaveURL(/\?moves=P-76\+P-34\+Bx22%2B\+Sx22$/);
+  await page.goto("/?kifu=P76+P34+B22%2B+S22");
+  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B\+Sx22$/);
   await expect(page.getByLabel("position")).toHaveValue("P-76 P-34 Bx22+ Sx22");
 });
 

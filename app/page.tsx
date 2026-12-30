@@ -89,7 +89,7 @@ function usePositionQuery() {
     })
     .parse({
       sfen: searchParams.get("sfen"),
-      moves: searchParams.get("moves") ?? searchParams.get("kif"),
+      moves: searchParams.get("kifu") ?? searchParams.get("moves") ?? searchParams.get("kif"),
     });
   const input = query.sfen ?? query.moves ?? INITIAL_SFEN;
   const result = parseShogi(input);
@@ -101,15 +101,15 @@ function usePositionQuery() {
       : result.ok
         ? result.value.canonical
         : input;
-  // Canonical permalink: SFEN without the trailing ply; moves in the
-  // hyphenated piece-destination form ("P-76 P-34") under the "moves"
-  // parameter; spaces as "+" in the query string. The top page itself
-  // never redirects.
+  // Canonical permalink: SFEN without the trailing ply; kifu under
+  // the "kifu" parameter, hyphenless and without "=" in the URL only
+  // ("?kifu=P76+P34"); spaces as "+" in the query string. The top
+  // page itself never redirects.
   const canonicalSearch =
     result.ok && (query.sfen !== null || query.moves !== null)
       ? query.sfen !== null
         ? `?sfen=${encodeQueryValue(result.value.canonical)}`
-        : `?moves=${encodeQueryValue(result.value.kifu ?? "")}`
+        : `?kifu=${encodeQueryValue(urlKifu(result.value.kifu ?? ""))}`
       : null;
   // Successors of a moves position (and of the initial position on
   // the top page) are moves permalinks, never SFEN.
@@ -145,18 +145,23 @@ function usePositionEffects(
   }, [result]);
 }
 
+// URL form of canonical kifu: hyphens and "=" dropped, URL only.
+function urlKifu(kifu: string): string {
+  return kifu.replaceAll("-", "").replaceAll("=", "");
+}
+
 // Submitted draft to its canonical permalink.
 function submitDraft(draft: string, markSubmitted: () => void): void {
   const value = draft.trim();
   if (value === "") return;
   markSubmitted();
   const parsed = parseShogi(value);
-  const param = parsed.ok && parsed.value.inputKind !== "sfen" ? "moves" : "sfen";
+  const param = parsed.ok && parsed.value.inputKind !== "sfen" ? "kifu" : "sfen";
   const canonical = !parsed.ok
     ? value
     : parsed.value.inputKind === "sfen"
       ? parsed.value.canonical
-      : (parsed.value.kifu ?? value);
+      : urlKifu(parsed.value.kifu ?? value);
   window.location.search = `?${param}=${encodeQueryValue(canonical)}`;
 }
 
@@ -246,8 +251,8 @@ function LegalMoves({ data: d, movesBase }: { data: ShogiData; movesBase: string
               href={
                 movesBase === null
                   ? `/?sfen=${encodeQueryValue(move.canonical)}`
-                  : `/?moves=${encodeQueryValue(
-                      movesBase === "" ? move.token : `${movesBase} ${move.token}`,
+                  : `/?kifu=${encodeQueryValue(
+                      urlKifu(movesBase === "" ? move.token : `${movesBase} ${move.token}`),
                     )}`
               }
               title={move.move}
