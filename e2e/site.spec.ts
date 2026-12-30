@@ -13,7 +13,7 @@ function encodeQueryValue(value: string): string {
 
 test("moves permalink shows position", async ({ page }) => {
   await page.goto(CANONICAL_MOVES_URL);
-  await expect(page).toHaveTitle("P-76 P-34 | Shogi");
+  await expect(page).toHaveTitle("P-76 P-34 - Shogi");
 });
 
 // Every non-canonical spelling redirects to the canonical permalink.

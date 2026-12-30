@@ -67,6 +67,7 @@ function usePositionQuery(search: string) {
 function usePositionEffects(
   canonicalSearch: string | null,
   result: ReturnType<typeof parseShogi>,
+  lang: string,
   setSearch: (search: string) => void,
 ): void {
   // Any other accepted spelling (ply present, the old "kif" parameter,
@@ -82,9 +83,13 @@ function usePositionEffects(
   // Every render: the framework reapplies the static metadata title.
   useEffect(() => {
     document.title =
-      result.ok && result.value.kifu !== null && result.value.kifu !== ""
-        ? `${result.value.kifu} | Shogi`
-        : "Shogi";
+      lang === "ja"
+        ? result.ok && result.value.kifuJapanese
+          ? `${result.value.kifuJapanese} - 将棋`
+          : "将棋"
+        : result.ok && result.value.kifu !== null && result.value.kifu !== ""
+          ? `${result.value.kifu} - Shogi`
+          : "Shogi";
   });
 }
 
@@ -108,7 +113,7 @@ function ShogiPage() {
     setSearch(new URL(href, window.location.href).search);
   }
   const { result, canonicalSearch, movesBase, lang } = usePositionQuery(search);
-  usePositionEffects(canonicalSearch, result, setSearch);
+  usePositionEffects(canonicalSearch, result, lang, setSearch);
   function langHref(next: string): string {
     const params = new URLSearchParams(search);
     if (next === "ja") params.set("lang", "ja");
