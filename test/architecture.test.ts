@@ -168,7 +168,8 @@ test("deploy workflow triggers only on site-output paths", () => {
   // Test-only pushes skip deployment.
   assert.doesNotMatch(workflow, /"test\/\*\*"/);
   assert.doesNotMatch(workflow, /"e2e\/\*\*"/);
-  assert.match(workflow, /pnpm exec nx test/);
+  // Tests run locally, never during deploy.
+  assert.doesNotMatch(workflow, /nx test/);
   assert.match(workflow, /pnpm exec nx build/);
   assert.match(workflow, /path: out/);
 });

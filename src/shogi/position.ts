@@ -58,8 +58,12 @@ function destinationOrder(move: ShogiMove): number {
 
 // Legal moves sorted by destination square.
 function sortedMoves(moves: readonly ShogiMove[]): ShogiMove[] {
+  // Destination order; promotion before declining promotion.
   return moves.toSorted(
-    (a, b) => destinationOrder(a) - destinationOrder(b) || (a.notation < b.notation ? -1 : 1),
+    (a, b) =>
+      destinationOrder(a) - destinationOrder(b) ||
+      Number(b.promote) - Number(a.promote) ||
+      (a.notation < b.notation ? -1 : 1),
   );
 }
 
@@ -172,6 +176,16 @@ function handPieces(
   return pieces;
 }
 
+// Hand display text per side.
+function handsText(handCounts: HandCounts): ShogiData["handsText"] {
+  return { sente: handText(handCounts, true), gote: handText(handCounts, false) };
+}
+
+// Hand pieces per side.
+function handsPieces(handCounts: HandCounts): ShogiData["handPieces"] {
+  return { sente: handPieces(handCounts, true), gote: handPieces(handCounts, false) };
+}
+
 // Position data assembled from the validated position.
 export function positionData(context: PositionContext): ShogiData {
   const sorted = sortedMoves(context.moves);
@@ -197,14 +211,8 @@ export function positionData(context: PositionContext): ShogiData {
     legalMoveSuccessors: legalMoveSuccessors(context, sorted),
     boardDiagram: shogiDiagram(context.board, context.handCounts),
     board: boardCells(context.board),
-    handsText: {
-      sente: handText(context.handCounts, true),
-      gote: handText(context.handCounts, false),
-    },
-    handPieces: {
-      sente: handPieces(context.handCounts, true),
-      gote: handPieces(context.handCounts, false),
-    },
+    handsText: handsText(context.handCounts),
+    handPieces: handsPieces(context.handCounts),
     status: context.moves.length === 0 ? "checkmate" : sideInCheck ? "check" : "normal",
     positionHash: shogiHash(context.board, context.handCounts, context.senteToMove),
     inputKind: "sfen",
