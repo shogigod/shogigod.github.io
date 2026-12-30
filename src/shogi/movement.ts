@@ -55,8 +55,21 @@ function silverSteps(forward: number): readonly Direction[] {
   ];
 }
 
+// Movement tables cached per kind, promotion, and side.
+const MOVEMENT_CACHE = new Map<string, Movement>();
+
 // Movement table for one piece.
 export function shogiMovesFor(piece: ShogiPiece): Movement {
+  const key = `${piece.type}${piece.promoted ? "+" : ""}${piece.sente ? "b" : "w"}`;
+  const cached = MOVEMENT_CACHE.get(key);
+  if (cached !== undefined) return cached;
+  const movement = computeMovement(piece);
+  MOVEMENT_CACHE.set(key, movement);
+  return movement;
+}
+
+// Movement table computed from the movement rules.
+function computeMovement(piece: ShogiPiece): Movement {
   const forward = piece.sente ? -1 : 1;
   if (piece.promoted && "PLNS".includes(piece.type))
     return { steps: goldSteps(forward), slides: [] };

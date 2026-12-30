@@ -149,3 +149,53 @@ test("the board never moves when the legal move list changes", async ({ page }) 
   const after = await page.getByLabel("Shogi board").boundingBox();
   expect(after).toEqual(before);
 });
+
+// Language parameter: Japanese labels, preserved across moves and
+// canonical redirects; any other value canonicalises away.
+test("lang=ja shows Japanese move labels and keeps lang in links", async ({ page }) => {
+  await page.goto("/?lang=ja");
+  await expect(page).toHaveURL(/\?lang=ja$/);
+  const link = page.getByRole("link", { name: "7六歩" });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", "/?kifu=P76&lang=ja");
+  await link.click();
+  await expect(page).toHaveURL(/\?kifu=P76&lang=ja$/);
+  await expect(page.getByRole("link", { name: "3四歩" })).toHaveAttribute(
+    "href",
+    "/?kifu=P76+P34&lang=ja",
+  );
+});
+
+test("language dropdown switches labels without reloading", async ({ page }) => {
+  await page.goto("/?kifu=P76+P34");
+  await page.evaluate(() => {
+    (window as unknown as { marker: number }).marker = 7;
+  });
+  await page.getByLabel("Language").selectOption("ja");
+  await expect(page).toHaveURL(/\?kifu=P76\+P34&lang=ja$/);
+  await expect(page.getByRole("link", { name: "2二角成" })).toBeVisible();
+  const marker = await page.evaluate(() => (window as unknown as { marker?: number }).marker);
+  expect(marker).toBe(7);
+  await page.getByLabel("Language").selectOption("en");
+  await expect(page).toHaveURL(/\?kifu=P76\+P34$/);
+  await expect(page.getByRole("link", { name: "Bx22+" })).toBeVisible();
+});
+
+test("canonical redirect preserves lang=ja and drops other lang values", async ({ page }) => {
+  await page.goto("/?kifu=P-76+P-34&lang=ja");
+  await expect(page).toHaveURL(/\?kifu=P76\+P34&lang=ja$/);
+  await page.goto("/?kifu=P76+P34&lang=fr");
+  await expect(page).toHaveURL(/\?kifu=P76\+P34$/);
+  await page.goto("/?lang=en");
+  await expect(page).toHaveURL(/\/$/);
+});
+
+// The move list shrinks its font to fit: it never scrolls, even in
+// a position with many legal moves.
+test("legal move list fits without scrolling", async ({ page }) => {
+  await page.goto("/?kifu=P76+P34+Bx22%2B+Sx22");
+  const fits = await page.locator("ul.moves").evaluate(
+    (list) => list.scrollHeight <= list.clientHeight + 1,
+  );
+  expect(fits).toBe(true);
+});

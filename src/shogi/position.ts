@@ -103,12 +103,11 @@ function rotationSymmetric(board: ShogiBoard, handCounts: HandCounts): boolean {
   );
 }
 
-// Legal move counts by kind.
-function moveKinds(context: PositionContext): ShogiData["moveKinds"] {
+// Legal move counts by kind; checks counted once by the caller.
+function moveKinds(context: PositionContext, checks: number): ShogiData["moveKinds"] {
   return {
     captures: context.moves.filter((move) => !move.drop && context.board[move.to] !== null).length,
-    checks: context.moves.filter((move) => shogiKingAttacked(move.board, !context.senteToMove))
-      .length,
+    checks,
     promotions: context.moves.filter((move) => move.promote).length,
     drops: context.moves.filter((move) => move.drop).length,
   };
@@ -227,7 +226,7 @@ export function positionData(context: PositionContext): ShogiData {
     goteKingInCamp: shogiKingInCamp(context.board, false),
     handCountSente: [...context.handCounts.values()].reduce((acc, c) => acc + c.sente, 0),
     handCountGote: [...context.handCounts.values()].reduce((acc, c) => acc + c.gote, 0),
-    moveKinds: moveKinds(context),
+    moveKinds: moveKinds(context, special.checkingMoves.length),
     checkingMoves: special.checkingMoves,
     capturingMoves: special.capturingMoves,
     rotationSymmetric: rotationSymmetric(context.board, context.handCounts),

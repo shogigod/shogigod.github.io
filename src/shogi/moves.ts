@@ -213,9 +213,28 @@ export function shogiLegalMoves(
   return context.results;
 }
 
-// Attacked-square count for one side.
+// Attacked-square count for one side, one pass over its pieces.
 export function shogiAttackedCount(board: ShogiBoard, bySente: boolean): number {
-  let total = 0;
-  for (let i = 0; i < 81; i += 1) if (shogiSquareAttacked(board, i, bySente)) total += 1;
-  return total;
+  const attacked = new Set<number>();
+  for (let from = 0; from < 81; from += 1) {
+    const piece = board[from];
+    if (!piece || piece.sente !== bySente) continue;
+    const x = from % 9;
+    const y = Math.floor(from / 9);
+    const { steps, slides } = shogiMovesFor(piece);
+    for (const [dx, dy] of steps)
+      if (x + dx >= 0 && x + dx <= 8 && y + dy >= 0 && y + dy <= 8)
+        attacked.add((y + dy) * 9 + x + dx);
+    for (const [dx, dy] of slides) {
+      let cx = x + dx;
+      let cy = y + dy;
+      while (cx >= 0 && cx <= 8 && cy >= 0 && cy <= 8) {
+        attacked.add(cy * 9 + cx);
+        if (board[cy * 9 + cx] !== null) break;
+        cx += dx;
+        cy += dy;
+      }
+    }
+  }
+  return attacked.size;
 }

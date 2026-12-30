@@ -50,7 +50,7 @@ test("the canonical permalink operates in the built static site", async () => {
   );
   const { server, origin } = await serveStaticExport();
   try {
-    const response = await fetch(`${origin}/?moves=P-76+P-34`);
+    const response = await fetch(`${origin}/?kifu=P76+P34`);
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type") ?? "", /text\/html/);
     const html = await response.text();

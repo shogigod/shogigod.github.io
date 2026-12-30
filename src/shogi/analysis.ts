@@ -87,17 +87,22 @@ function hashHex(hash: bigint): string {
   return hash.toString(16).padStart(16, "0");
 }
 
+// Zobrist keys generated once, shared by every hash.
+const HASH_KEYS = (() => {
+  const next = splitmix64(0x646174612d73686fn); // "data-sho"
+  // Board keys: 8 piece types (PLNSGBRK) x promoted x side x 81 squares.
+  const board = Array.from({ length: 8 * 2 * 2 * 81 }, () => next());
+  // Hand keys: 7 types x side x count up to 18.
+  const hand = Array.from({ length: 7 * 2 * 19 }, () => next());
+  return { board, hand, side: next() };
+})();
+
 export function shogiHash(
   board: ShogiBoard,
   handCounts: ReadonlyMap<string, { sente: number; gote: number }>,
   senteToMove: boolean,
 ): string {
-  const next = splitmix64(0x646174612d73686fn); // "data-sho"
-  // Board keys: 8 piece types (PLNSGBRK) x promoted x side x 81 squares.
-  const boardKeys = Array.from({ length: 8 * 2 * 2 * 81 }, () => next());
-  // Hand keys: 7 types x side x count up to 18.
-  const handKeys = Array.from({ length: 7 * 2 * 19 }, () => next());
-  const sideKey = next();
+  const { board: boardKeys, hand: handKeys, side: sideKey } = HASH_KEYS;
   let hash = 0n;
   board.forEach((piece, square) => {
     if (piece === null || piece === undefined) return;
