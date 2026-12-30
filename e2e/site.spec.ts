@@ -193,6 +193,42 @@ test("canonical redirect preserves lang=ja and drops other lang values", async (
   await expect(page).toHaveURL(/\/$/);
 });
 
+// Titles follow the language: Japanese kifu and 将棋 under
+// lang=ja, hyphenated kifu and Shogi under lang=en; a position
+// reached by SFEN alone has no kifu, so the title is the bare
+// game name in either language.
+test("document title follows lang and kifu presence", async ({ page }) => {
+  await page.goto("/?kifu=P76+P34&lang=ja");
+  await expect(page).toHaveTitle("☗7六歩☖3四歩 - 将棋");
+  await expect(page.getByRole("link", { name: "☗2二角成", exact: true })).toHaveAttribute(
+    "href",
+    "/?kifu=P76+P34+Bx22%2B&lang=ja",
+  );
+  await page.goto(`/?sfen=${encodeQueryValue(INITIAL_SFEN)}&lang=ja`);
+  await expect(page).toHaveTitle("将棋");
+  await page.goto(`/?sfen=${encodeQueryValue(INITIAL_SFEN)}&lang=en`);
+  await expect(page).toHaveTitle("Shogi");
+});
+
+// Successors of an SFEN position are SFEN permalinks (never kifu)
+// and always carry lang, in either language. After P-76 the
+// initial SFEN's successor list is gote's, so its labels carry ☖.
+test("SFEN successors are SFEN permalinks carrying lang", async ({ page }) => {
+  const afterP76 = "lnsgkgsnl/1r5b1/ppppppppp/9/9/2P6/PP1PPPPPP/1B5R1/LNSGKGSNL w -";
+  await page.goto(`/?sfen=${encodeQueryValue(INITIAL_SFEN)}&lang=ja`);
+  await expect(page.getByRole("link", { name: "☗7六歩", exact: true })).toHaveAttribute(
+    "href",
+    `/?sfen=${encodeQueryValue(afterP76)}&lang=ja`,
+  );
+  await page.goto(`/?sfen=${encodeQueryValue(afterP76)}&lang=en`);
+  await expect(page.getByRole("link", { name: "☖P-34", exact: true })).toHaveAttribute(
+    "href",
+    `/?sfen=${encodeQueryValue(
+      "lnsgkgsnl/1r5b1/pppppp1pp/6p2/9/2P6/PP1PPPPPP/1B5R1/LNSGKGSNL b -",
+    )}&lang=en`,
+  );
+});
+
 // The move list shrinks its font to fit: it never scrolls, even in
 // a position with many legal moves.
 test("legal move list fits without scrolling", async ({ page }) => {

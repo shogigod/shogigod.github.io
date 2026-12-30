@@ -1256,4 +1256,45 @@ export const kifuCases: readonly KifuCase[] = [
     kifu: "P-76 P-34 Bx22+ Sx22 P-26 B*45",
     kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀☗2六歩☖4五角",
   },
+  {
+    // Pawn exchange on the 9 file opens the lance's file; the
+    // lance promotes on 9三 and then steps to 9二 as a gold.
+    // 成香 on input is canonically 杏.
+    name: "promoted lance move, 成香 input canonicalises to 杏",
+    inputKind: "japanese-kifu",
+    input: "☗9六歩☖9四歩☗9五歩☖同歩☗同香☖3四歩☗9四香☖8四歩☗9三香成☖7四歩☗9二成香",
+    kifu: "P-96 P-94 P-95 Px95 Lx95 P-34 L-94 P-84 L-93+ P-74 +L-92",
+    kifuJapanese: "☗9六歩☖9四歩☗9五歩☖同歩☗同香☖3四歩☗9四香☖8四歩☗9三香成☖7四歩☗9二杏",
+  },
+  {
+    // The 8九 knight jumps 7七-6五 and captures the 5三 pawn
+    // promoting; the promoted knight then steps to 5二 as a
+    // gold. 成桂 on input is canonically 圭.
+    name: "promoted knight move, 成桂 input canonicalises to 圭",
+    inputKind: "japanese-kifu",
+    input: "☗7六歩☖3四歩☗7七桂☖8四歩☗6五桂☖8五歩☗5三桂成☖4四歩☗5二成桂",
+    kifu: "P-76 P-34 N-77 P-84 N-65 P-85 Nx53+ P-44 +N-52",
+    kifuJapanese: "☗7六歩☖3四歩☗7七桂☖8四歩☗6五桂☖8五歩☗5三桂成☖4四歩☗5二圭",
+  },
+  {
+    // The 7九 silver walks 7八-6七-5六-4五, captures the 3四
+    // pawn outside the promotion zone, promotes on 3三, and
+    // steps to 3二 as a gold. 成銀 on input is canonically 全.
+    name: "promoted silver move, 成銀 input canonicalises to 全",
+    inputKind: "japanese-kifu",
+    input:
+      "☗6六歩☖3四歩☗7八銀☖8四歩☗6七銀☖8五歩☗5六銀☖7四歩☗4五銀☖7五歩☗3四銀☖6四歩☗3三銀成☖6五歩☗3二成銀",
+    kifu: "P-66 P-34 S-78 P-84 S-67 P-85 S-56 P-74 S-45 P-75 Sx34 P-64 S-33+ P-65 +S-32",
+    kifuJapanese:
+      "☗6六歩☖3四歩☗7八銀☖8四歩☗6七銀☖8五歩☗5六銀☖7四歩☗4五銀☖7五歩☗3四銀☖6四歩☗3三銀成☖6五歩☗3二全",
+  },
+  {
+    // Fullwidth letters fold to halfwidth like fullwidth digits,
+    // so the compact form accepts Ｐ-７６ as P-76.
+    name: "fullwidth letters and digits fold to halfwidth",
+    inputKind: "kif",
+    input: "Ｐ-７６ Ｐ-３４",
+    kifu: "P-76 P-34",
+    kifuJapanese: "☗7六歩☖3四歩",
+  },
 ];

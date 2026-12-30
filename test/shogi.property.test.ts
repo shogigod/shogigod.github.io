@@ -30,6 +30,20 @@ function destinationOf(move: string): number {
   return Number(square[0]) * 10 + (square.charCodeAt(1) - 96);
 }
 
+// Total pieces on board and in hands in a canonical SFEN: board
+// letters plus hand counts. A move never creates or destroys a
+// piece; a capture only moves one from board to hand.
+function totalPieces(canonical: string): number {
+  const [board, , hands] = canonical.split(" ");
+  let total = [...board!].filter((ch) => /[A-Za-z]/.test(ch)).length;
+  if (hands !== "-") {
+    for (const match of hands!.matchAll(/(\d*)([A-Za-z])/g)) {
+      total += match[1] === "" ? 1 : Number(match[1]);
+    }
+  }
+  return total;
+}
+
 // Invariants every reachable position must satisfy.
 function expectPositionInvariants(data: ShogiData): void {
   // Canonical SFEN is a fixed point of parsing.
@@ -46,6 +60,10 @@ function expectPositionInvariants(data: ShogiData): void {
   for (const successor of data.legalMoveSuccessors) {
     expect(successor.japanese.length).toBeGreaterThan(0);
     expect(successor.canonical).toMatch(/^[0-9a-zA-Z+/]+ [bw] (?:-|[0-9A-Za-z]+)$/);
+    // The turn passes to the other side and no piece is created
+    // or destroyed by the move.
+    expect(successor.canonical.split(" ")[1]).toBe(data.sideToMove === "sente" ? "w" : "b");
+    expect(totalPieces(successor.canonical)).toBe(totalPieces(data.canonical));
   }
   // Checking and capturing moves are subsets of the legal moves.
   for (const move of [...data.checkingMoves, ...data.capturingMoves]) {
