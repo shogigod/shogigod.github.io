@@ -255,7 +255,7 @@ function LegalMoves({ data: d, movesBase }: { data: ShogiData; movesBase: string
               }
               title={move.move}
             >
-              {move.japanese}
+              {move.token}
             </a>
           </li>
         ))}
