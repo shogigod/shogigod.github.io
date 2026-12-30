@@ -69,7 +69,7 @@ function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       className="koma"
-      src={`/koma/${file}.svg`}
+      src={`/koma/${file}.png`}
       alt={glyph}
       draggable={false}
       style={
