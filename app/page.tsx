@@ -123,19 +123,14 @@ function ShogiPage() {
   return (
     <Shell>
       <nav className="lang-switcher">
-        {["en", "ja"].map((code) => (
-          <a
-            key={code}
-            href={langHref(code)}
-            aria-current={lang === code ? "true" : undefined}
-            onClick={(event) => {
-              event.preventDefault();
-              navigate(langHref(code));
-            }}
-          >
-            {code.toUpperCase()}
-          </a>
-        ))}
+        <select
+          aria-label="Language"
+          value={lang}
+          onChange={(event) => navigate(langHref(event.target.value))}
+        >
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select>
       </nav>
       {!result.ok ? (
         <p role="alert">{result.error}</p>

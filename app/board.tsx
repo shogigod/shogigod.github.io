@@ -253,7 +253,7 @@ function LegalMoves({
               navigate(successorHref(move, movesBase, lang));
             }}
           >
-            {lang === "ja" ? move.japanese : urlKifu(move.token)}
+            {lang === "ja" ? move.japanese : move.token}
           </a>
         </li>
       ))}

@@ -50,7 +50,7 @@ test("illegal input shows an alert and does not redirect", async ({ page }) => {
 
 test("legal move links from a moves position are moves permalinks", async ({ page }) => {
   await page.goto("/?kifu=P76");
-  const link = page.getByRole("link", { name: "P34" });
+  const link = page.getByRole("link", { name: "P-34" });
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute("href", "/?kifu=P76+P34");
 });
@@ -84,7 +84,7 @@ test("top page is the initial position without a redirect", async ({ page }) => 
   }
   const movesWidth = (await page.locator("ul.moves").boundingBox())!.width;
   expect(Math.abs(movesWidth - boardWidth)).toBeLessThan(1);
-  await expect(page.getByRole("link", { name: "P76" })).toHaveAttribute("href", "/?kifu=P76");
+  await expect(page.getByRole("link", { name: "P-76" })).toHaveAttribute("href", "/?kifu=P76");
 });
 
 test("scrambled SFEN hands redirect to canonical hand order", async ({ page }) => {
@@ -133,7 +133,7 @@ test("moving does not reload the page", async ({ page }) => {
   await page.evaluate(() => {
     (window as unknown as { marker: number }).marker = 42;
   });
-  await page.getByRole("link", { name: "P76" }).click();
+  await page.getByRole("link", { name: "P-76" }).click();
   await expect(page).toHaveURL(/\?kifu=P76$/);
   const marker = await page.evaluate(() => (window as unknown as { marker?: number }).marker);
   expect(marker).toBe(42);
@@ -144,7 +144,7 @@ test("moving does not reload the page", async ({ page }) => {
 test("the board never moves when the legal move list changes", async ({ page }) => {
   await page.goto("/");
   const before = await page.getByLabel("Shogi board").boundingBox();
-  await page.getByRole("link", { name: "P76" }).click();
+  await page.getByRole("link", { name: "P-76" }).click();
   await expect(page).toHaveURL(/\?kifu=P76$/);
   const after = await page.getByLabel("Shogi board").boundingBox();
   expect(after).toEqual(before);

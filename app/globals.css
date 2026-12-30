@@ -3,7 +3,7 @@
 :root {
   /* Fixed board size: never depends on the legal move list, so the
      board never moves when the list changes. */
-  --board-size: min(36rem, calc(100vw - 2rem), calc(100dvh - 16rem));
+  --board-size: min(36rem, calc(100vw - 2rem), calc(100dvh - 18rem));
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
