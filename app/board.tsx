@@ -58,7 +58,8 @@ const KOMA: Readonly<Record<string, string>> = {
 };
 
 function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
-  const file = KOMA[glyph];
+  // The gote king uses the 王 graphic; text stays 玉 for both.
+  const file = gote === true && glyph === "玉" ? "K1" : KOMA[glyph];
   if (file === undefined) return <>{glyph}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
