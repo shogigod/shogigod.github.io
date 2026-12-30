@@ -23,7 +23,7 @@ function Shell({
   return (
     <main
       ref={mainRef}
-      className="mx-auto flex h-dvh w-[min(36rem,calc(100%-2rem))] flex-col justify-center py-4 text-center max-sm:w-[calc(100%-1.5rem)]"
+      className="mx-auto flex h-dvh w-[min(36rem,calc(100%-2rem))] flex-col justify-center gap-3 py-4 text-center max-sm:w-[calc(100%-1.5rem)]"
     >
       {children}
     </main>
@@ -52,7 +52,8 @@ function useBoardFit(mainRef: RefObject<HTMLElement | null>): void {
         const height = child.classList.contains("moves") ? child.scrollHeight : rect.height;
         chrome += height + parseFloat(childStyles.marginTop) + parseFloat(childStyles.marginBottom);
       }
-      const available = main.clientHeight - padV - chrome;
+      const gaps = parseFloat(styles.rowGap) * Math.max(0, main.children.length - 1);
+      const available = main.clientHeight - padV - chrome - gaps;
       const size = Math.max(110, Math.min(main.clientWidth - padH, available));
       main.style.setProperty("--board-size", `${size}px`);
     };
