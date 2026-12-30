@@ -319,11 +319,10 @@ describe("shogi property tests", () => {
         expectMirror(data);
         expectRotation(data);
       }),
-      // Constrained so the test stays well under the per-test
-      // timeout when the whole suite runs in parallel: at 25
-      // runs it timed out under parallel load, and at 15 it
-      // still measured over 4s there.
-      { numRuns: 10 },
+      // Bounded so the whole suite stays in seconds under
+      // parallel load; measured about 0.6s at 10 runs after the
+      // hash/movement caching, so 25 runs stays near 1.5s.
+      { numRuns: 25 },
     );
   });
 
@@ -376,7 +375,7 @@ describe("shogi property tests", () => {
         // The permalink query value decodes back to the canonical kifu.
         expect(decodeURIComponent(encodeQueryValue(kifu).replaceAll("+", "%20"))).toBe(kifu);
       }),
-      { numRuns: 15 },
+      { numRuns: 30 },
     );
   });
 });

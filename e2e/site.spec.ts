@@ -194,8 +194,8 @@ test("canonical redirect preserves lang=ja and drops other lang values", async (
 // a position with many legal moves.
 test("legal move list fits without scrolling", async ({ page }) => {
   await page.goto("/?kifu=P76+P34+Bx22%2B+Sx22");
-  const fits = await page.locator("ul.moves").evaluate(
-    (list) => list.scrollHeight <= list.clientHeight + 1,
-  );
+  const fits = await page
+    .locator("ul.moves")
+    .evaluate((list) => list.scrollHeight <= list.clientHeight + 1);
   expect(fits).toBe(true);
 });
