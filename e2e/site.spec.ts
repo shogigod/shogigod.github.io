@@ -127,3 +127,18 @@ test("promotion choice offers both moves", async ({ page }) => {
   await page.locator(".promotion a", { hasText: "Bx22+" }).click();
   await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22%2B$/);
 });
+
+test("moving does not reload the page", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    (window as unknown as { marker: number }).marker = 42;
+  });
+  await page.getByRole("link", { name: "P-76" }).click();
+  await expect(page).toHaveURL(/\?kifu=P76$/);
+  const marker = await page.evaluate(
+    () => (window as unknown as { marker?: number }).marker,
+  );
+  expect(marker).toBe(42);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+});

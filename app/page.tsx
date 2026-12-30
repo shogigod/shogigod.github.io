@@ -4,9 +4,8 @@
 // ?sfen= / ?kifu= permalinks show any position. The board, the legal
 // move list is the whole display.
 
-import { Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { z } from "zod";
-import { useSearchParams } from "next/navigation";
 import { encodeQueryValue, parseShogi, type ShogiData } from "../src/shogi";
 
 const INITIAL_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -";
@@ -70,17 +69,13 @@ function useBoardFit(mainRef: RefObject<HTMLElement | null>): void {
 }
 
 export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <ShogiPage />
-    </Suspense>
-  );
+  return <ShogiPage />;
 }
 
 // Query parameters validated at the boundary. No parameter means the
 // initial position, shown at the top page without a redirect.
-function usePositionQuery() {
-  const searchParams = useSearchParams();
+function usePositionQuery(search: string) {
+  const searchParams = new URLSearchParams(search);
   const query = z
     .object({
       sfen: z.string().max(500).nullable(),
@@ -117,16 +112,17 @@ function usePositionQuery() {
 function usePositionEffects(
   canonicalSearch: string | null,
   result: ReturnType<typeof parseShogi>,
+  setSearch: (search: string) => void,
 ): void {
   // Any other accepted spelling (ply present, the old "kif" parameter,
   // P7f / USI moves, Japanese kifu in any marker/digit combination,
   // "%20" spaces, underscore separators) lands here and is replaced.
   useEffect(() => {
-    if (canonicalSearch !== null && window.location.search !== canonicalSearch)
-      window.location.replace(
-        `${window.location.pathname}${canonicalSearch}${window.location.hash}`,
-      );
-  }, [canonicalSearch]);
+    if (canonicalSearch !== null && window.location.search !== canonicalSearch) {
+      window.history.replaceState(null, "", `${window.location.pathname}${canonicalSearch}`);
+      setSearch(canonicalSearch);
+    }
+  }, [canonicalSearch, setSearch]);
 
   useEffect(() => {
     document.title =
@@ -143,16 +139,30 @@ function urlKifu(kifu: string): string {
 
 // Position page body.
 function ShogiPage() {
-  const { result, canonicalSearch, movesBase } = usePositionQuery();
+  // SPA navigation: the search string is state, history is pushed,
+  // and no move ever reloads the page.
+  const [search, setSearch] = useState(() =>
+    typeof window === "undefined" ? "" : window.location.search,
+  );
+  useEffect(() => {
+    const onPop = () => setSearch(window.location.search);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const navigate = (href: string) => {
+    window.history.pushState(null, "", href);
+    setSearch(new URL(href, window.location.href).search);
+  };
+  const { result, canonicalSearch, movesBase } = usePositionQuery(search);
   const mainRef = useRef<HTMLElement>(null);
-  usePositionEffects(canonicalSearch, result);
+  usePositionEffects(canonicalSearch, result, setSearch);
   useBoardFit(mainRef);
   return (
     <Shell mainRef={mainRef}>
       {!result.ok ? (
         <p role="alert">{result.error}</p>
       ) : (
-        <PositionView data={result.value} movesBase={movesBase} />
+        <PositionView data={result.value} movesBase={movesBase} navigate={navigate} />
       )}
     </Shell>
   );
@@ -235,7 +245,7 @@ function Board({ data: d, movesBase }: { data: ShogiData; movesBase: string | nu
     const square = squareName(x, y);
     if (selection !== null && targets.has(square)) {
       const moves = selectedMoves.filter((move) => moveSquares(move).to === square);
-      if (moves.length === 1) window.location.href = successorHref(moves[0]!, movesBase);
+      if (moves.length === 1) navigate(successorHref(moves[0]!, movesBase));
       else setPromotion(moves);
       return;
     }
@@ -296,7 +306,14 @@ function Board({ data: d, movesBase }: { data: ShogiData; movesBase: string | nu
       {promotion === null ? null : (
         <p className="promotion">
           {promotion.map((move) => (
-            <a key={move.move} href={successorHref(move, movesBase)}>
+            <a
+              key={move.move}
+              href={successorHref(move, movesBase)}
+              onClick={(event) => {
+                event.preventDefault();
+                navigate(successorHref(move, movesBase));
+              }}
+            >
               {move.token}
             </a>
           ))}
@@ -307,12 +324,27 @@ function Board({ data: d, movesBase }: { data: ShogiData; movesBase: string | nu
 }
 
 // Legal moves link to the resulting position.
-function LegalMoves({ data: d, movesBase }: { data: ShogiData; movesBase: string | null }) {
+function LegalMoves({
+  data: d,
+  movesBase,
+  navigate,
+}: {
+  data: ShogiData;
+  movesBase: string | null;
+  navigate: (href: string) => void;
+}) {
   return (
     <ul className="moves">
       {d.legalMoveSuccessors.map((move) => (
         <li key={move.move}>
-          <a href={successorHref(move, movesBase)} title={move.move}>
+          <a
+            href={successorHref(move, movesBase)}
+            title={move.move}
+            onClick={(event) => {
+              event.preventDefault();
+              navigate(successorHref(move, movesBase));
+            }}
+          >
             {move.token}
           </a>
         </li>
@@ -322,11 +354,19 @@ function LegalMoves({ data: d, movesBase }: { data: ShogiData; movesBase: string
 }
 
 // Board and legal moves; nothing else.
-function PositionView({ data: d, movesBase }: { data: ShogiData; movesBase: string | null }) {
+function PositionView({
+  data: d,
+  movesBase,
+  navigate,
+}: {
+  data: ShogiData;
+  movesBase: string | null;
+  navigate: (href: string) => void;
+}) {
   return (
     <>
-      <Board data={d} movesBase={movesBase} />
-      <LegalMoves data={d} movesBase={movesBase} />
+      <Board data={d} movesBase={movesBase} navigate={navigate} />
+      <LegalMoves data={d} movesBase={movesBase} navigate={navigate} />
     </>
   );
 }
