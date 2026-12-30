@@ -27,6 +27,13 @@ test("src/ imports neither app/ nor Next nor React", () => {
   }
 });
 
+test("no test file exceeds 1000 lines", () => {
+  for (const file of collect(path.join(repoRoot, "test"))) {
+    const lines = fs.readFileSync(file, "utf8").split("\n").length;
+    assert.ok(lines <= 1000, `${file}: ${lines} lines`);
+  }
+});
+
 test("no test files live under src/", () => {
   const tests = collect(path.join(repoRoot, "src")).filter((file) =>
     /\.(?:test|spec)\.tsx?$/.test(file),
@@ -205,7 +212,8 @@ test("tests import the core only through the public window", () => {
       assert.ok(
         specifier === "../src/shogi" ||
           specifier === "../app/input-machine" ||
-          specifier.startsWith("./conformance/"),
+          specifier.startsWith("./conformance/") ||
+          (file.includes(`${path.sep}conformance${path.sep}`) && specifier.startsWith("./")),
         `${file}: ${specifier}`,
       );
     }
