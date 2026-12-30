@@ -106,6 +106,30 @@ function expectPositionInvariants(data: ShogiData): void {
   for (const count of data.pieceCounts) {
     expect(count.sente + count.gote, count.piece).toBe(PIECE_TOTALS[count.piece]);
   }
+  // Display data agrees with the position: a 9x9 board holding
+  // exactly one 玉 per side, promoted glyphs counted by
+  // promotedOnBoard, and hands in RBGSNLP order whose counts sum
+  // to the hand totals. Board plus hands is the full 40 pieces.
+  expect(data.board).toHaveLength(9);
+  const cells = data.board.flat();
+  expect(cells).toHaveLength(81);
+  const occupied = cells.filter((cell) => cell !== null);
+  expect(occupied.filter((cell) => cell.glyph === "玉" && cell.sente)).toHaveLength(1);
+  expect(occupied.filter((cell) => cell.glyph === "玉" && !cell.sente)).toHaveLength(1);
+  expect(occupied.filter((cell) => "と杏圭全馬竜".includes(cell.glyph))).toHaveLength(
+    data.promotedOnBoard,
+  );
+  for (const [hand, total] of [
+    [data.handPieces.sente, data.handCountSente],
+    [data.handPieces.gote, data.handCountGote],
+  ] as const) {
+    expect(hand.map((piece) => piece.type)).toEqual(
+      [..."RBGSNLP"].filter((type) => hand.some((piece) => piece.type === type)),
+    );
+    expect(hand.every((piece) => piece.count > 0)).toBe(true);
+    expect(hand.reduce((sum, piece) => sum + piece.count, 0)).toBe(total);
+  }
+  expect(occupied.length + data.handCountSente + data.handCountGote).toBe(40);
 }
 
 // Board cells of a canonical SFEN, rank 1 first, file 9 first;

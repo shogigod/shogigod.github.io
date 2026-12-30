@@ -238,3 +238,137 @@ test("legal move list fits without scrolling", async ({ page }) => {
     .evaluate((list) => list.scrollHeight <= list.clientHeight + 1);
   expect(fits).toBe(true);
 });
+
+// Piece images: every board piece is its kind's graphic, gote
+// rotated 180 degrees, the gote king on the 王 graphic (K1) while
+// its alt text stays 玉 like the sente king's.
+test("initial board renders forty piece images, gote rotated", async ({ page }) => {
+  await page.goto("/");
+  const images = page.locator("table.board img.koma");
+  await expect(images).toHaveCount(40);
+  await expect(page.locator("table.board img.koma.gote")).toHaveCount(20);
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("table.board img.koma")].every(
+      (img) => (img as HTMLImageElement).complete,
+    ),
+  );
+  const facts = await images.evaluateAll((imgs) =>
+    imgs.map((img) => {
+      const el = img as HTMLImageElement;
+      return {
+        src: new URL(el.src).pathname,
+        alt: el.alt,
+        loaded: el.complete && el.naturalWidth > 0,
+        transform: getComputedStyle(el).transform,
+      };
+    }),
+  );
+  expect(facts.every((fact) => fact.loaded)).toBe(true);
+  const bySrc = new Map<string, number>();
+  for (const fact of facts) bySrc.set(fact.src, (bySrc.get(fact.src) ?? 0) + 1);
+  expect(Object.fromEntries(bySrc)).toEqual({
+    "/koma/P.png": 18,
+    "/koma/L.png": 4,
+    "/koma/N.png": 4,
+    "/koma/S.png": 4,
+    "/koma/G.png": 4,
+    "/koma/B.png": 2,
+    "/koma/R.png": 2,
+    "/koma/K.png": 1,
+    "/koma/K1.png": 1,
+  });
+  // Kings: gote on 5一 (first row), sente on 5九 (last row).
+  expect(facts[4]).toMatchObject({ src: "/koma/K1.png", alt: "玉" });
+  expect(facts[4]!.transform).toBe("matrix(-1, 0, 0, -1, 0, 0)");
+  const senteKing = facts.filter((fact) => fact.src === "/koma/K.png");
+  expect(senteKing).toHaveLength(1);
+  expect(senteKing[0]).toMatchObject({ alt: "玉", transform: "none" });
+});
+
+// Every promoted kind renders its "+" graphic on both sides, with
+// the promoted glyph as alt text; gote copies are rotated.
+test("promoted pieces render their promoted graphics", async ({ page }) => {
+  const sfen = "4k4/+r+b+s+n+l+p3/9/9/9/9/9/+R+B+S+N+L+P3/4K4 b -";
+  await page.goto(`/?sfen=${encodeQueryValue(sfen)}&lang=en`);
+  await expect(page.locator("table.board img.koma")).toHaveCount(14);
+  const facts = await page.locator("table.board img.koma").evaluateAll((imgs) =>
+    imgs.map((img) => {
+      const el = img as HTMLImageElement;
+      return { src: new URL(el.src).pathname, alt: el.alt, gote: el.classList.contains("gote") };
+    }),
+  );
+  expect(facts).toHaveLength(14);
+  for (const [file, glyph] of [
+    ["+R", "竜"],
+    ["+B", "馬"],
+    ["+S", "全"],
+    ["+N", "圭"],
+    ["+L", "杏"],
+    ["+P", "と"],
+  ] as const) {
+    const copies = facts.filter((fact) => fact.src === `/koma/${file}.png`);
+    expect(copies, file).toHaveLength(2);
+    expect(copies.every((fact) => fact.alt === glyph)).toBe(true);
+    expect(copies.filter((fact) => fact.gote)).toHaveLength(1);
+  }
+});
+
+// Piece stands render hand graphics with a count above one; the
+// gote stand as a whole is rotated, the sente stand is not.
+test("piece stands render hand graphics and counts", async ({ page }) => {
+  const sfen = "4k4/9/9/9/9/9/9/9/4K4 b RBGSNL4Prbgsnlp";
+  await page.goto(`/?sfen=${encodeQueryValue(sfen)}&lang=en`);
+  const hands = page.locator(".hand");
+  await expect(hands).toHaveCount(2);
+  await expect(page.locator(".hand img.koma")).toHaveCount(14);
+  const handFacts = await hands.evaluateAll((stands) =>
+    stands.map((stand) => ({
+      transform: getComputedStyle(stand).transform,
+      images: [...stand.querySelectorAll("img.koma")].map((img) => {
+        const el = img as HTMLImageElement;
+        return { src: new URL(el.src).pathname, alt: el.alt };
+      }),
+      text: stand.textContent,
+    })),
+  );
+  // Gote stand first: one of each kind, rotated as a whole.
+  expect(handFacts[0]!.transform).toBe("matrix(-1, 0, 0, -1, 0, 0)");
+  expect(handFacts[0]!.images.map((image) => image.src)).toEqual([
+    "/koma/R.png",
+    "/koma/B.png",
+    "/koma/G.png",
+    "/koma/S.png",
+    "/koma/N.png",
+    "/koma/L.png",
+    "/koma/P.png",
+  ]);
+  // Sente stand: RBGSNLP order, four pawns shown as 歩 with a 4.
+  expect(handFacts[1]!.transform).toBe("none");
+  expect(handFacts[1]!.images.map((image) => image.alt)).toEqual([
+    "飛",
+    "角",
+    "金",
+    "銀",
+    "桂",
+    "香",
+    "歩",
+  ]);
+  expect(handFacts[1]!.text).toContain("4");
+});
+
+// The promotion dialog shows the promoted and unpromoted graphics,
+// and declining navigates to the "=" form dropped from the URL.
+test("promotion dialog graphics and declining promotion", async ({ page }) => {
+  await page.goto("/?kifu=P76+P34");
+  const cells = page.locator("table.board td");
+  await cells.nth(7 * 9 + 1).click();
+  await cells.nth(1 * 9 + 7).click();
+  const promote = page.getByRole("button", { name: "Promote", exact: true });
+  const decline = page.getByRole("button", { name: "Do not promote", exact: true });
+  await expect(promote.locator("img.koma")).toHaveAttribute("src", "/koma/+B.png");
+  await expect(promote.locator("img.koma")).toHaveAttribute("alt", "馬");
+  await expect(decline.locator("img.koma")).toHaveAttribute("src", "/koma/B.png");
+  await expect(decline.locator("img.koma")).toHaveAttribute("alt", "角");
+  await decline.click();
+  await expect(page).toHaveURL(/\?kifu=P76\+P34\+Bx22&lang=en$/);
+});

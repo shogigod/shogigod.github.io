@@ -1099,6 +1099,16 @@ export const rejectedInputCases: readonly RejectedInputCase[] = [
   { name: "kifu with a one-digit origin", input: "P-766" },
   // Gote has no pawn that can move to 7六 on the second move.
   { name: "kifu repeats the opening move for gote", input: "P-76 P-76" },
+  // After the bishop exchange sente holds a silver, and the board
+  // silver on 3九 can also move to 4八: the drop needs 打, so the
+  // bare form is ambiguous and rejected.
+  {
+    name: "Japanese silver drop without 打 where a board silver can move there",
+    input: "☗7六歩☖3四歩☗2二角成☖同銀☗4八銀",
+  },
+  // "=" declines an available promotion; on 7六 no promotion was
+  // available, so the mark itself is illegal.
+  { name: "kifu declines a promotion that was never available", input: "P-76=" },
 ];
 
 // Accepted spellings and the canonical forms they redirect to.
@@ -1296,5 +1306,61 @@ export const kifuCases: readonly KifuCase[] = [
     input: "Ｐ-７６ Ｐ-３４",
     kifu: "P-76 P-34",
     kifuJapanese: "☗7六歩☖3四歩",
+  },
+  {
+    // The other gold reaches 5八 from 4九: full origin 49 in the
+    // canonical form, the natural 右 mark in Japanese.
+    name: "ambiguous gold from the right writes its full origin",
+    inputKind: "usi-kifu",
+    input: "4i5h",
+    kifu: "G-5849",
+    kifuJapanese: "☗5八金右",
+  },
+  {
+    // 王 on input is canonically 玉 for the sente king as well.
+    name: "王 input canonicalises to 玉",
+    inputKind: "japanese-kifu",
+    input: "☗5八王",
+    kifu: "K-58",
+    kifuJapanese: "☗5八玉",
+  },
+  {
+    // Declining promotion: the "=" may be omitted on input and
+    // is restored in the canonical form.
+    name: "declined bishop promotion without the = mark",
+    inputKind: "kif",
+    input: "P-76 P-34 Bx22",
+    kifu: "P-76 P-34 Bx22=",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角不成",
+  },
+  {
+    // Gote silver steps 3一-2二, then the bishop captures on the
+    // same square promoting: 同角成.
+    name: "同 capture with promotion",
+    inputKind: "japanese-kifu",
+    input: "☗7六歩☖2二銀☗同角成",
+    kifu: "P-76 S-22 Bx22+",
+    kifuJapanese: "☗7六歩☖2二銀☗同角成",
+  },
+  {
+    // After the bishop exchange sente holds the captured silver;
+    // the board silver on 3九 could also move to 4八, so the
+    // drop carries 打 in Japanese and "*" in the canonical form.
+    name: "silver drop carries 打 where a board silver can move there",
+    inputKind: "japanese-kifu",
+    input: "☗7六歩☖3四歩☗2二角成☖同銀☗4八銀打",
+    kifu: "P-76 P-34 Bx22+ Sx22 S*48",
+    kifuJapanese: "☗7六歩☖3四歩☗2二角成☖同銀☗4八銀打",
+  },
+  {
+    // The dragon of the earlier case captures the 3四 pawn up the
+    // file: a promoted piece capturing keeps the leading "+" and
+    // takes the "x".
+    name: "dragon captures with + and x",
+    inputKind: "kif",
+    input: "P-76 P-34 P-26 P-84 P-25 P-85 P-24 Px24 Rx24 G-32 Rx22+ G-42 +R-32 P-74 +Rx34",
+    kifu: "P-76 P-34 P-26 P-84 P-25 P-85 P-24 Px24 Rx24 G-32 Rx22+ G-42 +R-32 P-74 +Rx34",
+    kifuJapanese:
+      "☗7六歩☖3四歩☗2六歩☖8四歩☗2五歩☖8五歩☗2四歩☖同歩☗同飛☖3二金☗2二飛成☖4二金☗3二竜☖7四歩☗3四竜",
   },
 ];

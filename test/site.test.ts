@@ -4,6 +4,7 @@
 // permalink from that local server, never from a named host.
 
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -67,6 +68,41 @@ test("the canonical permalink operates in the built static site", async () => {
       assert.equal(assetResponse.status, 200, asset);
       await assetResponse.arrayBuffer();
     }
+    // Every piece graphic operates too: one PNG per kind and
+    // promotion, plus the gote king's 王 graphic (K1) beside the
+    // sente 玉 (K). No two kinds share a graphic.
+    const komaFiles = [
+      "+B.png",
+      "+L.png",
+      "+N.png",
+      "+P.png",
+      "+R.png",
+      "+S.png",
+      "B.png",
+      "G.png",
+      "K.png",
+      "K1.png",
+      "L.png",
+      "N.png",
+      "P.png",
+      "R.png",
+      "S.png",
+    ];
+    assert.deepEqual(fs.readdirSync(path.join(outDir, "koma")).toSorted(), komaFiles);
+    const hashes = new Set<string>();
+    for (const file of komaFiles) {
+      const komaResponse = await fetch(`${origin}/koma/${file}`);
+      assert.equal(komaResponse.status, 200, file);
+      const bytes = Buffer.from(await komaResponse.arrayBuffer());
+      // PNG signature.
+      assert.deepEqual(
+        [...bytes.subarray(0, 8)],
+        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+        file,
+      );
+      hashes.add(crypto.createHash("sha256").update(bytes).digest("hex"));
+    }
+    assert.equal(hashes.size, komaFiles.length);
   } finally {
     server.close();
   }
