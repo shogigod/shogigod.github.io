@@ -77,9 +77,6 @@ li {
 .dialog-actions .koma {
   display: inline-block;
 }
-.koma.gote {
-  transform: rotate(180deg);
-}
 .hand .koma {
   height: 2rem;
 }
@@ -102,9 +99,6 @@ li {
   line-height: 1;
 }
 
-.hand.gote {
-  transform: rotate(180deg);
-}
 
 .board td {
   cursor: pointer;

@@ -58,17 +58,14 @@ const KOMA: Readonly<Record<string, string>> = {
 };
 
 function Koma({ glyph, gote }: { glyph: string; gote?: boolean }) {
-  // The gote king uses the 王 graphic; text stays 玉 for both.
-  const file = gote === true && glyph === "玉" ? "K1" : KOMA[glyph];
+  // Gote pieces have their own graphics (lowercase SFEN names, the
+  // king as 王); text stays 玉 for both kings. No rotation.
+  const base = KOMA[glyph];
+  const file = base === undefined ? undefined : gote === true ? base.toLowerCase() : base;
   if (file === undefined) return <>{glyph}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      className={gote ? "koma gote" : "koma"}
-      src={`/koma/${file}.png`}
-      alt={glyph}
-      draggable={false}
-    />
+    <img className="koma" src={`/koma/${file}.png`} alt={glyph} draggable={false} />
   );
 }
 
@@ -92,7 +89,7 @@ function HandStand({
         const from = `${piece.type}*`;
         const label = (
           <>
-            <Koma glyph={piece.glyph} />
+            <Koma glyph={piece.glyph} gote={gote} />
             {piece.count > 1 ? piece.count : null}
           </>
         );
