@@ -13,7 +13,7 @@
     "react-dom": "^19.3.1",
     "react-native": "^0.89.1",
     "react-native-web": "^0.22.0",
-    "shogigod-gui": "github:shogigod/shogigod-gui#ffbcea7b72ec153274720f38d73d2b9e8c277bb6847c9aa98d9641c651d55f6c"
+    "shogigod-gui": "github:shogigod/shogigod-gui#82ce5c1bc7b490d2058c11ef98972fc59163d297b0d0e3bc35e34091cbb8b6fc"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
