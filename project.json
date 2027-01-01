@@ -49,6 +49,10 @@
         "command": "oxlint -c oxlint.json src test e2e vite.config.ts vitest.config.ts playwright.config.ts"
       }
     },
+    "local-deploy": {
+      "command": "echo local-deploy-ok",
+      "dependsOn": ["check", "test-e2e"]
+    },
     "preview": {
       "dependsOn": ["build"],
       "executor": "nx:run-commands",

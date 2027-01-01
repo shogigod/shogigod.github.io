@@ -29,10 +29,15 @@ describe("pinned components", () => {
     const components = JSON.parse(readFileSync("components.json", "utf8"));
     expect(components.gui).toMatch(/^[0-9a-f]{64}$/);
     expect(components.engine).toMatch(/^[0-9a-f]{64}$/);
-    const expected = Object.keys(components.wasmSha256).sort();
+    const expected = [...Object.keys(components.wasmSha256), "PIN.json", "shogigod_bg.wasm"].sort();
     expect(readdirSync("public/wasm").sort()).toEqual(expected);
-    for (const name of expected) {
+    for (const name of Object.keys(components.wasmSha256)) {
       expect(components.wasmSha256[name]).toMatch(/^[0-9a-f]{64}$/);
     }
+    const pin = JSON.parse(readFileSync("public/wasm/PIN.json", "utf8"));
+    expect(pin.engine).toBe(components.engine);
+    expect(pin.wasmBindgenCli).toBe(components.wasmBindgenCli);
+    const wasm = readFileSync("public/wasm/shogigod_bg.wasm");
+    expect(wasm.subarray(0, 4).toString("latin1")).toBe("\0asm");
   });
 });
