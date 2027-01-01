@@ -5,11 +5,19 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "next build"
+        "command": "vite build"
       }
     },
     "check": {
-      "dependsOn": ["check-format", "typecheck", "lint", "check-exports", "build", "test"]
+      "dependsOn": [
+        "check-format",
+        "typecheck",
+        "lint",
+        "check-exports",
+        "verify-wasm",
+        "build",
+        "test"
+      ]
     },
     "check-exports": {
       "executor": "nx:run-commands",
@@ -20,32 +28,32 @@
     "check-format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --check \"{app,src,test,e2e}/**/*.{ts,tsx}\" \"*.config.ts\" \"*.config.mjs\" package.json project.json nx.json knip.json oxlint.json tsconfig.json tsconfig.stryker.json .oxfmtrc.json pnpm-workspace.yaml"
+        "command": "oxfmt --check \"{src,test,e2e}/**/*.{ts,tsx}\" \"*.config.ts\" package.json project.json nx.json knip.json oxlint.json tsconfig.json components.json .oxfmtrc.json pnpm-workspace.yaml"
       }
     },
     "dev": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "next dev"
+        "command": "vite"
       }
     },
     "format": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxfmt --write \"{app,src,test,e2e}/**/*.{ts,tsx}\" \"*.config.ts\" \"*.config.mjs\" package.json project.json nx.json knip.json oxlint.json tsconfig.json tsconfig.stryker.json .oxfmtrc.json pnpm-workspace.yaml"
+        "command": "oxfmt --write \"{src,test,e2e}/**/*.{ts,tsx}\" \"*.config.ts\" package.json project.json nx.json knip.json oxlint.json tsconfig.json components.json .oxfmtrc.json pnpm-workspace.yaml"
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint -c oxlint.json app src test e2e next.config.ts vitest.config.ts playwright.config.ts postcss.config.mjs"
+        "command": "oxlint -c oxlint.json src test e2e vite.config.ts vitest.config.ts playwright.config.ts"
       }
     },
     "preview": {
       "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "serve -l tcp://127.0.0.1:4322 out"
+        "command": "serve -l tcp://127.0.0.1:4322 dist"
       }
     },
     "setup": {
@@ -69,30 +77,16 @@
         "command": "playwright test"
       }
     },
-    "test-mutation": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "pnpm run mutate"
-      }
-    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
         "command": "tsc -p tsconfig.json --noEmit"
       }
     },
-    "test-changed": {
-      "dependsOn": ["build"],
+    "verify-wasm": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm run test:changed"
-      }
-    },
-    "test-coverage": {
-      "dependsOn": ["build"],
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "pnpm run test:coverage"
+        "command": "node scripts/verify-wasm.mjs"
       }
     }
   }

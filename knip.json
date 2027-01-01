@@ -2,19 +2,15 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["test/**/*.test.ts", "e2e/**/*.spec.ts"],
-      "ignoreDependencies": ["tailwindcss"],
-      "project": [
-        "app/**/*.{ts,tsx}",
-        "src/**/*.ts",
-        "test/**/*.ts",
-        "e2e/**/*.ts",
-        "*.config.ts",
-        "*.config.mjs"
+      "entry": [
+        "index.html",
+        "src/main.tsx",
+        "test/**/*.test.ts",
+        "e2e/**/*.spec.ts",
+        "*.config.ts"
       ],
-      "stryker": {
-        "config": ["stryker.config.ts"]
-      }
+      "ignoreDependencies": ["react-native", "react-native-web"],
+      "project": ["src/**/*.{ts,tsx}", "test/**/*.ts", "e2e/**/*.ts", "*.config.ts"]
     }
   }
 }

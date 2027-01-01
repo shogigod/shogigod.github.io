@@ -1,4 +1,4 @@
-// Playwright against the built static export, served locally.
+// Playwright against the built static site, served locally.
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
@@ -6,7 +6,7 @@ export default defineConfig({
   timeout: 30_000,
   use: { baseURL: "http://127.0.0.1:4322" },
   webServer: {
-    command: "pnpm exec serve -l tcp://127.0.0.1:4322 out",
+    command: "pnpm exec serve -l tcp://127.0.0.1:4322 dist",
     url: "http://127.0.0.1:4322",
     reuseExistingServer: true,
     timeout: 30_000,

@@ -5,12 +5,12 @@ on:
     branches: [main]
     # Deploy only when site output can change; test/tooling-only pushes skip.
     paths:
-      - "app/**"
       - "src/**"
       - "public/**"
-      - "next.config.ts"
-      - "postcss.config.mjs"
-      - "tsconfig.json"
+      - "scripts/**"
+      - "components.json"
+      - "index.html"
+      - "vite.config.ts"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -45,14 +45,33 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.101.0"
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - name: Install wasm-bindgen-cli 0.2.132
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          base="wasm-bindgen-0.2.132-x86_64-unknown-linux-musl"
+          url="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.132/${base}.tar.gz"
+          curl -sSL -o /tmp/wasm-bindgen.tar.gz "$url"
+          curl -sSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.132/${base}.tar.gz.sha256sum" \
+            | awk '{print $1 "  /tmp/wasm-bindgen.tar.gz"}' | sha256sum -c -
+          tar -xzf /tmp/wasm-bindgen.tar.gz -C /tmp
+          install -m 755 "/tmp/${base}/wasm-bindgen" "$HOME/.local/bin/wasm-bindgen"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Rebuild pinned WASM engine
+        run: ./scripts/prepare-wasm.sh
       - run: pnpm install --frozen-lockfile
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: pnpm exec nx build
+      - run: pnpm exec nx check
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: out
+          path: dist
 
   deploy:
     needs: build

@@ -2,12 +2,6 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
-    "e2eTest": [
-      "{projectRoot}/app/**/*",
-      "{projectRoot}/src/**/*",
-      "{projectRoot}/e2e/**/*",
-      "sharedGlobals"
-    ],
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/pnpm-lock.yaml",
@@ -18,30 +12,32 @@
       "{workspaceRoot}/knip.json",
       "{workspaceRoot}/.oxfmtrc.json",
       "{workspaceRoot}/tsconfig.json",
-      "{workspaceRoot}/next.config.ts",
+      "{workspaceRoot}/components.json",
       "{workspaceRoot}/vitest.config.ts",
       "{workspaceRoot}/playwright.config.ts",
-      "{workspaceRoot}/postcss.config.mjs",
-      "{workspaceRoot}/stryker.config.ts",
-      "{workspaceRoot}/tsconfig.stryker.json",
       "{workspaceRoot}/AGENTS.md"
     ],
     "site": [
-      "{projectRoot}/app/**/*",
       "{projectRoot}/src/**/*",
       "{projectRoot}/public/**/*",
-      "{projectRoot}/next.config.ts",
-      "{projectRoot}/postcss.config.mjs",
+      "{projectRoot}/index.html",
+      "{projectRoot}/vite.config.ts",
+      "{projectRoot}/components.json",
       "{projectRoot}/tsconfig.json",
       "{projectRoot}/package.json",
       "{projectRoot}/pnpm-lock.yaml"
     ],
     "unitTest": [
-      "{projectRoot}/app/**/*",
       "{projectRoot}/src/**/*",
       "{projectRoot}/test/**/*",
-      "{projectRoot}/README.md",
-      "{projectRoot}/.github/workflows/pages.yml",
+      "{projectRoot}/components.json",
+      "{projectRoot}/public/wasm/**/*",
+      "sharedGlobals"
+    ],
+    "e2eTest": [
+      "{projectRoot}/src/**/*",
+      "{projectRoot}/public/**/*",
+      "{projectRoot}/e2e/**/*",
       "sharedGlobals"
     ]
   },
@@ -49,7 +45,7 @@
     "build": {
       "cache": true,
       "inputs": ["site"],
-      "outputs": ["{projectRoot}/out"]
+      "outputs": ["{projectRoot}/dist"]
     },
     "check-exports": {
       "cache": true,
@@ -76,10 +72,9 @@
       "cache": true,
       "inputs": ["default"]
     },
-    "test-coverage": {
+    "verify-wasm": {
       "cache": true,
-      "inputs": ["unitTest"],
-      "outputs": ["{projectRoot}/reports/coverage"]
+      "inputs": ["{projectRoot}/public/wasm/**/*", "{projectRoot}/components.json"]
     }
   }
 }

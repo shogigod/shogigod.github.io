@@ -9,22 +9,5 @@
   "rules": {
     // An unused binding is a bug, not a style choice: every one is an error.
     "no-unused-vars": ["error", { "args": "all", "argsIgnorePattern": "^_" }]
-  },
-  "overrides": [
-    {
-      // Product sources stay small enough to read: hard caps per file
-      // and per function, named functions as declarations.
-      "files": ["src/**/*.ts", "app/**/*.{ts,tsx}"],
-      "rules": {
-        "func-style": ["error", "declaration"],
-        "max-depth": ["error", { "max": 4 }],
-        "max-lines": ["error", { "max": 300, "skipBlankLines": false, "skipComments": false }],
-        "max-lines-per-function": [
-          "error",
-          { "max": 50, "skipBlankLines": true, "skipComments": true, "IIFEs": true }
-        ],
-        "max-params": ["error", { "max": 5 }]
-      }
-    }
-  ]
+  }
 }

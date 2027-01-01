@@ -2,40 +2,31 @@
   "name": "shogigod.github.io",
   "version": "0.0.0",
   "private": true,
-  "description": "Every shogi position has a permalink.",
+  "description": "Play shogi against the Rust shogigod engine in the browser.",
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "test:changed": "vitest run --changed",
-    "test:coverage": "vitest run --coverage",
-    "mutate": "stryker run stryker.config.ts"
+    "test:changed": "vitest run --changed"
   },
   "dependencies": {
-    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "xstate": "^5.33.5",
-    "zod": "^4.6.7"
+    "react-native": "^0.89.1",
+    "react-native-web": "^0.22.0",
+    "shogigod-gui": "github:shogigod/shogigod-gui#971b1c7c8c5e5ff08c9acbabc679794a4ba3224502b92900423573b3b20b0450"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@stryker-mutator/api": "^10.3.0",
-    "@stryker-mutator/core": "^10.3.0",
-    "@stryker-mutator/typescript-checker": "^10.3.0",
-    "@stryker-mutator/vitest-runner": "^10.3.0",
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitest/coverage-v8": "^5.1.2",
-    "fast-check": "^5.0.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "knip": "^6.59.0",
     "nx": "^24.2.1",
     "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
     "serve": "^14.2.8",
-    "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "engines": {

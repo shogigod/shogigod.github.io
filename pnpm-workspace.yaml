@@ -13,3 +13,7 @@ minimumReleaseAge: 0
 # only dependency whose build script is approved.
 allowBuilds:
   nx: true
+
+# shogigod-gui pins shogi-js-test by git sha; allow that
+# exotic dependency in the pinned GUI's subdependencies.
+blockExoticSubdeps: false

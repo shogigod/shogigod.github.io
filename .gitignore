@@ -1,11 +1,5 @@
 node_modules/
-.next/
-out/
-next-env.d.ts
-*.tsbuildinfo
+dist/
 test-results/
 playwright-report/
-reports/
-.stryker-tmp/
-stryker.log
 .nx/

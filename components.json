@@ -1,0 +1,11 @@
+{
+  "gui": "971b1c7c8c5e5ff08c9acbabc679794a4ba3224502b92900423573b3b20b0450",
+  "engine": "94983e4ba50f72a97be6b50de265e9b9be6c0e538aba7d53f73e88135b743189",
+  "wasmBindgenCli": "0.2.132",
+  "wasmSha256": {
+    "shogigod.d.ts": "a7e9d1653dbc8c7a8a9d3c56e88db565ac5dd57ec450649c883c3a535740794d",
+    "shogigod.js": "4c0fddf583927cd2bde2a256683f161a0877d6aae6751a1049bbb0442bc01ba5",
+    "shogigod_bg.wasm": "88dcda3dc88af8589321225c793f6bef49b9502140b696fbf28d35c28ae785c1",
+    "shogigod_bg.wasm.d.ts": "1765bb7e93c348431021dec1155264377eeaba88557efe8865cd07b75c56319f"
+  }
+}
