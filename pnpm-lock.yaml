@@ -198,8 +198,8 @@ importers:
         specifier: ^0.22.0
         version: 0.22.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21(supports-color@7.2.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)
       shogigod-gui:
-        specifier: github:shogigod/shogigod-gui#db68b8769bbe0cb6d4f3191d4d447d621e1ac36de953ec6bbd8e3a73ed7890d5
-        version: git+https://github.com/shogigod/shogigod-gui.git#db68b8769bbe0cb6d4f3191d4d447d621e1ac36de953ec6bbd8e3a73ed7890d5(@babel/core@7.29.21(supports-color@7.2.0))(@types/react@19.3.4)(supports-color@7.2.0)
+        specifier: github:shogigod/shogigod-gui#ffbcea7b72ec153274720f38d73d2b9e8c277bb6847c9aa98d9641c651d55f6c
+        version: git+https://github.com/shogigod/shogigod-gui.git#ffbcea7b72ec153274720f38d73d2b9e8c277bb6847c9aa98d9641c651d55f6c(@babel/core@7.29.21(supports-color@7.2.0))(@types/react@19.3.4)(supports-color@7.2.0)
     devDependencies:
       '@playwright/test':
         specifier: ^1.66.1
@@ -2300,13 +2300,13 @@ packages:
     resolution: {integrity: sha512-sQ6hnTp4V2/qmAV5HniaAkzIuAO6BmdVkf4V98XJEXNP8PMDf5OLyPBGyia3cXuL24QSD3moZ36UFV3FgUyPZA==}
     engines: {node: '>= 0.4'}
 
-  shogi-js-test@git+https://github.com/shogigod/shogi-js-test.git#0c1a7eda007bee2c6cce67ff9ee52a4ed385e8218094f5ba8dd242f57c3d3919:
-    resolution: {commit: 0c1a7eda007bee2c6cce67ff9ee52a4ed385e8218094f5ba8dd242f57c3d3919, repo: https://github.com/shogigod/shogi-js-test.git, type: git}
+  shogi-js-test@git+https://github.com/shogigod/shogi-js-test.git#bea6edfdfc11f33782a30a4128175a4cec6d8e090c8b1d37017306cde1f2e809:
+    resolution: {commit: bea6edfdfc11f33782a30a4128175a4cec6d8e090c8b1d37017306cde1f2e809, repo: https://github.com/shogigod/shogi-js-test.git, type: git}
     version: 0.0.0
     engines: {node: '>=20.9'}
 
-  shogigod-gui@git+https://github.com/shogigod/shogigod-gui.git#db68b8769bbe0cb6d4f3191d4d447d621e1ac36de953ec6bbd8e3a73ed7890d5:
-    resolution: {commit: db68b8769bbe0cb6d4f3191d4d447d621e1ac36de953ec6bbd8e3a73ed7890d5, repo: https://github.com/shogigod/shogigod-gui.git, type: git}
+  shogigod-gui@git+https://github.com/shogigod/shogigod-gui.git#ffbcea7b72ec153274720f38d73d2b9e8c277bb6847c9aa98d9641c651d55f6c:
+    resolution: {commit: ffbcea7b72ec153274720f38d73d2b9e8c277bb6847c9aa98d9641c651d55f6c, repo: https://github.com/shogigod/shogigod-gui.git, type: git}
     version: 0.0.0
 
   sisteransi@1.0.5:
@@ -4595,15 +4595,15 @@ snapshots:
 
   shell-quote@1.12.1: {}
 
-  shogi-js-test@git+https://github.com/shogigod/shogi-js-test.git#0c1a7eda007bee2c6cce67ff9ee52a4ed385e8218094f5ba8dd242f57c3d3919: {}
+  shogi-js-test@git+https://github.com/shogigod/shogi-js-test.git#bea6edfdfc11f33782a30a4128175a4cec6d8e090c8b1d37017306cde1f2e809: {}
 
-  shogigod-gui@git+https://github.com/shogigod/shogigod-gui.git#db68b8769bbe0cb6d4f3191d4d447d621e1ac36de953ec6bbd8e3a73ed7890d5(@babel/core@7.29.21(supports-color@7.2.0))(@types/react@19.3.4)(supports-color@7.2.0):
+  shogigod-gui@git+https://github.com/shogigod/shogigod-gui.git#ffbcea7b72ec153274720f38d73d2b9e8c277bb6847c9aa98d9641c651d55f6c(@babel/core@7.29.21(supports-color@7.2.0))(@types/react@19.3.4)(supports-color@7.2.0):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-native: 0.89.1(@babel/core@7.29.21(supports-color@7.2.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0)
       react-native-web: 0.22.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21(supports-color@7.2.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)
-      shogi-js-test: git+https://github.com/shogigod/shogi-js-test.git#0c1a7eda007bee2c6cce67ff9ee52a4ed385e8218094f5ba8dd242f57c3d3919
+      shogi-js-test: git+https://github.com/shogigod/shogi-js-test.git#bea6edfdfc11f33782a30a4128175a4cec6d8e090c8b1d37017306cde1f2e809
     transitivePeerDependencies:
       - '@babel/core'
       - '@react-native-community/cli'
