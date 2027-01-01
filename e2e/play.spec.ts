@@ -26,3 +26,12 @@ test("engine moves first when the visitor chooses gote", async ({ page }) => {
   await expect(page.getByText(/1\/1 moves/)).toBeVisible({ timeout: 15_000 });
   expect(errors).toEqual([]);
 });
+
+test("legacy position permalinks redirect to shogidb", async ({ page }) => {
+  // Intercepted so the product test never fetches a named host.
+  await page.route("https://shogidb.github.io/**", (route) =>
+    route.fulfill({ status: 200, body: "shogidb" }),
+  );
+  await page.goto("/?kifu=P76+P34");
+  await page.waitForURL("https://shogidb.github.io/?kifu=P76+P34");
+});
